@@ -48,7 +48,6 @@ export async function Footer({ store, products, base }: Props) {
           </ul>
         </div>
       </div>
-      <p className="s-wrap s-footer-end">{t("footer.madeWith")}</p>
     </footer>
   );
 }

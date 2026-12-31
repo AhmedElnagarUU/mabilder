@@ -91,7 +91,6 @@
 .s-footer li { display: flex; min-height: 2.5rem; align-items: center; opacity: 0.85; overflow-wrap: anywhere; }
 .s-footer li a { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .s-footer a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
-.s-footer-end { padding-top: 1.25rem; font-size: 0.85rem; opacity: 0.75; }
 
 @media (min-width: 768px) {
   .x-categories { margin-inline: -2.5rem; padding-inline: 2.5rem; scroll-padding-inline: 2.5rem; gap: 1.25rem; }
