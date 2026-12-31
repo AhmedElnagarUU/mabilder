@@ -5,7 +5,7 @@
   font-size: calc(clamp(2.1rem, 1.35rem + 3.4vw, 4.25rem) * var(--s-scale)); line-height: 1.06; max-width: 15ch;
 }
 :is(.h-text, .h-editorial) h1:lang(ar) { line-height: 1.35; max-width: 18ch; }
-.h-text > p { max-width: 34ch; font-size: 1.05rem; }
+.h-text > p { max-width: 34ch; font-size: 1.05rem; text-wrap: balance; }
 .h-text .s-button { margin-top: 0.375rem; }
 
 /* cover */
@@ -68,6 +68,8 @@
   .h-text > p { font-size: 1.15rem; }
   .h-cover { min-height: min(88svh, 54rem); }
   .h-cover .h-text { padding: 10rem 2.5rem 4.5rem; }
+  .h-cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to right, rgb(0 0 0 / 0.42), transparent 55%); }
+  [dir="rtl"] .h-cover::before { background: linear-gradient(to left, rgb(0 0 0 / 0.42), transparent 55%); }
   .h-split { grid-template-columns: 1fr 1fr; min-height: min(80svh, 46rem); }
   .h-split-photo { order: 1; height: 100%; min-height: 0; max-height: 46rem; }
   .h-split .h-text { justify-content: center; padding: 4rem max(2.5rem, calc((100vw - 84rem) / 2 + 2.5rem)); padding-inline-end: 3rem; }
