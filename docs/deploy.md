@@ -1,6 +1,7 @@
 # Put BOCHKE on a server
 
-`compose.yaml` runs three containers: the app, MongoDB and a small one that tries failed emails again.
+`compose.yaml` runs two containers: the app and a small one that tries failed emails again.
+The database is MongoDB Atlas.
 The server itself needs Docker, a web server for https, and an `.env` file. Building needs about 2 GB of free memory.
 
 ## 1. Domain
@@ -14,8 +15,7 @@ The server itself needs Docker, a web server for https, and an `.env` file. Buil
 
 ## 2. Secrets: `.env` next to `compose.yaml`
 
-Never commit this file. Make each secret with `openssl rand -hex 32`. Use only letters and digits in
-`MONGO_PASSWORD`, because it becomes part of an address.
+Never commit this file. Make each secret with `openssl rand -hex 32`.
 
 ```bash
 # Needed
@@ -24,9 +24,8 @@ NEXT_PUBLIC_STORES_DOMAIN=example.com
 BETTER_AUTH_SECRET=
 INQUIRY_HASH_SECRET=
 CRON_SECRET=
-MONGO_USERNAME=bochke
-MONGO_PASSWORD=
-MONGODB_DB_NAME=bochke
+MONGODB_URL=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/
+MONGODB_DB_NAME=seller
 
 # Admin area
 ADMIN_EMAIL=
@@ -36,7 +35,7 @@ ADMIN_SESSION_SECRET=
 # Emails
 EMAIL_TRANSPORT=resend
 RESEND_API_KEY=
-EMAIL_FROM=Bochke <hello@mail.example.com>
+EMAIL_FROM="Bochke <hello@mail.example.com>"
 
 # Photo uploads (Cloudflare R2). Without these, sellers can only paste photo links.
 S3_ENDPOINT=
@@ -47,15 +46,17 @@ S3_SECRET_ACCESS_KEY=
 S3_PUBLIC_BASE_URL=
 ```
 
-Payments (`POLAR_*`, `PRO_PRICE_EGP`) are in `.env.example`. `BETTER_AUTH_URL` and `MONGODB_URL` are filled in by
-`compose.yaml`. `MONGO_USERNAME` and `MONGO_PASSWORD` count only on the first start, when the database is made.
+Payments (`POLAR_*`, `PRO_PRICE_EGP`) are in `.env.example`. `BETTER_AUTH_URL` is filled in by `compose.yaml`.
+
+In Atlas, under Network Access, allow the address of the server and nothing else. Give BOCHKE a database of its own:
+another app in the same one could mix its users with ours.
 
 ## 3. Start, and later update
 
 ```bash
 git pull
 docker compose up -d --build
-docker compose ps        # app and mongo must say "healthy"
+docker compose ps        # app must say "healthy"
 docker compose logs -f app
 ```
 
@@ -75,21 +76,24 @@ A wildcard certificate from Let's Encrypt needs the DNS method, so the web serve
 
 ## 5. Backup
 
+Check in Atlas whether your plan makes backups. If it does not, make them yourself:
+
 ```bash
+set -a; . ./.env; set +a
 # Save
-docker compose exec -T mongo sh -c 'mongodump --quiet --archive --gzip -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD"' > backup.gz
+docker run --rm mongo:7 mongodump --quiet --archive --gzip --uri "$MONGODB_URL" --db "$MONGODB_DB_NAME" > backup.gz
 # Bring back: this replaces the data that is there now
-docker compose exec -T mongo sh -c 'mongorestore --archive --gzip --drop --nsInclude="bochke.*" -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD"' < backup.gz
+docker run --rm -i mongo:7 mongorestore --archive --gzip --drop --uri "$MONGODB_URL" --nsInclude "$MONGODB_DB_NAME.*" < backup.gz
 ```
 
-Run the first one every day with cron and copy the file to another place. `docker compose down` keeps the data;
-`docker compose down -v` deletes it.
+Run the first one every day with cron and copy the file to another place. `EMAIL_FROM` needs quotes in `.env` for
+this: `EMAIL_FROM="Bochke <hello@mail.example.com>"`.
 
 ## If something is wrong
 
 | What you see | Why |
 |---|---|
-| `mongo` keeps restarting | MongoDB 7 needs a processor with AVX. Some cheap servers hide it: ask the host. |
+| "The service is busy" on every page | The app cannot reach the database: check Network Access in Atlas and the password in `MONGODB_URL`. |
 | Emails do not arrive | `docker compose logs app`. The domain in `EMAIL_FROM` must be verified in Resend. |
 | Sign-in fails | `NEXT_PUBLIC_APP_URL` must be the exact address in the browser. Build again after a change. |
 | A store shows the app's page | The web server does not pass the `Host` header. |

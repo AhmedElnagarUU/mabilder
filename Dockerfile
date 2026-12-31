@@ -1,4 +1,4 @@
-# The app only. The database is its own container: see compose.yaml.
+# The app only. How it runs: see compose.yaml.
 FROM node:22-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1

@@ -23,7 +23,8 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 
 ## Database
 
-- [ ] MongoDB runs in its own container with a volume (`compose.yaml`), or a managed one is used.
+- [x] Managed MongoDB is used: MongoDB Atlas.
+- [ ] Atlas allows only the address of the server (Network Access).
 - [ ] Daily backup is on.
 - [ ] A restore has been tried once, on a copy, and the data was checked.
 - [ ] Indexes are created in production.
@@ -34,8 +35,6 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 |---|---|---|
 | `MONGODB_URL` | MongoDB connection | Yes |
 | `MONGODB_DB_NAME` | Database name | Yes |
-| `MONGO_USERNAME` | MongoDB user | No, not read by the code; put it in the URL |
-| `MONGO_PASSWORD` | MongoDB password | No, not read by the code; put it in the URL |
 | `BETTER_AUTH_SECRET` | Login secret | Yes |
 | `BETTER_AUTH_URL` | Login site address; also the address AI agents connect to and the one shown in the guide | Yes, at build time too |
 | `NEXT_PUBLIC_APP_URL` | App address; also used for the S3 CORS origin | Yes, at build time |
