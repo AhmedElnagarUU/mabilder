@@ -11,6 +11,9 @@ export const NOTIFICATION_TYPES = [
   "feedback_received",
   "feedback_replied",
   "order_received",
+  "store_closed",
+  "store_opened",
+  "admin_message",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -46,6 +49,9 @@ export const notificationParamSchemas = {
     // Already formatted with the store's currency.
     total: shortText,
   }),
+  store_closed: z.object({ reason: z.string().min(1).max(500) }),
+  store_opened: z.object({}),
+  admin_message: z.object({ text: z.string().min(1).max(2000) }),
 } satisfies Record<NotificationType, z.ZodType>;
 
 export type NotificationParams = {

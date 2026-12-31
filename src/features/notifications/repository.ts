@@ -79,6 +79,43 @@ export async function findRecipient(userId: string): Promise<NotificationRecipie
   return user ? toRecipient(user) : null;
 }
 
+export async function findRecipients(userIds: string[]): Promise<NotificationRecipient[]> {
+  const mongo = await connectToDatabase();
+  const users = (await mongo.connection
+    .collection("user")
+    .find({ _id: { $in: toObjectIds(userIds) } }, { projection: { email: 1, locale: 1 } })
+    .toArray()) as unknown as UserContact[];
+
+  return users.flatMap((user) => toRecipient(user) ?? []);
+}
+
+export async function insertNotifications(
+  recipients: NotificationRecipient[],
+  type: NotificationType,
+  params: object,
+  withEmail: boolean,
+  now: Date,
+): Promise<void> {
+  await connectToDatabase();
+
+  await NotificationModel.insertMany(
+    recipients.map(({ userId }) => ({ userId, type, params, createdAt: now })),
+  );
+
+  if (withEmail) {
+    await EmailOutboxModel.insertMany(
+      recipients.map(({ email, locale }) => ({
+        to: email,
+        locale,
+        type,
+        params,
+        nextAttemptAt: now,
+        createdAt: now,
+      })),
+    );
+  }
+}
+
 // The admin is not a database user, so the email is queued without an in-app notification.
 export async function insertAdminEmail(
   email: string,

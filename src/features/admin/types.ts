@@ -1,22 +1,37 @@
 import { z } from "zod";
 import type { ActivityItem } from "../activity/types";
 import type { FeedbackEntry } from "../feedback/types";
-import type { InquiryCounts, InquiryStats } from "../inquiries/types";
 import type { PaymentItem } from "../billing/payments/types";
 import type { AccessState } from "../billing/types";
-import type { SiteStatus, SiteSummary } from "../site-creation/types";
+import { storeStates, type StoreState } from "../stores/state";
 
 export const USERS_PAGE_SIZE = 25;
+export const STORES_PAGE_SIZE = 25;
+
+export const planFilters = ["trial", "trial_ending", "active", "expired"] as const;
+
+export type PlanFilter = (typeof planFilters)[number];
 
 // Lenient on purpose: a bad filter in the URL falls back to the default instead of failing the page.
 export const userListQuerySchema = z.object({
   search: z.string().trim().max(100).optional().catch(undefined),
   status: z.enum(["active", "inactive"]).optional().catch(undefined),
+  plan: z.enum(planFilters).optional().catch(undefined),
   sort: z.enum(["lastActive", "joined"]).catch("lastActive"),
   page: z.coerce.number().int().min(1).catch(1),
 });
 
 export type UserListQuery = z.output<typeof userListQuerySchema>;
+
+export const storeListQuerySchema = z.object({
+  search: z.string().trim().max(100).optional().catch(undefined),
+  state: z.enum(storeStates).optional().catch(undefined),
+  page: z.coerce.number().int().min(1).catch(1),
+});
+
+export type StoreListQuery = z.output<typeof storeListQuerySchema>;
+
+export const closeStoreSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
 export const ADMIN_ACTOR_ID = "admin";
 
@@ -27,19 +42,60 @@ export type OverviewStats = {
   active30Days: number;
   newSignUps7Days: number;
   inactiveUsers: number;
-  sitesReady: number;
-  sitesError: number;
-  newFeedback: number;
-  pendingPayments: number;
   trialUsers: number;
   proUsers: number;
   expiredUsers: number;
-  inquiries: AdminInquiryStats;
+  stores: number;
+  newStores7Days: number;
+  openStores: number;
+  notOpenStores: number;
+  closedStores: number;
+  products: number;
+  orders7Days: number;
 };
 
-// Counts only: the admin never sees a visitor's name, phone or message.
-export type AdminInquiryStats = Omit<InquiryStats, "topSites"> & {
-  topSites: { userId: string; businessName: string; count: number }[];
+// What waits for the admin now. A null text means nothing waits.
+export type AdminTasks = {
+  payments: { count: number; oldestAt: string | null };
+  messages: { count: number; latestFrom: string | null };
+  trialsEnding: { count: number; firstEndsAt: string | null };
+};
+
+export type NavCounts = { payments: number; messages: number };
+
+// Counts only: the admin never sees who ordered from a store.
+export type StoreListItem = {
+  id: string;
+  ownerId: string;
+  ownerName: string;
+  name: string;
+  slug: string;
+  category: string;
+  imageUrl: string;
+  state: StoreState;
+  products: number;
+  orders: number;
+  createdAt: string;
+};
+
+export type StoreListPage = {
+  items: StoreListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+};
+
+export type AdminStoreDetail = StoreListItem & {
+  ownerEmail: string;
+  ownerInactive: boolean;
+  plan: UserPlan;
+  locale: string;
+  look: string;
+  pixels: string[];
+  soldOut: number;
+  orders7Days: number;
+  closedReason: string | null;
 };
 
 export type UserListItem = {
@@ -47,7 +103,8 @@ export type UserListItem = {
   name: string;
   email: string;
   inactive: boolean;
-  siteStatus: SiteStatus | null;
+  plan: UserPlan;
+  store: { id: string; name: string } | null;
   lastActiveAt: string | null;
   createdAt: string | null;
 };
@@ -78,10 +135,9 @@ export type UserPlan = {
 export type UserDetail = {
   user: UserProfile;
   plan: UserPlan;
-  site: SiteSummary | null;
+  store: { id: string; name: string } | null;
   activity: ActivityItem[];
   feedback: FeedbackEntry[];
-  inquiries: InquiryCounts;
 };
 
 export type AdminPaymentRow = PaymentItem & {

@@ -17,6 +17,7 @@ import {
   updateStoreRecord,
 } from "./repository";
 import { hasOtherScript, toSlugBase } from "./slug";
+import { storeState } from "./state";
 import { isReservedSlug } from "./store-url";
 import { createStoreSchema, updateStoreSchema, type Store, type StoreLocale } from "./types";
 
@@ -44,7 +45,7 @@ export type InvalidResult = { ok: false; code: "invalid_request"; errors: StoreI
 
 export type StoreResult<Value> =
   | { ok: true; value: Value }
-  | { ok: false; code: "store_not_found" | "store_exists" | "slug_taken" | "slug_reserved" | "no_products" }
+  | { ok: false; code: "store_not_found" | "store_exists" | "slug_taken" | "slug_reserved" | "no_products" | "store_closed" }
   | InvalidResult;
 
 export function toInvalid(errors: StoreIssue[]): InvalidResult {
@@ -77,17 +78,17 @@ export const getOwnerStore = cache((ownerId: string): Promise<Store | null> => f
 export async function getPublishedStore(slug: string): Promise<Store | null> {
   const store = await findStoreBySlug(slug);
 
-  if (!store?.published || (await isUserInactive(store.ownerId))) {
+  if (!store || storeState(store) !== "open" || (await isUserInactive(store.ownerId))) {
     return null;
   }
 
   return store;
 }
 
-// The language of a store that is not open yet, or null when there is no such store.
+// The language of a store that is not open now, or null when there is no such store.
 export async function getClosedStoreLocale(slug: string): Promise<StoreLocale | null> {
   const store = await findStoreBySlug(slug);
-  return store && !store.published && !(await isUserInactive(store.ownerId)) ? store.locale : null;
+  return store && storeState(store) !== "open" && !(await isUserInactive(store.ownerId)) ? store.locale : null;
 }
 
 // The addresses search engines may list: published stores of active owners.
@@ -151,6 +152,11 @@ export async function updateStore(
 
   if (slug !== undefined && slug !== store.slug && isReservedSlug(slug)) {
     return { ok: false, code: "slug_reserved" };
+  }
+
+  // Only the admin opens a store that the admin closed.
+  if (published && store.closedReason) {
+    return { ok: false, code: "store_closed" };
   }
 
   if (published && !store.published && !(await hasActiveProducts(store.id))) {

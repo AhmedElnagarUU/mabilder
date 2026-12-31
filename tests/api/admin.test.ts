@@ -5,9 +5,10 @@ import { ActivityEventModel } from "../../src/features/activity/model";
 import { signAdminSession } from "../../src/features/admin/auth/token";
 import { getOverview } from "../../src/features/admin/service";
 import type { UserDetail, UserListPage } from "../../src/features/admin/types";
-import { SiteModel } from "../../src/features/site-creation/model";
+import { StoreModel } from "../../src/features/stores/model";
 import { connectToDatabase, disconnectFromDatabase } from "../../src/shared/db/mongoose";
 import { request, signUp } from "./client";
+import { storeBody } from "./store-fixtures";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PASSWORD = "q1-test-password";
@@ -20,7 +21,7 @@ type Customer = { cookie: string; id: string; email: string };
 let adminCookie = "";
 let customer: Customer;
 const seededUserIds: string[] = [];
-const seededSiteOwnerIds: string[] = [];
+const seededStoreOwnerIds: string[] = [];
 
 async function loginAs(email: string, password: string): Promise<Response> {
   return request("/api/admin/session", { method: "POST", body: { email, password } });
@@ -54,14 +55,9 @@ async function seedUsers(users: Record<string, unknown>[]): Promise<string[]> {
   return ids;
 }
 
-async function seedSite(ownerId: string, status: "ready" | "error"): Promise<void> {
-  await SiteModel.create({
-    ownerId,
-    slug: `seed-${randomUUID()}`,
-    brief: { businessName: "Seed", industry: "Seed", description: "Seed" },
-    status,
-  });
-  seededSiteOwnerIds.push(ownerId);
+async function seedStore(ownerId: string, createdAt: Date): Promise<void> {
+  await StoreModel.collection.insertOne({ ...storeBody(), ownerId, slug: `seed-${randomUUID().slice(0, 13)}`, createdAt });
+  seededStoreOwnerIds.push(ownerId);
 }
 
 async function getJson<T>(path: string, cookie: string): Promise<T> {
@@ -131,7 +127,18 @@ test("with the admin cookie, admin pages and APIs work", async () => {
   const users = await request("/api/admin/users", { cookie: adminCookie });
   assert.equal(users.status, 200);
 
-  for (const path of ["/en/admin", "/en/admin/users", `/en/admin/users/${customer.id}`]) {
+  for (const path of [
+    "/en/admin",
+    "/en/admin/more",
+    "/en/admin/stores",
+    "/en/admin/users",
+    "/en/admin/users?plan=trial_ending",
+    `/en/admin/users/${customer.id}`,
+    "/en/admin/payments",
+    "/en/admin/feedback",
+    `/en/admin/feedback/new?to=${customer.id}`,
+    "/en/admin/settings",
+  ]) {
     const page = await request(path, { cookie: adminCookie });
     assert.equal(page.status, 200, path);
   }
@@ -229,7 +236,7 @@ test("a session that still exists for an inactive user gets 403 account_inactive
   assert.equal((await request("/api/notifications", { cookie: user.cookie })).status, 200);
 });
 
-test("the admin routes answer 404 for unknown users and a missing preview", async () => {
+test("the admin routes answer 404 for unknown users", async () => {
   const missingId = "0123456789abcdef01234567";
 
   assert.equal((await request(`/api/admin/users/${missingId}`, { cookie: adminCookie })).status, 404);
@@ -238,17 +245,18 @@ test("the admin routes answer 404 for unknown users and a missing preview", asyn
     (await request(`/api/admin/users/${missingId}/deactivate`, { method: "POST", cookie: adminCookie })).status,
     404,
   );
-  assert.equal(
-    (await request(`/api/admin/users/${customer.id}/preview/index.html`, { cookie: adminCookie })).status,
-    404,
-  );
-  assert.equal((await request(`/api/admin/users/${customer.id}/preview/index.html`)).status, 401);
 });
 
-// newFeedback and the payment / plan counts are left out: feedback.test.ts and payments.test.ts write in parallel.
-type OverviewDelta = Omit<
+// The other numbers are left out: test files that run in parallel change them.
+type OverviewDelta = Pick<
   Awaited<ReturnType<typeof getOverview>>,
-  "newFeedback" | "pendingPayments" | "trialUsers" | "proUsers" | "expiredUsers" | "inquiries"
+  | "totalUsers"
+  | "activeToday"
+  | "active7Days"
+  | "active30Days"
+  | "newSignUps7Days"
+  | "inactiveUsers"
+  | "newStores7Days"
 >;
 
 // Real users are created "now"; moving the clock 400 days ahead keeps them out of every time window.
@@ -259,15 +267,14 @@ async function seedAndMeasure(): Promise<OverviewDelta> {
 
   const before = await getOverview(now);
 
-  const [recent, weekly, dormant] = await seedUsers([
+  const [recent, weekly] = await seedUsers([
     { name: "Seed recent", createdAt: ago(DAY_MS), lastActiveAt: ago(hours(2)) },
     { name: "Seed weekly", createdAt: ago(20 * DAY_MS), lastActiveAt: ago(3 * DAY_MS) },
     { name: "Seed dormant", createdAt: ago(100 * DAY_MS), lastActiveAt: ago(20 * DAY_MS), inactive: true },
   ]);
   await seedUsers([{ name: "Seed never active", createdAt: ago(100 * DAY_MS) }]);
-  await seedSite(recent, "ready");
-  await seedSite(weekly, "ready");
-  await seedSite(dormant, "error");
+  await seedStore(recent, ago(DAY_MS));
+  await seedStore(weekly, ago(20 * DAY_MS));
 
   const after = await getOverview(now);
 
@@ -278,8 +285,7 @@ async function seedAndMeasure(): Promise<OverviewDelta> {
     active30Days: after.active30Days - before.active30Days,
     newSignUps7Days: after.newSignUps7Days - before.newSignUps7Days,
     inactiveUsers: after.inactiveUsers - before.inactiveUsers,
-    sitesReady: after.sitesReady - before.sitesReady,
-    sitesError: after.sitesError - before.sitesError,
+    newStores7Days: after.newStores7Days - before.newStores7Days,
   };
 }
 
@@ -287,7 +293,7 @@ async function removeSeeds(): Promise<void> {
   const mongo = await connectToDatabase();
   const ids = seededUserIds.splice(0).map((id) => new mongo.Types.ObjectId(id));
   await mongo.connection.collection("user").deleteMany({ _id: { $in: ids } });
-  await SiteModel.deleteMany({ ownerId: { $in: seededSiteOwnerIds.splice(0) } });
+  await StoreModel.deleteMany({ ownerId: { $in: seededStoreOwnerIds.splice(0) } });
 }
 
 test("overview counts match a small seeded set", async () => {
@@ -298,8 +304,7 @@ test("overview counts match a small seeded set", async () => {
     active30Days: 3,
     newSignUps7Days: 1,
     inactiveUsers: 1,
-    sitesReady: 2,
-    sitesError: 1,
+    newStores7Days: 1,
   };
 
   // Other test files run in parallel and create users and sites, so a mismatch is measured again.

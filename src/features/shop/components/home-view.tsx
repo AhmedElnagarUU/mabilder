@@ -7,6 +7,7 @@ import type { Store, StoreLocale } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import { Icon, type IconName } from "@/shared/ui/icon";
 import { nextStep, type NextStep } from "../next-step";
+import { ClosedNotice } from "./closed-notice";
 import { LocalTime } from "./local-time";
 import { PublishButton } from "./publish-button";
 import { ShareLink } from "./share-link";
@@ -77,7 +78,11 @@ export function HomeView({
 
   return (
     <div className="space-y-4">
-      <NextStepCard step={nextStep(store.published, products)} store={store} />
+      {store.closedReason ? (
+        <ClosedNotice reason={store.closedReason} />
+      ) : (
+        <NextStepCard step={nextStep(store.published, products)} store={store} />
+      )}
 
       <div className="grid grid-cols-3 gap-2.5">
         <Stat label={t("newOrders")} value={newOrders} href="/shop/orders" icon="receipt" />

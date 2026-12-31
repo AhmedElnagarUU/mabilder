@@ -1,7 +1,5 @@
 import mongoose from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
-import { SiteModel } from "../site-creation/model";
-import type { SiteStatus } from "../site-creation/types";
 import type { UserListQuery, UserProfile } from "./types";
 
 type LeanUser = {
@@ -38,8 +36,9 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function buildUserFilter(query: UserListQuery): Filter {
-  const filter: Filter = {};
+// Without ids: any account.
+function buildUserFilter(query: UserListQuery, ids?: string[]): Filter {
+  const filter: Filter = ids ? { _id: { $in: ids.flatMap((id) => toObjectId(id) ?? []) } } : {};
 
   if (query.search) {
     const pattern = { $regex: escapeRegExp(query.search), $options: "i" };
@@ -67,19 +66,15 @@ export async function countUsers(filter: Filter): Promise<number> {
   return (await userCollection()).countDocuments(filter);
 }
 
-export async function countSitesWithStatus(status: SiteStatus): Promise<number> {
-  await connectToDatabase();
-  return SiteModel.countDocuments({ status });
-}
-
 export async function findUsers(
   query: UserListQuery,
+  ids: string[] | undefined,
   skip: number,
   limit: number,
 ): Promise<UserProfile[]> {
   const sortField = query.sort === "joined" ? "createdAt" : "lastActiveAt";
   const users = (await (await userCollection())
-    .find(buildUserFilter(query))
+    .find(buildUserFilter(query, ids))
     .sort({ [sortField]: -1, _id: -1 })
     .skip(skip)
     .limit(limit)
@@ -88,8 +83,8 @@ export async function findUsers(
   return users.map(toProfile);
 }
 
-export async function countMatchingUsers(query: UserListQuery): Promise<number> {
-  return countUsers(buildUserFilter(query));
+export async function countMatchingUsers(query: UserListQuery, ids?: string[]): Promise<number> {
+  return countUsers(buildUserFilter(query, ids));
 }
 
 export async function findUser(userId: string): Promise<UserProfile | null> {
@@ -112,14 +107,13 @@ export async function findUsersByIds(userIds: string[]): Promise<Map<string, Use
   return new Map(users.map((user) => [user._id.toString(), toProfile(user)]));
 }
 
-export async function findSiteStatuses(
-  userIds: string[],
-): Promise<Map<string, SiteStatus>> {
-  await connectToDatabase();
+// Accounts that can sign in.
+export async function findActiveUserIds(): Promise<string[]> {
+  const users = await (await userCollection())
+    .find({ inactive: { $ne: true } }, { projection: { _id: 1 } })
+    .toArray();
 
-  const sites = await SiteModel.find({ ownerId: { $in: userIds } }, { ownerId: 1, status: 1 }).lean();
-
-  return new Map(sites.map((site) => [site.ownerId, site.status]));
+  return users.map((user) => user._id.toString());
 }
 
 // Returns true only when the flag actually changed, so repeating an action records nothing twice.

@@ -1,74 +1,68 @@
 "use client";
 
 import { useState } from "react";
+import { shopInput } from "@/features/shop/components/styles";
 import { useRouter } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
-import { inputClass } from "@/shared/ui/field";
+import { Icon } from "@/shared/ui/icon";
+import { postAdmin } from "../request";
 
-type Decision = "approve" | "reject";
+const wide = "w-full text-base!";
 
+// Rejecting takes a second press: it cannot be taken back, and the seller sees the note.
 export function PaymentActions({ paymentId }: { paymentId: string }) {
   const router = useRouter();
+  const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function decide(decision: Decision) {
+  async function decide(decision: "approve" | "reject"): Promise<void> {
     setBusy(true);
     setError("");
+    const text = note.trim();
+    const result = await postAdmin(`/api/admin/payments/${paymentId}/${decision}`, decision === "reject" && text ? { note: text } : {});
+    setBusy(false);
 
-    try {
-      const response = await fetch(`/api/admin/payments/${paymentId}/${decision}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(note.trim() ? { note: note.trim() } : {}),
-      });
-
-      if (!response.ok) {
-        const result = (await response.json()) as { error?: string };
-        setError(result.error ?? "The change failed. Try again.");
-        return;
-      }
-
+    if (result.ok) {
       router.refresh();
-    } catch {
-      setError("The change failed. Try again.");
-    } finally {
-      setBusy(false);
+    } else {
+      setError(result.error);
     }
   }
 
   return (
-    <div className="flex min-w-56 flex-col gap-2">
-      <input
-        type="text"
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
-        maxLength={500}
-        placeholder="Note (optional)"
-        aria-label="Note"
-        className={inputClass}
-      />
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void decide("approve")}
-          className={buttonClass("accent", "sm")}
-        >
-          Approve
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void decide("reject")}
-          className={buttonClass("danger", "sm")}
-        >
-          Reject
-        </button>
+    <div className="space-y-3">
+      {rejecting ? (
+        <label className="block space-y-2">
+          <span className="text-[15px] text-soft">Why? The seller sees this (optional)</span>
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} rows={2} className={`${shopInput} resize-y`} />
+        </label>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2.5">
+        {rejecting ? (
+          <>
+            <button type="button" disabled={busy} onClick={() => setRejecting(false)} className={buttonClass("secondary", "lg", wide)}>
+              Go back
+            </button>
+            <button type="button" disabled={busy} onClick={() => void decide("reject")} className={buttonClass("danger", "lg", wide)}>
+              Reject it
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" disabled={busy} onClick={() => setRejecting(true)} className={buttonClass("danger", "lg", wide)}>
+              Reject
+            </button>
+            <button type="button" disabled={busy} onClick={() => void decide("approve")} className={buttonClass("accent", "lg", wide)}>
+              <Icon name="check" className="h-5 w-5" />
+              Approve
+            </button>
+          </>
+        )}
       </div>
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}

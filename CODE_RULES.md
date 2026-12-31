@@ -124,9 +124,7 @@ Full spec: `docs/store/SRS.md`.
 - **Never invent facts**: no fake reviews, prices, stock or discounts.
 - **Every save that changes a store page clears its cache** (`clearStoreCache`).
 - Public pages and responses never contain the owner id, exact stock or another customer's data.
-- **What is left of the website builder** is read-only and exists only because the admin area imports it:
-  `src/features/site-creation/`, `src/features/inquiries/`, `src/features/static-site-generator/`.
-  Do not build on it. Delete it when the owner approves removing the website parts of the admin area.
+- **The website builder is gone from the code** (owner decision 2026-12-31). Its database collections were not dropped.
 
 ## 9. Admin area: isolated, owner permission required
 
@@ -140,7 +138,7 @@ The owner-only admin area is a separate system inside the app (owner decision 20
 - **Own login, not better-auth.** Credentials come only from env (`ADMIN_EMAIL`, `ADMIN_PASSWORD`,
   `ADMIN_SESSION_SECRET`). Signing in creates an admin session (signed, HTTP-only cookie) that **expires
   after 5 hours**. The admin is not a user in the database and has no customer account.
-- **Dependency direction:** admin code may import and call the other features' services (sites, activity,
+- **Dependency direction:** admin code may import and call the other features' services (stores, activity,
   billing, notifications…). **Other features never import from admin.**
 - **The one allowed hook outside admin:** the customer auth/session code (`src/features/auth/`) reads an
   account-status flag on the user (`inactive`) and blocks that account: sign-in is refused and customer APIs

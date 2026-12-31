@@ -146,7 +146,7 @@ export function NotificationBell() {
                     <p className="text-[13px] font-medium text-ink">
                       {t(`types.${item.type}.title`, item.params)}
                     </p>
-                    <p className="mt-0.5 text-[13px] leading-[1.6] text-muted">
+                    <p dir="auto" className="mt-0.5 text-[13px] leading-[1.6] break-words whitespace-pre-line text-muted">
                       {t(`types.${item.type}.body`, item.params)}
                     </p>
                     <p className="mt-0.5 text-[11px] text-faint">

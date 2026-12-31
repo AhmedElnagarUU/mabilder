@@ -8,17 +8,17 @@ import {
 } from "../feedback/service";
 import type { FeedbackListQuery, FeedbackStatus } from "../feedback/types";
 import { changeUserPlan, type PlanChangeResult } from "../billing/manual-plan";
-import { getPendingPaymentCount } from "../billing/payments/service";
-import { countPlans } from "../billing/plan-counts";
+import { listPayments, getPendingPaymentCount } from "../billing/payments/service";
+import { countPlans, listAccess } from "../billing/plan-counts";
 import { getUserAccess } from "../billing/user-access";
-import { getInquiryCountsForOwner, getInquiryStats } from "../inquiries/service";
-import { listSites } from "../site-creation/service";
+import { countOrdersSince } from "../orders/service";
+import { countAllProducts } from "../products/service";
+import { countStores, listStoreNames } from "../stores/directory";
+import { idsWithPlan, toUserPlan } from "./plans";
 import {
   countMatchingUsers,
-  countSitesWithStatus,
   countUsers,
   deleteUserSessions,
-  findSiteStatuses,
   findUser,
   findUsers,
   setInactiveFlag,
@@ -28,7 +28,8 @@ import {
   USERS_PAGE_SIZE,
   userListQuerySchema,
   type AccountChangeResult,
-  type AdminInquiryStats,
+  type AdminTasks,
+  type NavCounts,
   type OverviewStats,
   type UserDetail,
   type UserListPage,
@@ -41,20 +42,8 @@ function activeSince(now: Date, days: number): Record<string, unknown> {
   return { lastActiveAt: { $gte: new Date(now.getTime() - days * DAY_MS) } };
 }
 
-async function getAdminInquiryStats(now: Date): Promise<AdminInquiryStats> {
-  const stats = await getInquiryStats(now);
-  const topSites = await Promise.all(
-    stats.topSites.map(async (row) => ({
-      userId: row.ownerId,
-      businessName: (await listSites(row.ownerId))[0]?.businessName ?? "Unknown",
-      count: row.count,
-    })),
-  );
-
-  return { ...stats, topSites };
-}
-
 export async function getOverview(now: Date = new Date()): Promise<OverviewStats> {
+  const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
   const [
     totalUsers,
     activeToday,
@@ -62,26 +51,29 @@ export async function getOverview(now: Date = new Date()): Promise<OverviewStats
     active30Days,
     newSignUps7Days,
     inactiveUsers,
-    sitesReady,
-    sitesError,
-    newFeedback,
-    pendingPayments,
-    plans,
-    inquiries,
+    access,
+    newStores7Days,
+    openStores,
+    notOpenStores,
+    closedStores,
+    products,
+    orders7Days,
   ] = await Promise.all([
     countUsers({}),
     countUsers(activeSince(now, 1)),
     countUsers(activeSince(now, 7)),
     countUsers(activeSince(now, 30)),
-    countUsers({ createdAt: { $gte: new Date(now.getTime() - 7 * DAY_MS) } }),
+    countUsers({ createdAt: { $gte: weekAgo } }),
     countUsers({ inactive: true }),
-    countSitesWithStatus("ready"),
-    countSitesWithStatus("error"),
-    countFeedbackWithStatus("new"),
-    getPendingPaymentCount(),
-    countPlans(now),
-    getAdminInquiryStats(now),
+    listAccess(now),
+    countStores({ createdSince: weekAgo }),
+    countStores({ state: "open" }),
+    countStores({ state: "not_open" }),
+    countStores({ state: "closed" }),
+    countAllProducts(),
+    countOrdersSince(weekAgo),
   ]);
+  const plans = countPlans(access);
 
   return {
     totalUsers,
@@ -90,24 +82,57 @@ export async function getOverview(now: Date = new Date()): Promise<OverviewStats
     active30Days,
     newSignUps7Days,
     inactiveUsers,
-    sitesReady,
-    sitesError,
-    newFeedback,
-    pendingPayments,
     trialUsers: plans.trial,
     proUsers: plans.active,
     expiredUsers: plans.expired,
-    inquiries,
+    stores: openStores + notOpenStores + closedStores,
+    newStores7Days,
+    openStores,
+    notOpenStores,
+    closedStores,
+    products,
+    orders7Days,
   };
+}
+
+export async function getTasks(now: Date = new Date()): Promise<AdminTasks> {
+  const [paymentCount, payments, messages, access] = await Promise.all([
+    getPendingPaymentCount(),
+    listPayments({ status: "pending" }),
+    listFeedback({ status: "new", page: 1 }),
+    listAccess(now),
+  ]);
+  const ending = idsWithPlan(access, "trial_ending", now);
+  const endDates = ending.flatMap((id) => access.get(id)?.trialEndsAt?.toISOString() ?? []).sort();
+  const latest = messages.items[0];
+
+  return {
+    payments: { count: paymentCount, oldestAt: payments[0]?.createdAt ?? null },
+    messages: { count: messages.total, latestFrom: latest ? latest.userName || latest.userEmail : null },
+    trialsEnding: { count: ending.length, firstEndsAt: endDates[0] ?? null },
+  };
+}
+
+// The menu numbers are a hint: a page must still open when they cannot be read.
+export async function getNavCounts(): Promise<NavCounts> {
+  try {
+    const [payments, messages] = await Promise.all([getPendingPaymentCount(), countFeedbackWithStatus("new")]);
+    return { payments, messages };
+  } catch (error) {
+    console.error(error);
+    return { payments: 0, messages: 0 };
+  }
 }
 
 export async function listUsers(queryInput: unknown): Promise<UserListPage> {
   const query = userListQuerySchema.parse(queryInput ?? {});
+  const access = await listAccess();
+  const ids = query.plan && idsWithPlan(access, query.plan);
   const [total, users] = await Promise.all([
-    countMatchingUsers(query),
-    findUsers(query, (query.page - 1) * USERS_PAGE_SIZE, USERS_PAGE_SIZE),
+    countMatchingUsers(query, ids),
+    findUsers(query, ids, (query.page - 1) * USERS_PAGE_SIZE, USERS_PAGE_SIZE),
   ]);
-  const siteStatuses = await findSiteStatuses(users.map((user) => user.id));
+  const stores = await listStoreNames(users.map((user) => user.id));
 
   return {
     items: users.map((user) => ({
@@ -115,7 +140,8 @@ export async function listUsers(queryInput: unknown): Promise<UserListPage> {
       name: user.name,
       email: user.email,
       inactive: user.inactive,
-      siteStatus: siteStatuses.get(user.id) ?? null,
+      plan: toUserPlan(access.get(user.id)),
+      store: stores.get(user.id) ?? null,
       lastActiveAt: user.lastActiveAt,
       createdAt: user.createdAt,
     })),
@@ -133,22 +159,19 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
     return null;
   }
 
-  const [sites, activity, feedback, access, inquiries] = await Promise.all([
-    listSites(user.id),
+  const [stores, activity, feedback, access] = await Promise.all([
+    listStoreNames([user.id]),
     listRecentActivity(user.id, ACTIVITY_LIMIT),
     listFeedbackForUser(user.id),
     getUserAccess(user.id),
-    getInquiryCountsForOwner(user.id),
   ]);
-  const until = access.trialEndsAt ?? access.renewsAt;
 
   return {
     user,
-    plan: { state: access.state, until: until?.toISOString() ?? null },
-    site: sites[0] ?? null,
+    plan: toUserPlan(access),
+    store: stores.get(user.id) ?? null,
     activity,
     feedback,
-    inquiries,
   };
 }
 
@@ -197,8 +220,8 @@ export function changePlan(userId: string, input: unknown): Promise<PlanChangeRe
   return changeUserPlan(userId, ADMIN_ACTOR_ID, input);
 }
 
-// One website per account; the admin preview serves that site's files.
-export async function findUserSiteId(userId: string): Promise<string | null> {
-  const sites = await listSites(userId);
-  return sites[0]?.id ?? null;
+// Who a "Send a message" link is for. A deactivated account cannot read it.
+export async function getMessageReceiver(userId: string): Promise<{ id: string; name: string; email: string } | null> {
+  const user = await findUser(userId);
+  return user && !user.inactive ? { id: user.id, name: user.name, email: user.email } : null;
 }

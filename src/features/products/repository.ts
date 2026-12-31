@@ -7,6 +7,8 @@ import type { Product, ProductInput } from "./types";
 export type ProductUpdate = Omit<ProductInput, "seoTitle" | "seoDescription"> &
   Partial<Pick<ProductInput, "seoTitle" | "seoDescription">>;
 
+export type ProductCounts = { total: number; soldOut: number };
+
 type LeanProduct = ProductDocument & { _id: { toString(): string }; createdAt: Date };
 
 function toProduct(document: LeanProduct): Product {
@@ -146,4 +148,19 @@ export async function incrementStock(
   ).lean();
 
   return updated ? { remaining: updated.stock } : null;
+}
+
+export async function countProductsPerStore(storeIds: string[]): Promise<Map<string, ProductCounts>> {
+  await connectToDatabase();
+  const rows = await ProductModel.aggregate<{ _id: string } & ProductCounts>([
+    { $match: { storeId: { $in: storeIds } } },
+    { $group: { _id: "$storeId", total: { $sum: 1 }, soldOut: { $sum: { $cond: [{ $eq: ["$stock", 0] }, 1, 0] } } } },
+  ]);
+
+  return new Map(rows.map(({ _id, total, soldOut }) => [_id, { total, soldOut }]));
+}
+
+export async function countProductRecords(): Promise<number> {
+  await connectToDatabase();
+  return ProductModel.countDocuments();
 }

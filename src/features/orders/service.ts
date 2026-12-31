@@ -18,7 +18,9 @@ import {
 import type { Store } from "../stores/types";
 import { priceOrder, quantitiesByProduct } from "./pricing";
 import {
+  countOrderRecords,
   countOrders,
+  countOrdersPerStore,
   findOrderById,
   findOrderByRequest,
   findOrders,
@@ -297,4 +299,13 @@ export async function updateOrderStatus(
   }
 
   return { ok: true, value: order };
+}
+
+// Counts only, for the admin area: it never sees who ordered.
+export function countOrdersByStore(storeIds: string[], since?: Date): Promise<Map<string, number>> {
+  return countOrdersPerStore(storeIds, since);
+}
+
+export function countOrdersSince(since: Date): Promise<number> {
+  return countOrderRecords(since);
 }

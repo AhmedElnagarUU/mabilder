@@ -1,5 +1,7 @@
 import type { PlanChangeResult } from "../billing/manual-plan";
 import type { ReviewPaymentResult } from "../billing/payments/types";
+import type { SendMessageResult } from "./message-types";
+import type { StoreChangeResult } from "./stores";
 import { databaseErrorResponse } from "../../shared/db/errors";
 
 const reviewFailures: Record<Exclude<ReviewPaymentResult, "ok" | "unchanged">, [number, string]> = {
@@ -41,4 +43,33 @@ export function planResultResponse(result: PlanChangeResult): Response {
 
   const [status, error] = planFailures[result];
   return Response.json({ error, code: result }, { status });
+}
+
+const storeFailures: Record<Exclude<StoreChangeResult, "ok">, [number, string]> = {
+  not_found: [404, "Store not found."],
+  invalid_request: [400, "Write a reason (3 to 500 characters)."],
+};
+
+export function storeChangeResponse(result: StoreChangeResult): Response {
+  if (result === "ok") {
+    return Response.json({ ok: true });
+  }
+
+  const [status, error] = storeFailures[result];
+  return Response.json({ error, code: result }, { status });
+}
+
+const messageFailures: Record<Extract<SendMessageResult, { ok: false }>["code"], [number, string]> = {
+  invalid_request: [400, "Write a message (2000 characters at most) and choose who gets it."],
+  no_recipients: [409, "Nobody would get this message."],
+  too_many_emails: [409, "Email works for 20 people at most. Send it without email."],
+};
+
+export function sendMessageResponse(result: SendMessageResult): Response {
+  if (result.ok) {
+    return Response.json({ ok: true, sent: result.sent });
+  }
+
+  const [status, error] = messageFailures[result.code];
+  return Response.json({ error, code: result.code }, { status });
 }

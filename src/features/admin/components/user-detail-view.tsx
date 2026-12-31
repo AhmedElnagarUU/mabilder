@@ -1,3 +1,4 @@
+import { Link } from "@/shared/i18n/navigation";
 import { Badge } from "@/shared/ui/badge";
 import { buttonClass } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -18,7 +19,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function UserDetailView({ detail }: { detail: UserDetail }) {
-  const { user, plan, site, activity, feedback, inquiries } = detail;
+  const { user, plan, store, activity, feedback } = detail;
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
@@ -51,7 +52,12 @@ export function UserDetailView({ detail }: { detail: UserDetail }) {
           <Row label="Joined" value={formatDate(user.createdAt)} />
           <Row label="Last active" value={formatDateTime(user.lastActiveAt)} />
         </dl>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-3">
+          {user.inactive ? null : (
+            <Link href={`/admin/feedback/new?to=${user.id}`} className={buttonClass("accent", "md")}>
+              Send a message
+            </Link>
+          )}
           <UserActions userId={user.id} inactive={user.inactive} />
         </div>
       </Card>
@@ -67,40 +73,16 @@ export function UserDetailView({ detail }: { detail: UserDetail }) {
         </div>
       </Card>
 
-      <Card className="p-6">
-        <h2 className="mb-4 text-lg font-semibold">Website</h2>
-        {site ? (
-          <>
-            <dl className="divide-y divide-line-soft">
-              <Row label="Business" value={site.businessName} />
-              <Row label="Industry" value={site.industry} />
-              <Row label="Status" value={site.status} />
-              <Row label="Updated" value={formatDateTime(site.updatedAt)} />
-            </dl>
-            {site.status === "ready" ? (
-              <a
-                href={`/api/admin/users/${user.id}/preview/index.html`}
-                target="_blank"
-                rel="noreferrer"
-                className={`${buttonClass("secondary", "md")} mt-6`}
-              >
-                Open preview
-              </a>
-            ) : null}
-          </>
-        ) : (
-          <p className="text-sm text-muted">This user has no website yet.</p>
-        )}
-      </Card>
-
-      <Card className="p-6 xl:col-span-2">
-        <h2 className="mb-4 text-lg font-semibold">Website requests</h2>
-        <dl className="divide-y divide-line-soft">
-          <Row label="Total" value={String(inquiries.total)} />
-          <Row label="Valid" value={String(inquiries.valid)} />
-          <Row label="Spam" value={String(inquiries.spam)} />
-          <Row label="New (not handled yet)" value={String(inquiries.newCount)} />
-        </dl>
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-6 xl:col-span-2">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">Store</h2>
+          <p className="mt-1 text-[15px] text-muted">{store ? <bdi>{store.name}</bdi> : "This user has no store yet."}</p>
+        </div>
+        {store ? (
+          <Link href={`/admin/stores/${store.id}`} className={buttonClass("secondary", "md")}>
+            See the store
+          </Link>
+        ) : null}
       </Card>
 
       <Card className="p-6 xl:col-span-2">
@@ -120,9 +102,9 @@ export function UserDetailView({ detail }: { detail: UserDetail }) {
       </Card>
 
       <Card className="p-6 xl:col-span-2">
-        <h2 className="mb-4 text-lg font-semibold">Feedback</h2>
+        <h2 className="mb-4 text-lg font-semibold">Messages from this user</h2>
         {feedback.length === 0 ? (
-          <p className="text-sm text-muted">No feedback yet.</p>
+          <p className="text-sm text-muted">No messages yet.</p>
         ) : (
           <ul className="divide-y divide-line-soft">
             {feedback.map((item) => (

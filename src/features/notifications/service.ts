@@ -3,8 +3,10 @@ import {
   countUnread,
   findNotifications,
   findRecipient,
+  findRecipients,
   insertAdminEmail,
   insertNotificationWithEmail,
+  insertNotifications,
   markRead,
 } from "./repository";
 import {
@@ -50,6 +52,24 @@ export async function notify<T extends NotificationType>(
   } catch (error) {
     console.error("Failed to create a notification.", error);
   }
+}
+
+// Unlike notify, a failure is thrown: the admin must know that nothing was sent. Returns how many people got it.
+export async function sendAdminMessage(userIds: string[], text: string, withEmail: boolean): Promise<number> {
+  const params = parseParams("admin_message", { text });
+  const recipients = await findRecipients(userIds);
+
+  if (recipients.length === 0) {
+    return 0;
+  }
+
+  await insertNotifications(recipients, "admin_message", params, withEmail, new Date());
+
+  if (withEmail) {
+    dispatchInBackground();
+  }
+
+  return recipients.length;
 }
 
 export async function notifyAdmins<T extends NotificationType>(

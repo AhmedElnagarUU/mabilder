@@ -158,6 +158,34 @@ const templates: Templates = {
       path: "/shop/orders",
     }),
   },
+  store_closed: {
+    en: ({ reason }) => ({
+      subject: "Your store was closed",
+      body: `BOCHKE closed your store, so customers cannot open it. Nothing was deleted.\nReason: ${reason}`,
+      path: shopPath,
+    }),
+    ar: ({ reason }) => ({
+      subject: "تم إغلاق متجرك",
+      body: `أغلقت BOCHKE متجرك، ولا يمكن للعملاء فتحه الآن. لم يُحذف أي شيء.\nالسبب: ${reason}`,
+      path: shopPath,
+    }),
+  },
+  store_opened: {
+    en: () => ({
+      subject: "Your store is no longer closed",
+      body: "BOCHKE removed the block on your store. Open your dashboard to check it.",
+      path: shopPath,
+    }),
+    ar: () => ({
+      subject: "تم رفع الإغلاق عن متجرك",
+      body: "رفعت BOCHKE الإغلاق عن متجرك. افتح لوحة التحكم لمراجعته.",
+      path: shopPath,
+    }),
+  },
+  admin_message: {
+    en: ({ text }) => ({ subject: "A message from BOCHKE", body: text, path: shopPath }),
+    ar: ({ text }) => ({ subject: "رسالة من BOCHKE", body: text, path: shopPath }),
+  },
 };
 
 const resetCopy: Record<NotificationLocale, { subject: string; body: string; action: string }> = {
@@ -184,7 +212,7 @@ function renderHtml(locale: NotificationLocale, copy: Pick<Copy, "subject" | "bo
   return [
     `<div dir="${dir}" lang="${locale}">`,
     `<h2>${escapeHtml(copy.subject)}</h2>`,
-    `<p>${escapeHtml(copy.body)}</p>`,
+    `<p style="white-space:pre-line">${escapeHtml(copy.body)}</p>`,
     `<p><a href="${escapeHtml(url)}">${escapeHtml(action)}</a></p>`,
     `</div>`,
   ].join("");

@@ -24,7 +24,7 @@ export default async function AdminSettingsPage({
   const price = getProPriceEgp();
 
   return (
-    <AdminShell title="Settings" active="settings">
+    <AdminShell title="Settings" active="settings" back="/admin/more">
       <Card className="mb-6 max-w-3xl p-5">
         <p className="text-sm text-muted">
           Pro price for wallet payments (read-only, set by PRO_PRICE_EGP):{" "}

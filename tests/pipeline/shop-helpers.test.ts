@@ -27,6 +27,7 @@ const store: Store = {
   coverUrl: null,
   deliveryFee: 5000,
   published: false,
+  closedReason: null,
   seo: emptySeo,
   pixels: noPixels,
   design: null,

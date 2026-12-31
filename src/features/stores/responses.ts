@@ -8,6 +8,7 @@ const failureStatus = {
   slug_taken: 409,
   slug_reserved: 422,
   no_products: 409,
+  store_closed: 403,
   invalid_request: 400,
 } as const;
 
@@ -17,6 +18,7 @@ const failureMessage = {
   slug_taken: "This store address is taken.",
   slug_reserved: "This store address is reserved.",
   no_products: "Add a visible product before publishing.",
+  store_closed: "BOCHKE closed this store.",
   invalid_request: "Invalid request.",
 } as const;
 

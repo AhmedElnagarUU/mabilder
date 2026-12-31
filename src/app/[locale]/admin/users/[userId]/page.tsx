@@ -27,7 +27,7 @@ export default async function AdminUserPage({
   }
 
   return (
-    <AdminShell title={detail.user.name || detail.user.email} active="users">
+    <AdminShell title={detail.user.name || detail.user.email} active="users" back="/admin/users">
       <UserDetailView detail={detail} />
     </AdminShell>
   );

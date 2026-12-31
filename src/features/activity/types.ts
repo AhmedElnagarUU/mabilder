@@ -18,6 +18,8 @@ export const ACTIVITY_TYPES = [
   "account_activated",
   "feedback_sent",
   "feedback_replied",
+  "store_closed",
+  "store_opened",
 ] as const;
 
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];

@@ -80,7 +80,7 @@ online and keeps receiving orders.
 | M3 | Mobile-first dashboard with the bottom menu | see `docs/STATUS.md` |
 | M4 | Release: hosting, domain, real uploads, real email (`docs/store/RELEASE-CHECKLIST.md`) | not started |
 | M5 | AI text and photo help | not started |
-| M6 | Remove the website builder | done, except the website parts of the admin area (needs the owner's permission) |
+| M6 | Remove the website builder | done |
 
 ## 7. Success criteria for v1
 
@@ -92,6 +92,6 @@ online and keeps receiving orders.
 
 ## 8. Open decisions (owner)
 
-1. May the website parts of the admin area be removed or replaced with store numbers?
+1. ~~May the website parts of the admin area be replaced with store numbers?~~ Yes (2026-12-31), done.
 2. After the trial, should an unpaid store stay online? v1 keeps it online.
 3. Hosting (Vercel or VPS) and the stores domain.

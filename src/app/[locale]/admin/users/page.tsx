@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { requireAdminPage } from "@/features/admin/auth/guards";
+import { firstValues } from "@/features/admin/first-values";
 import { AdminShell } from "@/features/admin/components/admin-shell";
-import { UsersFilters, UsersTable } from "@/features/admin/components/users-table";
+import { UsersList } from "@/features/admin/components/users-list";
 import { listUsers } from "@/features/admin/service";
 import { userListQuerySchema } from "@/features/admin/types";
 
@@ -12,12 +13,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-function firstValues(searchParams: Record<string, string | string[] | undefined>) {
-  return Object.fromEntries(
-    Object.entries(searchParams).map(([key, value]) => [key, Array.isArray(value) ? value[0] : value]),
-  );
-}
 
 export default async function AdminUsersPage({
   params,
@@ -31,8 +26,7 @@ export default async function AdminUsersPage({
 
   return (
     <AdminShell title="Users" active="users">
-      <UsersFilters query={query} />
-      <UsersTable users={await listUsers(query)} query={query} />
+      <UsersList users={await listUsers(query)} query={query} />
     </AdminShell>
   );
 }

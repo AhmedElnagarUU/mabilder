@@ -362,6 +362,18 @@
       "order_received": {
         "title": "New order #{number}",
         "body": "{customerName} placed an order for {total}."
+      },
+      "store_closed": {
+        "title": "Your store was closed",
+        "body": "Reason: {reason}"
+      },
+      "store_opened": {
+        "title": "Your store is no longer closed",
+        "body": "BOCHKE removed the block on your store."
+      },
+      "admin_message": {
+        "title": "A message from BOCHKE",
+        "body": "{text}"
       }
     }
   },
@@ -517,7 +529,8 @@
       "default": "Something went wrong. Please try again.",
       "goToPlan": "See plans",
       "draft_not_found": "This design is no longer there.",
-      "design_rejected": "This design no longer fits your products or photos. Change it and try again."
+      "design_rejected": "This design no longer fits your products or photos. Change it and try again.",
+      "store_closed": "BOCHKE closed your store. Write to us if you have a question."
     },
     "fieldErrors": {
       "name": "Write a name (at least 2 letters for a store).",
@@ -1149,6 +1162,12 @@
         "goOpen": "Go and open my store",
         "earlier": "Earlier looks"
       }
+    },
+    "closed": {
+      "title": "BOCHKE closed your store",
+      "body": "Customers cannot open it or order. Nothing was deleted, and you can still see your orders.",
+      "reason": "Reason",
+      "help": "Do you have a question? Write to us."
     }
   },
   "storefront": {

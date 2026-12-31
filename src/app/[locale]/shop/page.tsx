@@ -7,6 +7,7 @@ import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
 import { requireShopUser } from "@/features/shop/page-user";
+import { storeState } from "@/features/stores/state";
 import { storeUrl } from "@/features/stores/store-url";
 import { redirect } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
@@ -52,7 +53,7 @@ export default async function ShopHomePage({ params }: PageProps<"/[locale]/shop
       title={home ? t("greeting", { name: home.store.name }) : t("title")}
       subtitle={t("subtitle")}
       action={
-        home?.store.published ? (
+        home && storeState(home.store) === "open" ? (
           <a
             href={storeUrl(home.store.slug)}
             target="_blank"

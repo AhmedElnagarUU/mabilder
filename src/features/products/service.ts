@@ -4,6 +4,8 @@ import { getOwnerStore, invalidFromZod, type InvalidResult } from "../stores/ser
 import type { Store } from "../stores/types";
 import {
   decrementStock,
+  countProductRecords,
+  countProductsPerStore,
   deleteProductRecord,
   existsActiveProduct,
   findActiveProductsById,
@@ -12,6 +14,7 @@ import {
   incrementStock,
   insertProduct,
   updateProductRecord,
+  type ProductCounts,
   type ProductUpdate,
 } from "./repository";
 import { productInputSchema, stockBeforeSchema, type Product, type PublicProduct } from "./types";
@@ -174,4 +177,13 @@ export function returnStock(
   quantity: number,
 ): Promise<{ remaining: number } | null> {
   return incrementStock(storeId, productId, quantity);
+}
+
+// Counts only, for the admin area.
+export function countProductsByStore(storeIds: string[]): Promise<Map<string, ProductCounts>> {
+  return countProductsPerStore(storeIds);
+}
+
+export function countAllProducts(): Promise<number> {
+  return countProductRecords();
 }

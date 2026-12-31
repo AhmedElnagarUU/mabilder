@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { requireAdminPage } from "@/features/admin/auth/guards";
+import { firstValues } from "@/features/admin/first-values";
 import { AdminShell } from "@/features/admin/components/admin-shell";
-import { PaymentsFilters, PaymentsTable } from "@/features/admin/components/payments-table";
+import { PaymentsList } from "@/features/admin/components/payments-list";
 import { listAdminPayments } from "@/features/admin/payments";
+import { getNavCounts } from "@/features/admin/service";
 import { paymentListQuerySchema } from "@/features/billing/payments/types";
 
 export const metadata: Metadata = {
@@ -21,13 +23,12 @@ export default async function AdminPaymentsPage({
   setRequestLocale(locale);
   await requireAdminPage(locale);
 
-  const { status } = await searchParams;
-  const query = paymentListQuerySchema.parse({ status: Array.isArray(status) ? status[0] : status });
+  const { status = "pending" } = paymentListQuerySchema.parse(firstValues(await searchParams));
+  const [payments, counts] = await Promise.all([listAdminPayments({ status }), getNavCounts()]);
 
   return (
     <AdminShell title="Payments" active="payments">
-      <PaymentsFilters query={query} />
-      <PaymentsTable payments={await listAdminPayments(query)} />
+      <PaymentsList payments={payments} status={status} waiting={counts.payments} />
     </AdminShell>
   );
 }

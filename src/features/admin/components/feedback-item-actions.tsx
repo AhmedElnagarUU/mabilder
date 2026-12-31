@@ -1,32 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { shopInput } from "@/features/shop/components/styles";
 import { useRouter } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
-import { inputClass } from "@/shared/ui/field";
 import type { FeedbackStatus } from "../../feedback/types";
+import { postAdmin } from "../request";
 
-async function postChange(feedbackId: string, path: string, body: unknown): Promise<boolean> {
-  try {
-    const response = await fetch(`/api/admin/feedback/${feedbackId}/${path}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
+const accentButton = buttonClass("accent", "lg", "w-full text-base!");
+const plainButton = buttonClass("secondary", "lg", "w-full text-base!");
 
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
-export function FeedbackItemActions({
-  feedbackId,
-  status,
-}: {
-  feedbackId: string;
-  status: FeedbackStatus;
-}) {
+export function FeedbackItemActions({ feedbackId, status }: { feedbackId: string; status: FeedbackStatus }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,17 +20,16 @@ export function FeedbackItemActions({
   async function run(path: string, body: unknown): Promise<boolean> {
     setBusy(true);
     setError("");
+    const result = await postAdmin(`/api/admin/feedback/${feedbackId}/${path}`, body);
+    setBusy(false);
 
-    const ok = await postChange(feedbackId, path, body);
-
-    if (ok) {
+    if (result.ok) {
       router.refresh();
     } else {
-      setError("The change failed. Try again.");
+      setError(result.error);
     }
 
-    setBusy(false);
-    return ok;
+    return result.ok;
   }
 
   async function sendReply(): Promise<void> {
@@ -57,62 +40,50 @@ export function FeedbackItemActions({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {status === "new" ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void run("status", { status: "read" })}
-            className={buttonClass("secondary", "sm")}
-          >
-            Mark read
-          </button>
-        ) : null}
-        {status !== "resolved" ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void run("status", { status: "resolved" })}
-            className={buttonClass("secondary", "sm")}
-          >
-            Resolve
-          </button>
-        ) : null}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => setReplying(!replying)}
-          className={buttonClass("secondary", "sm")}
-        >
-          Reply
-        </button>
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : null}
-      </div>
-
+    <div className="space-y-2.5">
       {replying ? (
-        <div className="space-y-2">
+        <>
           <textarea
             value={reply}
             onChange={(event) => setReply(event.target.value)}
             maxLength={2000}
-            rows={3}
-            aria-label="Reply to the customer"
-            className={`${inputClass} resize-y`}
+            rows={4}
+            aria-label="Reply to the seller"
+            placeholder="Write your reply"
+            className={`${shopInput} resize-y`}
           />
-          <button
-            type="button"
-            disabled={busy || reply.trim() === ""}
-            onClick={() => void sendReply()}
-            className={buttonClass("accent", "sm")}
-          >
-            Send reply
+          <div className="grid grid-cols-2 gap-2.5">
+            <button type="button" disabled={busy} onClick={() => setReplying(false)} className={plainButton}>
+              Go back
+            </button>
+            <button type="button" disabled={busy || reply.trim() === ""} onClick={() => void sendReply()} className={accentButton}>
+              Send reply
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <button type="button" disabled={busy} onClick={() => setReplying(true)} className={status === "resolved" ? plainButton : accentButton}>
+            {status === "resolved" ? "Reply again" : "Reply"}
           </button>
-        </div>
+          {status !== "resolved" ? (
+            <div className="grid auto-cols-fr grid-flow-col gap-2.5">
+              {status === "new" ? (
+                <button type="button" disabled={busy} onClick={() => void run("status", { status: "read" })} className={plainButton}>
+                  Mark read
+                </button>
+              ) : null}
+              <button type="button" disabled={busy} onClick={() => void run("status", { status: "resolved" })} className={plainButton}>
+                Resolve
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
       ) : null}
     </div>
   );

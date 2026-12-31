@@ -4,6 +4,7 @@ const errorCodes = [
   "slug_taken",
   "slug_reserved",
   "no_products",
+  "store_closed",
   "product_not_found",
   "order_not_found",
   "draft_not_found",

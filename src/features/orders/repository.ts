@@ -105,3 +105,18 @@ export async function moveOrder(
 
   return updated ? toOrder(updated) : null;
 }
+
+export async function countOrdersPerStore(storeIds: string[], since?: Date): Promise<Map<string, number>> {
+  await connectToDatabase();
+  const rows = await OrderModel.aggregate<{ _id: string; count: number }>([
+    { $match: { storeId: { $in: storeIds }, ...(since && { createdAt: { $gte: since } }) } },
+    { $group: { _id: "$storeId", count: { $sum: 1 } } },
+  ]);
+
+  return new Map(rows.map((row) => [row._id, row.count]));
+}
+
+export async function countOrderRecords(since: Date): Promise<number> {
+  await connectToDatabase();
+  return OrderModel.countDocuments({ createdAt: { $gte: since } });
+}

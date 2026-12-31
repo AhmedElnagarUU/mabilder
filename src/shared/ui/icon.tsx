@@ -38,7 +38,15 @@ export type IconName =
   | "undo"
   | "drop"
   | "rows"
-  | "monitor";
+  | "monitor"
+  | "users"
+  | "card"
+  | "message"
+  | "sliders"
+  | "more"
+  | "lock"
+  | "search"
+  | "sign-out";
 
 const paths: Record<IconName, ReactNode> = {
   spark: (
@@ -222,6 +230,46 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M8 20h8" />
     </>
   ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .8 3.5 2.6 3.5 5.5" />
+    </>
+  ),
+  card: (
+    <>
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10.5h18M7 15h3" />
+    </>
+  ),
+  message: <path d="M4 5h16v11H9l-5 4Z" />,
+  sliders: (
+    <>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="19" cy="12" r="1.2" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6" />
+      <path d="m16 16 4 4" />
+    </>
+  ),
+  "sign-out": <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" />,
   receipt: (
     <>
       <path d="M5 3h14v18l-2.300-1.500L14.300 21 12 19.500 9.700 21l-2.400-1.500L5 21Z" />

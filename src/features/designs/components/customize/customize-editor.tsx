@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ReactNode, type RefObject } from "r
 import { useTranslations } from "next-intl";
 import { ErrorMessage } from "@/features/shop/components/error-message";
 import type { StoreDesign } from "@/features/stores/design";
+import { storeState } from "@/features/stores/state";
 import { checkOwnColors } from "../../check-colors";
 import type { CustomizeStart } from "../../customize";
 import { sectionProblem, shownSection } from "../../own-sections";
@@ -200,7 +201,7 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
         </div>
       ) : null}
       {publishing && paths ? (
-        <PublishSheet paths={paths} open={store.published} storeUrl={storeUrl} failure={failure} onPublish={publish} onClose={() => setPublishing(false)} />
+        <PublishSheet paths={paths} open={storeState(store) === "open"} storeUrl={storeUrl} failure={failure} onPublish={publish} onClose={() => setPublishing(false)} />
       ) : null}
     </div>
   );

@@ -68,6 +68,8 @@ const storeSchema = new Schema(
     coverUrl: { type: String, default: null },
     deliveryFee: { type: Number, min: 0, default: 0 },
     published: { type: Boolean, default: false },
+    // Set only by the admin: why BOCHKE closed the store. null: not closed.
+    closedReason: { type: String, default: null },
     showWhatsapp: { type: Boolean, default: true },
     orderCount: { type: Number, default: 0 },
     design: { type: designDocumentSchema, default: null },

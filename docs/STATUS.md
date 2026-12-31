@@ -21,7 +21,8 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M8 | Store design by AI agent, SEO, pixels: `docs/store/DESIGN-MARKETING-PLAN.md` | in progress |
 | M9 | Customize page, approved from pictures by the owner (2026-12-31): the store fills the screen; Logo, Colours, Letters, First screen, Page parts; now and new side by side before publishing (`docs/flows/designs.md`) | done; not tried on a real iPhone; the new Arabic texts need a native check |
 | M10 | First live test (owner, 2026-12-31): password reset, clear visitor limits, store not open yet, photo link check, Arabic addresses, faster dashboard, real look pictures, `docs/nginx.conf` | done in code; the server needs the new image, the full `.env` and the nginx file |
-| M6 | Remove the website builder | done; the website parts of the admin area wait for the owner's permission |
+| M6 | Remove the website builder | done |
+| M11 | New admin area, approved from pictures by the owner (2026-12-31): bottom menu on phones, Home with what needs the admin, Stores, closing a store, messages to sellers (`docs/flows/admin.md`) | done; not tried on a real iPhone; the new Arabic texts need a native check |
 
 What is tested and what is not: `docs/store/TEST-PLAN.md`.
 
@@ -32,8 +33,6 @@ activity log, isolated admin area, photo uploads to Cloudflare R2 or S3 (photos 
 
 ## What M6 left behind
 
-- `src/features/{site-creation,inquiries,static-site-generator}` are small read-only files the admin area imports.
-- The admin area still shows "Website" columns and counts. They only show old data.
 - The database collections of the website builder (`sites`, `inquiries`, `projects`, credits) were not dropped.
 - The removed code and plans are in git history before the M6 commit.
 

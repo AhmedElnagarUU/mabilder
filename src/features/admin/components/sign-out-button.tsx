@@ -20,7 +20,7 @@ export function AdminSignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={busy}
-      className={buttonClass("secondary", "sm", "w-full")}
+      className={buttonClass("secondary", "md", "w-full max-md:h-12 max-md:text-base")}
     >
       {busy ? "Signing out..." : "Sign out"}
     </button>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import { ActivityEventModel } from "../../src/features/activity/model";
-import { getOverview } from "../../src/features/admin/service";
+import { getNavCounts } from "../../src/features/admin/service";
 import type { UserDetail } from "../../src/features/admin/types";
 import type { FeedbackPage } from "../../src/features/feedback/types";
 import type { NotificationList } from "../../src/features/notifications/types";
@@ -77,12 +77,12 @@ after(async () => {
 
 test("a signed-in user's feedback appears in the admin inbox with a feedback_sent activity", async () => {
   const message = `Feedback ${randomUUID()}`;
-  const newBefore = (await getOverview()).newFeedback;
+  const newBefore = (await getNavCounts()).messages;
 
   const sent = await sendFeedback({ message, rating: 4, page: "/en/shop" }, customer.cookie);
   assert.equal(sent.status, 200);
 
-  assert.equal((await getOverview()).newFeedback - newBefore, 1);
+  assert.equal((await getNavCounts()).messages - newBefore, 1);
 
   const item = (await inbox("new")).items.find((entry) => entry.message === message);
   assert.ok(item);

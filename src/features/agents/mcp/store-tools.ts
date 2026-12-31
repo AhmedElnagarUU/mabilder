@@ -33,6 +33,7 @@ export function toStoreOutput(store: Store) {
     slug: store.slug,
     url: toPublicAddress(store.slug),
     published: store.published,
+    closed_reason: store.closedReason,
     show_whatsapp: store.showWhatsapp,
     seo: {
       title: store.seo.title,

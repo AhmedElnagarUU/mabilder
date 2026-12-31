@@ -97,6 +97,8 @@ export type Store = {
   coverUrl: string | null;
   deliveryFee: number;
   published: boolean;
+  // Why BOCHKE closed the store, or null. The seller sees it and cannot open the store again.
+  closedReason: string | null;
   // The round WhatsApp icon that stays on every store page.
   showWhatsapp: boolean;
   seo: StoreSeo;
@@ -109,4 +111,4 @@ export type Store = {
 };
 
 // What customers may see. Never add ownerId here.
-export type PublicStore = Omit<Store, "ownerId" | "createdAt" | "published">;
+export type PublicStore = Omit<Store, "ownerId" | "createdAt" | "published" | "closedReason">;

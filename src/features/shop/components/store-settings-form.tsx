@@ -7,6 +7,7 @@ import type { Store } from "@/features/stores/types";
 import { useRouter } from "@/shared/i18n/navigation";
 import { sendRequest, type ErrorCode } from "../request";
 import { readSettingsDraft, toSettingsDraft, type SettingsDraft } from "../settings-draft";
+import { ClosedNotice } from "./closed-notice";
 import { DetailSettings } from "./detail-settings";
 import { ErrorMessage } from "./error-message";
 import { LookSettings } from "./look-settings";
@@ -101,17 +102,21 @@ export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
 
   return (
     <div className="space-y-6">
-      <section className={`${panel} space-y-4`}>
-        <Toggle
-          label={t("published")}
-          hint={store.published ? t("publishedOn") : t("publishedOff")}
-          checked={store.published}
-          disabled={busy}
-          onChange={(published) => void setPublished(published)}
-        />
-        <ErrorMessage code={failure?.from === "publish" ? failure.code : null} />
-        <ShareLink url={storeUrl(store.slug)} storeName={store.name} />
-      </section>
+      {store.closedReason ? (
+        <ClosedNotice reason={store.closedReason} />
+      ) : (
+        <section className={`${panel} space-y-4`}>
+          <Toggle
+            label={t("published")}
+            hint={store.published ? t("publishedOn") : t("publishedOff")}
+            checked={store.published}
+            disabled={busy}
+            onChange={(published) => void setPublished(published)}
+          />
+          <ErrorMessage code={failure?.from === "publish" ? failure.code : null} />
+          <ShareLink url={storeUrl(store.slug)} storeName={store.name} />
+        </section>
+      )}
 
       <form onSubmit={(event) => void save(event)} noValidate className="space-y-6">
         <Section title={t("look")}>

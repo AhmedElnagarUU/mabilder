@@ -8,6 +8,7 @@ const failureSentence = {
   slug_taken: "This store address is taken. Try another slug.",
   slug_reserved: "This store address is reserved. Try another slug.",
   no_products: "The store has no visible product. Add one with add_product, then publish.",
+  store_closed: "BOCHKE closed this store, so it cannot be published. get_store shows the reason (closed_reason).",
   product_not_found: "Product not found. Call list_products to get the right id.",
   order_not_found: "Order not found. Call list_orders to get the right id.",
   invalid_status:

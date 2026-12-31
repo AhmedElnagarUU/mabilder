@@ -4,12 +4,20 @@ import { designChoiceNames, storeDesignSchema, type DesignChoices, type StoreDes
 import { emptySeo, noPixels, pixelNames, type StorePixels, type StoreSeo } from "./marketing";
 import { toLogo, type StoreLogo } from "./logo";
 import { StoreModel, type StoreDocument } from "./model";
+import type { StoreState } from "./state";
 import type { CreateStoreInput, Store, UpdateStoreInput } from "./types";
 
 type LeanStore = StoreDocument & { _id: { toString(): string }; createdAt: Date };
 
 // What a save may change: the owner's fields, and the design and logo which only the design flow sets.
 export type StoreChanges = UpdateStoreInput & { design?: StoreDesign | null; logo?: StoreLogo | null };
+
+// Older stores have no closedReason; null matches those too.
+const stateFilters: Record<StoreState, Record<string, unknown>> = {
+  open: { published: true, closedReason: null },
+  not_open: { published: false, closedReason: null },
+  closed: { closedReason: { $ne: null } },
+};
 
 // Stores saved before SEO and pixels existed read as the defaults.
 function toSeo(saved: Partial<StoreSeo> | null | undefined): StoreSeo {
@@ -62,6 +70,7 @@ function toStore(document: LeanStore): Store {
     coverUrl: document.coverUrl ?? null,
     deliveryFee: document.deliveryFee,
     published: document.published,
+    closedReason: document.closedReason ?? null,
     showWhatsapp: document.showWhatsapp ?? true,
     seo: toSeo(document.seo),
     pixels: toPixels(document.pixels),
@@ -161,7 +170,7 @@ export async function incrementOrderCount(storeId: string): Promise<number> {
 
 export async function findPublishedStoreAddresses(limit: number): Promise<{ slug: string; ownerId: string }[]> {
   await connectToDatabase();
-  const documents = await StoreModel.find({ published: true }, { slug: 1, ownerId: 1 }).limit(limit).lean();
+  const documents = await StoreModel.find(stateFilters.open, { slug: 1, ownerId: 1 }).limit(limit).lean();
 
   return documents.map(({ slug, ownerId }) => ({ slug, ownerId }));
 }
@@ -187,4 +196,57 @@ export async function findOtherDesignChoices(storeId: string, limit: number): Pr
 
     return [{ ...choices, accent: design.palette.accent } as DesignChoices];
   });
+}
+
+export type StoreFilter = { search?: string; state?: StoreState; createdSince?: Date };
+
+function toStoreFilter({ search, state, createdSince }: StoreFilter): Record<string, unknown> {
+  const pattern = search && { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+
+  return {
+    ...(state && stateFilters[state]),
+    ...(pattern && { $or: [{ name: pattern }, { slug: pattern }] }),
+    ...(createdSince && { createdAt: { $gte: createdSince } }),
+  };
+}
+
+export async function findStorePage(filter: StoreFilter, skip: number, limit: number): Promise<Store[]> {
+  await connectToDatabase();
+  const documents = (await StoreModel.find(toStoreFilter(filter))
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean()) as unknown as LeanStore[];
+
+  return documents.map(toStore);
+}
+
+export async function countStoreRecords(filter: StoreFilter): Promise<number> {
+  await connectToDatabase();
+  return StoreModel.countDocuments(toStoreFilter(filter));
+}
+
+// Every owner when no ids are given.
+export async function findStoreNames(ownerIds?: string[]): Promise<Map<string, { id: string; name: string }>> {
+  await connectToDatabase();
+  const filter = ownerIds ? { ownerId: { $in: ownerIds } } : {};
+  const documents = await StoreModel.find(filter, { ownerId: 1, name: 1 }).lean();
+
+  return new Map(documents.map((store) => [store.ownerId, { id: store._id.toString(), name: store.name }]));
+}
+
+// Returns the store only when something changed, so repeating the action tells the seller nothing twice.
+export async function updateClosedReason(storeId: string, reason: string | null): Promise<Store | null> {
+  if (!isValidObjectId(storeId)) {
+    return null;
+  }
+
+  await connectToDatabase();
+  const updated = (await StoreModel.findOneAndUpdate(
+    { _id: storeId, closedReason: reason ? null : { $ne: null } },
+    { $set: { closedReason: reason } },
+    { returnDocument: "after" },
+  ).lean()) as unknown as LeanStore | null;
+
+  return updated ? toStore(updated) : null;
 }
