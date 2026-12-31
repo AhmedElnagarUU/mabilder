@@ -1,6 +1,6 @@
 # Store designs
 
-The seller changes the look by hand on `/shop/customize`, or their agent designs one: the server checks it; the seller sees it and only then is it used.
+The seller's agent designs a look, the server checks it, the seller sees it and only then is it used.
 
 ## From question to preview
 
@@ -38,26 +38,4 @@ flowchart TD
   G --> C
   H[/shop/designs: Delete/] --> I[DELETE /api/designs/draftId: deleteDraft]
   J[My store: Go back to a ready style] --> K[PATCH /api/store with style: design removed]
-```
-
-## By hand: the Customize page
-
-```mermaid
-flowchart TD
-  A[/shop/customize: openCustomize/] -->|no store| A1[/shop/new/]
-  A --> B{Working draft started from the look the store has now?}
-  B -->|yes| B1[Unfinished changes come back]
-  B -->|no| B2[startContent: what the store shows now]
-  B1 --> C[CustomizeForm: look, colours, letters, layout, sections, words]
-  B2 --> C
-  C -->|colours hard to read| C1[Message, preview stays as it was]
-  C -->|section not filled in| C2[Marked in red, left out of the preview, button off]
-  C --> D[useWorkingDraft: PUT /api/designs/custom after a short pause]
-  D -->|trial ended| D1[402 subscription_required]
-  D -->|checkOwnDesign finds a problem| D2[422 design_rejected]
-  D --> E[(design_drafts: one unlisted working draft per store)]
-  E --> F[postMessage to the preview: PreviewSync refreshes in place]
-  F --> C
-  C --> G[Use on my store: save, then POST /api/designs/draftId/apply]
-  G --> H[applyDraft: earlier look kept, setStoreDesign, clearStoreCache]
 ```

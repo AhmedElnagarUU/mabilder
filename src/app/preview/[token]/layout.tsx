@@ -4,7 +4,6 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { getPreview } from "@/features/designs/service";
-import { PreviewSync } from "@/features/designs/components/preview-sync";
 import { StoreHeader } from "@/features/storefront/components/header";
 import { Footer } from "@/features/storefront/components/footer";
 import { storeFrame } from "@/features/storefront/styles/design-theme";
@@ -37,7 +36,6 @@ export default async function PreviewLayout({
         <NextIntlClientProvider locale={locale} messages={{ storefront: messages.storefront }}>
           {store ? (
             <>
-              <PreviewSync />
               <p className="s-preview-bar">{t("bar")}</p>
               <StoreHeader store={store} products={products} base={`/preview/${token}`} />
             </>

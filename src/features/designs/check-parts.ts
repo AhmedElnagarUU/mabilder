@@ -7,7 +7,7 @@ export type CheckedProduct = Pick<PublicProduct, "id" | "category" | "photos" | 
 
 const heroesWithProduct: StoreDesign["hero"][] = ["product", "duo"];
 
-export function checkHero(design: StoreDesign, products: Pick<CheckedProduct, "photos">[]): Issue[] {
+export function checkHero(design: StoreDesign, products: CheckedProduct[]): Issue[] {
   if (!heroesWithProduct.includes(design.hero) || products.some((product) => product.photos.length > 0)) {
     return [];
   }
@@ -16,7 +16,7 @@ export function checkHero(design: StoreDesign, products: Pick<CheckedProduct, "p
   return [{ code: "hero_needs_photo", path: "design.hero", message }];
 }
 
-export function checkGrid(design: StoreDesign, products: unknown[]): Issue[] {
+export function checkGrid(design: StoreDesign, products: CheckedProduct[]): Issue[] {
   if (design.grid !== "rail" || products.length >= 4) {
     return [];
   }

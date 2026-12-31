@@ -17,8 +17,6 @@ const draftSchema = new Schema(
     beforeName: { type: String, default: "" },
     // Only on a saved earlier look, so that the same look is kept once.
     lookKey: { type: String },
-    // Only on the draft of the Customize page. A store has one, and it is not listed.
-    customizedFrom: { type: String },
     warnings: { type: [Schema.Types.Mixed], default: [] },
     expiresAt: { type: Date, required: true },
   },
@@ -27,7 +25,6 @@ const draftSchema = new Schema(
 
 draftSchema.index({ storeId: 1, createdAt: -1 });
 draftSchema.index({ storeId: 1, lookKey: 1 }, { unique: true, partialFilterExpression: { lookKey: { $type: "string" } } });
-draftSchema.index({ storeId: 1 }, { unique: true, partialFilterExpression: { customizedFrom: { $type: "string" } } });
 draftSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type DraftDocument = InferSchemaType<typeof draftSchema>;
