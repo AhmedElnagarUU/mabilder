@@ -1,5 +1,6 @@
 import { SubscriptionRequiredError } from "../../billing/require-access";
 import { subscriptionSentence } from "./failures";
+import { applyDesignTool, getDesignGuideTool, listDesignDraftsTool, saveDesignDraftTool } from "./design-tools";
 import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
 import { listOrdersTool, updateOrderStatusTool } from "./order-tools";
 import { addProductTool, deleteProductTool, listProductsTool, updateProductTool } from "./product-tools";
@@ -21,11 +22,16 @@ const tools: Tool[] = [
   photoUploadTool,
   updateSeoTool,
   updatePixelsTool,
+  getDesignGuideTool,
+  saveDesignDraftTool,
+  listDesignDraftsTool,
+  applyDesignTool,
 ];
 
 const instructions =
   "You manage a seller's online store on BOCHKE. Call get_store first. Never invent facts such as prices, " +
-  "stock, discounts or reviews. Ask the seller before deleting, cancelling or publishing.";
+  "stock, discounts or reviews. Ask the seller before deleting, cancelling or publishing. " +
+  "To restyle the store, call get_design_guide first and follow it.";
 
 function toRefusal(error: unknown): ToolResult {
   if (error instanceof ToolRefusal) {

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Icon } from "@/shared/ui/icon";
 import type { SettingsDraft } from "../settings-draft";
+import { DesignInUse, DesignsLink } from "./design-in-use";
 import { FormField } from "./form-field";
 import { PhotoInput } from "./photo-input";
 import { chipClass, quietButton, shopInput } from "./styles";
@@ -16,7 +17,9 @@ export type SectionProps = {
   fieldError: (field: keyof SettingsDraft) => string | undefined;
 };
 
-export function LookSettings({ draft, set, fieldError }: SectionProps) {
+type DesignProps = { designName: string | null; busy: boolean; onLeaveDesign: () => Promise<void> };
+
+function ReadyStylePickers({ draft, set, fieldError }: SectionProps) {
   const t = useTranslations("shop.settings");
 
   return (
@@ -47,6 +50,22 @@ export function LookSettings({ draft, set, fieldError }: SectionProps) {
           ))}
         </div>
       </FormField>
+    </>
+  );
+}
+
+export function LookSettings({ designName, busy, onLeaveDesign, ...props }: SectionProps & DesignProps) {
+  const t = useTranslations("shop.settings");
+  const { draft, set, fieldError } = props;
+
+  return (
+    <>
+      {designName ? (
+        <DesignInUse name={designName} busy={busy} onLeave={onLeaveDesign} />
+      ) : (
+        <ReadyStylePickers {...props} />
+      )}
+      <DesignsLink />
 
       <FormField label={t("headline")} hint={t("headlineHint")} error={fieldError("headline")}>
         <input className={shopInput} dir="auto" maxLength={90} value={draft.headline} onChange={(event) => set("headline", event.target.value)} />

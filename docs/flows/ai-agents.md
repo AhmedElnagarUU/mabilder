@@ -52,3 +52,10 @@ flowchart TD
 ```
 
 The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE /api/agents/{id}` → `removeConnection`.
+
+## Tools
+
+- Store: `get_store`, `create_store`, `update_store`, `update_seo`, `update_pixels`, `get_photo_upload_link`
+- Products: `list_products`, `add_product`, `update_product`, `delete_product`
+- Orders: `list_orders`, `update_order_status`
+- Designs ([designs.md](designs.md)): `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`

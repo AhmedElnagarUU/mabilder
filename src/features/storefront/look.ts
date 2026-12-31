@@ -18,6 +18,7 @@ const readyLooks: Record<StoreStyle, Omit<Look, "custom" | "sections">> = {
     spacing: "normal",
     texture: "none",
     photoShape: "plain",
+    photoFit: "fill",
   },
   pop: {
     fonts: "playful",
@@ -30,6 +31,7 @@ const readyLooks: Record<StoreStyle, Omit<Look, "custom" | "sections">> = {
     spacing: "normal",
     texture: "none",
     photoShape: "plain",
+    photoFit: "fill",
   },
   noir: {
     fonts: "luxe",
@@ -42,6 +44,7 @@ const readyLooks: Record<StoreStyle, Omit<Look, "custom" | "sections">> = {
     spacing: "normal",
     texture: "none",
     photoShape: "plain",
+    photoFit: "fill",
   },
 };
 
@@ -50,7 +53,7 @@ export function resolveLook(store: { style: StoreStyle; design?: StoreDesign | n
     return { custom: false, ...readyLooks[store.style], sections: [{ type: "products" }] };
   }
 
-  const { fonts, header, hero, cards, grid, corners, lines, spacing, texture, photoShape, sections } = store.design;
+  const { fonts, header, hero, cards, grid, corners, lines, spacing, texture, photoShape, photoFit, sections } = store.design;
 
-  return { custom: true, fonts, header, hero, cards, grid, corners, lines, spacing, texture, photoShape, sections };
+  return { custom: true, fonts, header, hero, cards, grid, corners, lines, spacing, texture, photoShape, photoFit, sections };
 }

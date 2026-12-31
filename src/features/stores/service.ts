@@ -3,12 +3,13 @@ import { z } from "zod";
 import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { clearStoreCache } from "./cache";
-import { storeDesignSchema } from "./design";
+import { storeDesignSchema, type DesignChoices } from "./design";
 import {
   findStoreById,
   findStoreByOwner,
   findPublishedStoreAddresses,
   findStoreBySlug,
+  findOtherDesignChoices,
   incrementOrderCount,
   insertStore,
   updateStoreRecord,
@@ -22,6 +23,9 @@ const storeDesignChangeSchema = z
     headline: updateStoreSchema.shape.headline.unwrap(),
     tagline: updateStoreSchema.shape.tagline.unwrap(),
     coverUrl: updateStoreSchema.shape.coverUrl.unwrap(),
+    // Only given to bring back an earlier ready-style look.
+    style: updateStoreSchema.shape.style,
+    accent: updateStoreSchema.shape.accent,
   })
   .strict();
 
@@ -176,6 +180,11 @@ export async function updateStore(
 
 export function getStoreById(storeId: string): Promise<Store | null> {
   return findStoreById(storeId);
+}
+
+// The choices of other published stores' designs, without saying whose they are.
+export function listOtherDesignChoices(storeId: string): Promise<DesignChoices[]> {
+  return findOtherDesignChoices(storeId, 200);
 }
 
 // For the design flow only, which has checked the design; an owner's own save cannot set one.

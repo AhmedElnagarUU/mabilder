@@ -69,6 +69,11 @@ export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
     await patch("publish", { published });
   }
 
+  // Saving the ready style is what ends a design.
+  async function leaveDesign(): Promise<void> {
+    await patch("save", { style: store.style });
+  }
+
   async function save(event: FormEvent): Promise<void> {
     event.preventDefault();
     const read = readSettingsDraft(store, draft);
@@ -110,7 +115,14 @@ export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
 
       <form onSubmit={(event) => void save(event)} noValidate className="space-y-6">
         <Section title={t("look")}>
-          <LookSettings draft={draft} set={set} fieldError={fieldError} />
+          <LookSettings
+            draft={draft}
+            set={set}
+            fieldError={fieldError}
+            designName={store.design?.name ?? null}
+            busy={busy}
+            onLeaveDesign={leaveDesign}
+          />
         </Section>
         <Section title={t("details")}>
           <DetailSettings draft={draft} set={set} fieldError={fieldError} currency={store.currency} />

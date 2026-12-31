@@ -13,6 +13,8 @@ const failureSentence = {
   invalid_status:
     "The order cannot move to this status. Check its current status with list_orders: " +
     "new > confirmed > shipped > delivered; cancel is possible until delivery.",
+  draft_not_found: "Design draft not found. Call list_design_drafts to get the right id.",
+  guide_required: "Call get_design_guide first, follow it, and send the guide_code it returns.",
   uploads_unavailable: "Photo uploads are not available. Ask the seller for a public photo address.",
 } as const;
 

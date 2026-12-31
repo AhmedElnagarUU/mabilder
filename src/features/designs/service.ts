@@ -1,11 +1,206 @@
 import { isUserInactive } from "../auth/inactive";
+import { requireAccess } from "../billing/require-access";
 import { listPublicProducts } from "../products/service";
 import type { PublicProduct } from "../products/types";
+import type { DesignChoices } from "../stores/design";
+import {
+  getOwnerStore, getStoreById, invalidFromZod, listOtherDesignChoices, setStoreDesign, type InvalidResult,
+} from "../stores/service";
+import type { PublicStore, Store } from "../stores/types";
 import { toPublicStore } from "../storefront/data";
-import { getStoreById } from "../stores/service";
-import type { PublicStore } from "../stores/types";
+import { TOO_CLOSE } from "./check-others";
+import { checkDesign } from "./checks";
+import { buildGuide } from "./guide";
+import { guideCode } from "./guide-code";
+import { lookKey, lookOfStore } from "./look";
 import { overlayDraft } from "./overlay";
-import { findDraftByToken } from "./repository";
+import {
+  deleteDraftRecord, findDraft, findDraftByToken, findDrafts, insertDraft, keepLook, pruneDrafts,
+} from "./repository";
+import { saveDraftSchema, type Draft, type DraftContent, type DraftSummary, type Issue } from "./types";
+
+const KEPT_DRAFTS = 12;
+
+export type DesignResult<Value> =
+  | { ok: true; value: Value }
+  | { ok: false; code: "store_not_found" | "draft_not_found" | "guide_required" }
+  | { ok: false; code: "design_rejected"; issues: Issue[] }
+  | InvalidResult;
+
+const noStore = { ok: false, code: "store_not_found" } as const;
+const noDraft = { ok: false, code: "draft_not_found" } as const;
+
+async function readShop(store: Store): Promise<{ products: PublicProduct[]; others: DesignChoices[] }> {
+  const [products, others] = await Promise.all([listPublicProducts(store.id), listOtherDesignChoices(store.id)]);
+  return { products, others };
+}
+
+async function check(store: Store, content: DraftContent & { design: NonNullable<DraftContent["design"]> }) {
+  const { products, others } = await readShop(store);
+  const { design, headline, tagline, coverUrl } = content;
+
+  return checkDesign({ design, headline, tagline, coverUrl, products, otherDesigns: others });
+}
+
+export async function getDesignGuide(ownerId: string) {
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return noStore;
+  }
+
+  const { products, others } = await readShop(store);
+  const value = { guide_code: guideCode(store.id), ...buildGuide(store, products, others) };
+
+  return { ok: true, value } as const;
+}
+
+// A field that is not sent keeps what the store shows now.
+export async function saveDraft(ownerId: string, body: unknown): Promise<DesignResult<Draft>> {
+  await requireAccess(ownerId);
+
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return noStore;
+  }
+
+  const parsed = saveDraftSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  const { guideCode: code, idea, design, headline, tagline, coverUrl } = parsed.data;
+
+  if (code !== guideCode(store.id)) {
+    return { ok: false, code: "guide_required" };
+  }
+
+  const content = {
+    design,
+    headline: headline ?? store.headline,
+    tagline: tagline ?? store.tagline,
+    coverUrl: coverUrl === undefined ? store.coverUrl : coverUrl,
+    style: null,
+    accent: null,
+  };
+  const { mustFix, warnings } = await check(store, content);
+
+  if (mustFix.length > 0) {
+    return { ok: false, code: "design_rejected", issues: mustFix };
+  }
+
+  const draft = await insertDraft({ ...content, storeId: store.id, idea, warnings, beforeName: "" });
+  await pruneDrafts(store.id, [draft.id], KEPT_DRAFTS);
+
+  return { ok: true, value: draft };
+}
+
+function toSummary(draft: Draft, currentKey: string): DraftSummary {
+  return {
+    id: draft.id,
+    name: draft.design?.name ?? "",
+    beforeName: draft.beforeName,
+    idea: draft.idea,
+    previewPath: `/preview/${draft.token}`,
+    warnings: draft.warnings,
+    inUse: lookKey(draft) === currentKey,
+    createdAt: draft.createdAt,
+  };
+}
+
+export async function listDrafts(ownerId: string): Promise<DesignResult<DraftSummary[]>> {
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return noStore;
+  }
+
+  const currentKey = lookKey(lookOfStore(store));
+  const drafts = await findDrafts(store.id);
+
+  return { ok: true, value: drafts.map((draft) => toSummary(draft, currentKey)) };
+}
+
+// The look the store has now is saved first, so it can always be brought back.
+async function keepCurrentLook(store: Store, applied: Draft): Promise<void> {
+  const current = lookOfStore(store);
+  // Going back to a saved look replaces a design that has a name of its own.
+  const beforeName = current.design && applied.saved ? "" : (applied.design?.name ?? applied.beforeName);
+  const kept = await keepLook(
+    { ...current, storeId: store.id, idea: "", warnings: [], beforeName },
+    lookKey(current),
+  );
+
+  await pruneDrafts(store.id, [kept.id, applied.id], KEPT_DRAFTS);
+}
+
+// A saved earlier look is never checked. A draft the seller saw is not refused for what other stores did since.
+async function recheck(store: Store, draft: Draft): Promise<{ refused: Issue[]; warnings: Issue[] }> {
+  if (draft.saved || !draft.design) {
+    return { refused: [], warnings: [] };
+  }
+
+  const { mustFix, warnings } = await check(store, { ...draft, design: draft.design });
+
+  return {
+    refused: mustFix.filter((issue) => issue.code !== TOO_CLOSE),
+    warnings: [...mustFix.filter((issue) => issue.code === TOO_CLOSE), ...warnings],
+  };
+}
+
+export async function applyDraft(
+  ownerId: string,
+  draftId: string,
+): Promise<DesignResult<{ store: Store; warnings: Issue[] }>> {
+  await requireAccess(ownerId);
+
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return noStore;
+  }
+
+  const draft = await findDraft(store.id, draftId);
+
+  if (!draft) {
+    return noDraft;
+  }
+
+  // Already in use, for example after a second click.
+  if (lookKey(draft) === lookKey(lookOfStore(store))) {
+    return { ok: true, value: { store, warnings: [] } };
+  }
+
+  const { refused, warnings } = await recheck(store, draft);
+
+  if (refused.length > 0) {
+    return { ok: false, code: "design_rejected", issues: refused };
+  }
+
+  await keepCurrentLook(store, draft);
+
+  const { design, headline, tagline, coverUrl, style, accent } = draft;
+  const ready = !design && style ? { style, accent } : {};
+  const result = await setStoreDesign(ownerId, { design, headline, tagline, coverUrl, ...ready });
+
+  if (!result.ok) {
+    return result.code === "invalid_request" ? result : noStore;
+  }
+
+  return { ok: true, value: { store: result.value, warnings } };
+}
+
+export async function deleteDraft(ownerId: string, draftId: string): Promise<DesignResult<true>> {
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return noStore;
+  }
+
+  return (await deleteDraftRecord(store.id, draftId)) ? { ok: true, value: true } : noDraft;
+}
 
 // A preview shows an unpublished store too: the unguessable token is what gives access.
 export async function getPreview(

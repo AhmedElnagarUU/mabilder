@@ -64,6 +64,7 @@ export function designStyle(design: StoreDesign): CSSProperties {
     "--s-highlight": colors.highlight,
     "--s-on-highlight": colors.onHighlight,
     "--s-error": colors.error,
+    "--s-tile": colors.tile,
     ...tints,
     // The ready-style parts that had fixed colours read these.
     "--s-pop-ink": colors.ink,
@@ -100,6 +101,7 @@ export function storeFrame(store: PublicStore | undefined) {
     body: {
       "data-style": "custom",
       "data-shape": look.photoShape,
+      "data-fit": look.photoFit,
       "data-lines": look.lines,
       "data-corners": look.corners,
       "data-texture": look.texture,

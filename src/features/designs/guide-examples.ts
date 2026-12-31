@@ -1,0 +1,82 @@
+// Three made-up shops, to show how every choice follows from one idea. A design is never copied from them.
+import type { StoreDesign } from "../stores/design";
+
+export type GuideExample = { shop: string; idea: string; why: string; headline: string; tagline: string; design: StoreDesign };
+
+export const guideExamples: GuideExample[] = [
+  {
+    shop: "Example: a man in Aswan sells spices and dried hibiscus from his father's stall (Arabic store, 24 products, 3 categories, no cover photo).",
+    idea: "The stall itself: sacks in a row, each with a hand-written price.",
+    why: "No photo of the stall, so a type hero. A list like a price board (catalog) for many goods bought by name, hand-written Ruqaa, hibiscus and turmeric from the goods themselves, bold lines like painted shelves.",
+    headline: "كركديه وبهارات من دكان أبي",
+    tagline: "نزن لك ما تطلبه ونغلفه يوم الطلب.",
+    design: {
+      name: "The stall",
+      palette: { background: "#efe2c6", ink: "#2a1207", accent: "#8e1537", highlight: "#d99a06" },
+      fonts: "heritage",
+      header: "bar",
+      hero: "index",
+      cards: "tag",
+      grid: "catalog",
+      corners: "square",
+      lines: "bold",
+      spacing: "compact",
+      texture: "none",
+      photoShape: "plain",
+      photoFit: "fill",
+      sections: [{ type: "products" }, { type: "ticker", items: ["أسوان", "وزن طازج", "دكان العائلة"] }],
+    },
+  },
+  {
+    shop: "Example: a woman makes six kinds of scented candles at her kitchen table, one at a time (English store, 6 products, has a photo of the table).",
+    idea: "Evening at the kitchen table where the wax cools.",
+    why: "Few things, so one large product per row and a lot of air; the table photo in a frame; warm night colours from the flame and the dark window; a sturdy bookish serif, no rules.",
+    headline: "Poured at my kitchen table",
+    tagline: "Six scents, made one pot at a time after the children sleep.",
+    design: {
+      name: "Kitchen evening",
+      palette: { background: "#17302f", ink: "#f4ead8", accent: "#f2a65a", highlight: "#a8506a" },
+      fonts: "bookish",
+      header: "line",
+      hero: "frame",
+      cards: "plain",
+      grid: "spotlight",
+      corners: "soft",
+      lines: "none",
+      spacing: "airy",
+      texture: "grain",
+      photoShape: "arch",
+      photoFit: "fill",
+      sections: [
+        { type: "products", title: "On the shelf this week" },
+        { type: "story", title: "One pot, one scent", text: "I melt the wax in the pot my mother used for jam. When it cools I write each label by hand." },
+      ],
+    },
+  },
+  {
+    shop: "Example: two friends sell printed t-shirts about their neighbourhood's football nights (English store, 14 products, 2 categories, no cover).",
+    idea: "The hand-painted match-night poster on the coffee shop wall.",
+    why: "A poster hero in pitch green and chalk, condensed capitals, price stickers like a stall outside the ground, colour blocks, a ticker of streets. The shirts are photographed flat on white, so they are shown whole.",
+    headline: "Match night on our street",
+    tagline: "Shirts we print for the people who watch from the pavement.",
+    design: {
+      name: "Match night",
+      palette: { background: "#f4f7ef", ink: "#0d1f14", accent: "#0b6b3a", highlight: "#ff7a1a" },
+      fonts: "poster",
+      header: "pill",
+      hero: "poster",
+      cards: "sticker",
+      grid: "color-blocks",
+      corners: "soft",
+      lines: "bold",
+      spacing: "compact",
+      texture: "stripes",
+      photoShape: "plain",
+      photoFit: "whole",
+      sections: [
+        { type: "ticker", items: ["Printed in the back room", "Cotton", "Match nights"] },
+        { type: "products", title: "This season's shirts" },
+      ],
+    },
+  },
+];

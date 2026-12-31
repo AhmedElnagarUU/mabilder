@@ -65,6 +65,19 @@ function readableOn(color: string, backgrounds: string[]): string {
   return target;
 }
 
+// A light version of a colour: photos taken on white blend into it without getting dark.
+function lightTile(color: string): string {
+  for (let step = 0; step < 10; step += 1) {
+    const candidate = mix(color, "#ffffff", step / 10);
+
+    if (luminance(candidate) >= 0.68) {
+      return candidate;
+    }
+  }
+
+  return "#ffffff";
+}
+
 export type DesignColors = ReturnType<typeof designColors>;
 
 // Every colour a designed store uses, derived from its four. Each text colour can be read on its background.
@@ -89,6 +102,7 @@ export function designColors(palette: DesignPalette) {
     accentText: readableOn(accent, [background, surface]),
     error: readableOn(away === "#ffffff" ? "#a3120a" : "#ff9d92", [background, surface]),
     tints: tints.map((tint) => ({ fill: tint, text: readableTextColor(tint) })),
+    tile: lightTile(highlight),
     dark: away === "#000000",
   };
 }

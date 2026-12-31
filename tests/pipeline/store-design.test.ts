@@ -91,7 +91,7 @@ test("a preview lays the draft's look and words over the store and changes nothi
     pixels: noPixels,
     design: null,
   };
-  const preview = overlayDraft(store, { design, headline: "New", tagline: "", coverUrl: null });
+  const preview = overlayDraft(store, { design, headline: "New", tagline: "", coverUrl: null, style: null, accent: null });
 
   assert.deepEqual(preview, { ...store, design, headline: "New", tagline: "", coverUrl: null });
   assert.equal(store.headline, "Old");

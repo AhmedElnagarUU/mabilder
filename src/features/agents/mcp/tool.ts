@@ -23,7 +23,9 @@ function success(value: Record<string, unknown>): ToolResult {
 }
 
 export function describeIssues(issues: StoreIssue[]): string {
-  const list = issues.map((issue) => `${toSnakeCase(issue.path)}: ${issue.message}`).join("; ");
+  // A design is sent with its own field names, so those are not rewritten.
+  const name = (path: string) => (path.startsWith("design.") ? path : toSnakeCase(path));
+  const list = issues.map((issue) => `${name(issue.path)}: ${issue.message}`).join("; ");
   return `Invalid arguments. ${list}. Correct them and call the tool again.`;
 }
 

@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
+import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
 import { toDesign } from "../stores/repository";
 import { DraftModel, type DraftDocument } from "./model";
-import type { Draft, NewDraft } from "./types";
+import type { Draft, Issue, NewDraft } from "./types";
 
 const DRAFT_DAYS = 30;
 
@@ -18,27 +19,103 @@ function toDraft(document: LeanDraft): Draft {
     headline: document.headline ?? "",
     tagline: document.tagline ?? "",
     coverUrl: document.coverUrl ?? null,
-    warnings: [...(document.warnings ?? [])],
+    style: document.style ?? null,
+    accent: document.accent ?? null,
+    beforeName: document.beforeName ?? "",
+    saved: Boolean(document.lookKey),
+    warnings: [...(document.warnings ?? [])] as Issue[],
     createdAt: document.createdAt.toISOString(),
     expiresAt: document.expiresAt.toISOString(),
   };
 }
 
+function newToken(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+function expiry(): Date {
+  return new Date(Date.now() + DRAFT_DAYS * 24 * 60 * 60 * 1000);
+}
+
+// Not expired yet: the database removes expired drafts only every minute or so.
+function live(filter: Record<string, unknown>) {
+  return { ...filter, expiresAt: { $gt: new Date() } };
+}
+
+async function findOne(filter: Record<string, unknown>): Promise<Draft | null> {
+  await connectToDatabase();
+  const document = (await DraftModel.findOne(live(filter)).lean()) as unknown as LeanDraft | null;
+
+  return document ? toDraft(document) : null;
+}
+
 export async function insertDraft(input: NewDraft): Promise<Draft> {
   await connectToDatabase();
-
-  const created = await DraftModel.create({
-    ...input,
-    token: randomBytes(32).toString("base64url"),
-    expiresAt: new Date(Date.now() + DRAFT_DAYS * 24 * 60 * 60 * 1000),
-  });
+  const created = await DraftModel.create({ ...input, token: newToken(), expiresAt: expiry() });
 
   return toDraft(created.toObject() as unknown as LeanDraft);
 }
 
-export async function findDraftByToken(token: string): Promise<Draft | null> {
+// Keeps an earlier look once, however often and however fast it is asked for.
+export async function keepLook(input: NewDraft, lookKey: string): Promise<Draft> {
   await connectToDatabase();
-  const document = (await DraftModel.findOne({ token, expiresAt: { $gt: new Date() } }).lean()) as unknown as LeanDraft | null;
+  // The unique index is what stops two copies.
+  await DraftModel.init();
 
-  return document ? toDraft(document) : null;
+  const filter = { storeId: input.storeId, lookKey };
+  const update = {
+    $set: { ...input, lookKey, createdAt: new Date(), expiresAt: expiry() },
+    $setOnInsert: { token: newToken() },
+  };
+  const options = { upsert: true, returnDocument: "after", timestamps: false } as const;
+  const save = () => DraftModel.findOneAndUpdate(filter, update, options).lean();
+  // A parallel insert of the same look wins the index; the second try updates it.
+  const document = await save().catch((error: { code?: number }) => {
+    if (error.code !== 11000) {
+      throw error;
+    }
+
+    return save();
+  });
+
+  return toDraft(document as unknown as LeanDraft);
+}
+
+export function findDraftByToken(token: string): Promise<Draft | null> {
+  return findOne({ token });
+}
+
+export async function findDraft(storeId: string, draftId: string): Promise<Draft | null> {
+  return isValidObjectId(draftId) ? findOne({ _id: draftId, storeId }) : null;
+}
+
+export async function findDrafts(storeId: string): Promise<Draft[]> {
+  await connectToDatabase();
+  const documents = (await DraftModel.find(live({ storeId }))
+    .sort({ createdAt: -1, _id: -1 })
+    .lean()) as unknown as LeanDraft[];
+
+  return documents.map(toDraft);
+}
+
+export async function deleteDraftRecord(storeId: string, draftId: string): Promise<boolean> {
+  if (!isValidObjectId(draftId)) {
+    return false;
+  }
+
+  await connectToDatabase();
+  return (await DraftModel.findOneAndDelete({ _id: draftId, storeId })) !== null;
+}
+
+// Keeps the named drafts and the newest of the others, up to `total` in all.
+export async function pruneDrafts(storeId: string, keep: string[], total: number): Promise<void> {
+  await connectToDatabase();
+  const extra = await DraftModel.find({ storeId, _id: { $nin: keep } }, { _id: 1 })
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(total - keep.length)
+    .lean();
+
+  if (extra.length > 0) {
+    await DraftModel.deleteMany({ storeId, _id: { $in: extra.map((draft) => draft._id) } });
+  }
 }

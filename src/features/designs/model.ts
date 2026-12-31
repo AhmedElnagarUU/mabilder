@@ -1,5 +1,6 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import { designDocumentSchema } from "../stores/model";
+import { storeStyles } from "../stores/types";
 
 const draftSchema = new Schema(
   {
@@ -11,6 +12,11 @@ const draftSchema = new Schema(
     headline: { type: String, default: "" },
     tagline: { type: String, default: "" },
     coverUrl: { type: String, default: null },
+    style: { type: String, enum: [...storeStyles, null], default: null },
+    accent: { type: String, default: null },
+    beforeName: { type: String, default: "" },
+    // Only on a saved earlier look, so that the same look is kept once.
+    lookKey: { type: String },
     warnings: { type: [Schema.Types.Mixed], default: [] },
     expiresAt: { type: Date, required: true },
   },
@@ -18,6 +24,7 @@ const draftSchema = new Schema(
 );
 
 draftSchema.index({ storeId: 1, createdAt: -1 });
+draftSchema.index({ storeId: 1, lookKey: 1 }, { unique: true, partialFilterExpression: { lookKey: { $type: "string" } } });
 draftSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export type DraftDocument = InferSchemaType<typeof draftSchema>;

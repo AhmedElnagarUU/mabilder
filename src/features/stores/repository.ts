@@ -1,6 +1,6 @@
 import { connectToDatabase } from "../../shared/db/mongoose";
 import { isValidObjectId } from "mongoose";
-import { storeDesignSchema, type StoreDesign } from "./design";
+import { designChoiceNames, storeDesignSchema, type DesignChoices, type StoreDesign } from "./design";
 import { emptySeo, noPixels, pixelNames, type StorePixels, type StoreSeo } from "./marketing";
 import { StoreModel, type StoreDocument } from "./model";
 import type { CreateStoreInput, Store, UpdateStoreInput } from "./types";
@@ -161,4 +161,27 @@ export async function findPublishedStoreAddresses(limit: number): Promise<{ slug
   const documents = await StoreModel.find({ published: true }, { slug: 1, ownerId: 1 }).limit(limit).lean();
 
   return documents.map(({ slug, ownerId }) => ({ slug, ownerId }));
+}
+
+// Only the choices are read: nothing that could name a store or its owner.
+export async function findOtherDesignChoices(storeId: string, limit: number): Promise<DesignChoices[]> {
+  await connectToDatabase();
+  const fields = [...designChoiceNames.map((name) => `design.${name}`), "design.palette.accent"];
+  const documents = await StoreModel.find(
+    { _id: { $ne: storeId }, published: true, design: { $ne: null } },
+    { _id: 0, ...Object.fromEntries(fields.map((field) => [field, 1])) },
+  )
+    .sort({ updatedAt: -1 })
+    .limit(limit)
+    .lean();
+
+  return documents.flatMap(({ design }) => {
+    if (!design?.palette) {
+      return [];
+    }
+
+    const choices = Object.fromEntries(designChoiceNames.map((name) => [name, design[name]]));
+
+    return [{ ...choices, accent: design.palette.accent } as DesignChoices];
+  });
 }

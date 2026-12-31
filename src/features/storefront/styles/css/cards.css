@@ -25,3 +25,14 @@
 .c-tag .c-hang .s-old-price { color: inherit; }
 .c-tag .c-name { font-family: var(--s-display); font-size: 1.15rem; padding-top: 0.25rem; }
 [data-style="custom"][data-shape] .c-tag .s-badge { top: 0.75rem; bottom: auto; }
+
+/* How photos fit. whole: all of the product on white. melt: a white photo background takes the store's colour. */
+:is([data-fit="whole"], [data-fit="melt"]) :is(.s-card-media img, .x-featured-photo, .h-product-photo, .h-collage-photo) {
+  object-fit: contain;
+  padding: 5%;
+  background: #fff;
+}
+[data-fit="melt"] .s-card-media { isolation: isolate; background: var(--s-tile); border-radius: var(--s-radius); }
+[data-fit="melt"][data-shape="arch"] .s-card-media { border-radius: 999px 999px var(--s-radius) var(--s-radius); }
+[data-fit="melt"][data-shape="circle"] .s-card-media { border-radius: 50%; }
+[data-fit="melt"] .s-card-media img { background: none; mix-blend-mode: multiply; }

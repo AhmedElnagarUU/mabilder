@@ -488,7 +488,9 @@
       "database_unavailable": "The service is busy right now. Try again in a minute.",
       "unauthorized": "Please sign in again.",
       "default": "Something went wrong. Please try again.",
-      "goToPlan": "See plans"
+      "goToPlan": "See plans",
+      "draft_not_found": "This design is no longer there.",
+      "design_rejected": "This design no longer fits your products or photos. Ask your AI agent to update it."
     },
     "fieldErrors": {
       "name": "Write a name (at least 2 letters for a store).",
@@ -703,7 +705,12 @@
         "3": "Blue",
         "4": "Green",
         "5": "Gold"
-      }
+      },
+      "designInUse": "Your store uses the design “<name></name>”.",
+      "leaveDesign": "Go back to a ready style",
+      "leaveDesignTitle": "Go back to a ready style?",
+      "leaveDesignBody": "Customers will see the ready style at once. Saved designs are kept for 30 days.",
+      "cancel": "Cancel"
     },
     "marketing": {
       "pageTitle": "Search and ads",
@@ -752,6 +759,26 @@
         "ga4": "This is not one Google Analytics ID.",
         "clarity": "This is not one Clarity project ID."
       }
+    },
+    "designs": {
+      "pageTitle": "Designs",
+      "subtitle": "Looks made for your store. Customers see only the one you use.",
+      "before": "Before: <name></name>",
+      "inUse": "In use",
+      "see": "See it",
+      "use": "Use this design",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "applyTitle": "Use this design?",
+      "applyBody": "Customers will see it at once. Your current look is saved here, so you can go back.",
+      "deleteTitle": "Delete this design?",
+      "deleteBody": "It will be removed from this list and its link will stop working. Your store does not change.",
+      "applied": "Done. Your store has the new look.",
+      "emptyTitle": "No designs yet",
+      "moreTitle": "Make another design",
+      "how": "Connect your AI agent, then ask it to restyle your store. It asks you a few questions and makes designs you can see here before you choose.",
+      "example": "For example, say: “Redesign my store”.",
+      "connect": "Connect an AI agent"
     }
   },
   "storefront": {
@@ -1010,7 +1037,8 @@
         "orders": "“What new orders do I have?”",
         "confirm": "“Confirm the order from Sara.”",
         "fee": "“Set the delivery fee to 50.”",
-        "publish": "“Publish my store.”"
+        "publish": "“Publish my store.”",
+        "restyle": "“Redesign my store. Ask me questions first.”"
       },
       "can": {
         "title": "What the agent can do",
@@ -1025,7 +1053,8 @@
         "updateOrder": "Change an order status. Cancelling returns the stock.",
         "photoLink": "Get a short-lived link to upload a photo.",
         "updateSeo": "Write how your store shows in Google and in shared links.",
-        "updatePixels": "Add your advertising and analytics IDs."
+        "updatePixels": "Add your advertising and analytics IDs.",
+        "restyle": "Design a new look for your store, which you see before it is used."
       },
       "cannot": {
         "title": "What it cannot do",
@@ -1059,6 +1088,10 @@
           "question": "The agent cannot reach the address.",
           "answer": "The address must start with https and be online. A localhost address works only for agents on the same computer."
         }
+      },
+      "restyle": {
+        "title": "A new look for your store",
+        "body": "The agent asks you a few questions and makes 2 or 3 designs. You open their links and choose one. You can go back at any time in My store, then Designs."
       }
     }
   }

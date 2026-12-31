@@ -1,6 +1,6 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import {
-  designCards, designCorners, designFonts, designGrids, designHeaders, designHeroes, designLines, designPhotoShapes,
+  designCards, designCorners, designFonts, designGrids, designHeaders, designHeroes, designLines, designPhotoFits, designPhotoShapes,
   designSectionSchema, designSpacings, designTextures,
 } from "./design";
 import { storeCategories, storeCurrencies, storeLocales, storeStyles } from "./types";
@@ -27,6 +27,7 @@ export const designDocumentSchema = new Schema(
     spacing: choice(designSpacings),
     texture: choice(designTextures),
     photoShape: choice(designPhotoShapes),
+    photoFit: { type: String, enum: designPhotoFits, default: "fill" },
     // Each kind of section has its own fields, checked by zod before the save.
     sections: {
       type: [Schema.Types.Mixed],

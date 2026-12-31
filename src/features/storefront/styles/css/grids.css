@@ -4,6 +4,8 @@
 .s-grid-even > li:only-child { grid-column: 1 / -1; width: 100%; max-width: 28rem; }
 
 .s-grid-rail {
+  /* Keeps hidden labels inside the scroll area. */
+  position: relative;
   display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem;
   margin-inline: -1rem; padding: 0.5rem 1rem 1.25rem; scrollbar-width: thin; scrollbar-color: var(--s-accent) transparent;
 }

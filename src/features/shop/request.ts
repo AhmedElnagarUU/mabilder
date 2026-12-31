@@ -6,6 +6,8 @@ const errorCodes = [
   "no_products",
   "product_not_found",
   "order_not_found",
+  "draft_not_found",
+  "design_rejected",
   "invalid_status",
   "subscription_required",
   "invalid_request",

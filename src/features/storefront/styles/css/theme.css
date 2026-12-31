@@ -54,3 +54,6 @@
 [data-style="custom"][data-shape="cut"] :is(.s-card-media img, .s-gallery-item) {
   border-radius: 0; clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 1.75rem, 100% 100%, 1.75rem 100%, 0 calc(100% - 1.75rem));
 }
+
+/* No single word alone on the last line of a headline. */
+:where([data-style="custom"]) h1 { text-wrap: balance; }
