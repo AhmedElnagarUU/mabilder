@@ -54,7 +54,7 @@ const suitedStyles: Record<StoreCategory, [StoreStyle, ...StoreStyle[]]> = {
   stationery: ["paper", "pop", "nordic", "circuit"],
   handmade: ["hearth", "roast", "paper", "botanica"],
   gifts: ["bloom", "blush", "oud", "paper"],
-  cars: ["circuit", "pulse", "noir", "studio"],
+  cars: ["pulse", "circuit", "noir", "studio"],
   other: ["nordic", "atelier", "market", "circuit"],
 };
 
