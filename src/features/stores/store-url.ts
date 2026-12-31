@@ -2,7 +2,8 @@ const storesDomain = (process.env.NEXT_PUBLIC_STORES_DOMAIN ?? "").trim().toLowe
 
 // Names that must never become a store address.
 const reservedSlugs = new Set([
-  "www", "app", "admin", "api", "mail", "smtp", "ftp", "cdn", "assets", "static", "store", "stores", "shop",
+  "www", "app", "admin", "api", "mail", "smtp", "ftp", "cdn", "assets", "static", "image", "images", "img",
+  "store", "stores", "shop",
   "dashboard", "help", "support", "blog", "status", "billing", "login", "account", "bochke", "dev", "test",
 ]);
 

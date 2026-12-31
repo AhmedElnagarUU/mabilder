@@ -17,7 +17,7 @@ function load(domain: string): StoreUrl {
 test("ST-2: reserved names can never be a store address", () => {
   const { isReservedSlug } = load("");
 
-  for (const slug of ["www", "admin", "api", "shop", "store"]) {
+  for (const slug of ["www", "admin", "api", "shop", "store", "image", "mail"]) {
     assert.ok(isReservedSlug(slug), slug);
   }
 
