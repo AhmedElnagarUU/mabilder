@@ -1,7 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
-import { isReservedSlug, slugFromHost, storeBasePath, storeUrl } from "./features/stores/store-url";
+import { isReservedSlug, isWwwHost, slugFromHost, storeBasePath, storeUrl } from "./features/stores/store-url";
 import { routing } from "./shared/i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
@@ -24,6 +24,15 @@ function signInRedirect(request: NextRequest): NextResponse | null {
   url.searchParams.set("next", `${path}${request.nextUrl.search}`);
 
   return NextResponse.redirect(url);
+}
+
+function wwwRedirect(request: NextRequest): NextResponse | null {
+  if (!isWwwHost(request.headers.get("host")) || !process.env.NEXT_PUBLIC_APP_URL) {
+    return null;
+  }
+
+  const { pathname, search } = request.nextUrl;
+  return NextResponse.redirect(new URL(`${pathname}${search}`, process.env.NEXT_PUBLIC_APP_URL), 308);
 }
 
 // On a store address every path belongs to that store, so the rest of the app answers 404 there.
@@ -71,6 +80,7 @@ function storePathResponse(request: NextRequest): NextResponse | null {
 // The sign-in redirect is optimistic only; pages and APIs check the session on the server.
 export default function proxy(request: NextRequest) {
   return (
+    wwwRedirect(request) ??
     storeHostRewrite(request) ??
     searchFileResponse(request) ??
     storePathResponse(request) ??

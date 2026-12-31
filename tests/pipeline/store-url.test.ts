@@ -43,3 +43,11 @@ test("ST-2: with a stores domain the slug is the subdomain", () => {
     assert.equal(slugFromHost(host), null, String(host));
   }
 });
+
+test("only www of the stores domain moves to the app's address", () => {
+  const { isWwwHost } = load("stores.example");
+
+  assert.ok(isWwwHost("WWW.stores.example"));
+  assert.ok(!isWwwHost("stores.example") && !isWwwHost("nile.stores.example") && !isWwwHost(null));
+  assert.ok(!load("").isWwwHost("www."));
+});

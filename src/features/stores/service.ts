@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { cache } from "react";
 import { z } from "zod";
 import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
@@ -14,8 +15,9 @@ import {
   insertStore,
   updateStoreRecord,
 } from "./repository";
+import { hasOtherScript, toSlugBase } from "./slug";
 import { isReservedSlug } from "./store-url";
-import { createStoreSchema, updateStoreSchema, type Store } from "./types";
+import { createStoreSchema, updateStoreSchema, type Store, type StoreLocale } from "./types";
 
 const storeDesignChangeSchema = z
   .object({
@@ -52,15 +54,6 @@ export function invalidFromZod(error: z.ZodError): InvalidResult {
   );
 }
 
-function toSlugBase(name: string): string {
-  return name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f'’]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 function withSuffix(base: string): string {
   const stem = base.slice(0, MAX_SLUG_LENGTH - SUFFIX_LENGTH).replace(/-+$/, "") || "store";
   return `${stem}-${randomUUID().slice(0, SUFFIX_LENGTH - 1)}`;
@@ -69,15 +62,13 @@ function withSuffix(base: string): string {
 function slugCandidate(name: string, attempt: number): string {
   const base = toSlugBase(name);
   const slug = base.slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
-  const hasOtherScript = /(?!\p{Script=Latin})\p{L}/u.test(name);
-  const usable = attempt === 0 && !hasOtherScript && slug.length >= 3 && !isReservedSlug(slug);
+  const usable = attempt === 0 && !hasOtherScript(name) && slug.length >= 3 && !isReservedSlug(slug);
 
   return usable ? slug : withSuffix(base);
 }
 
-export function getOwnerStore(ownerId: string): Promise<Store | null> {
-  return findStoreByOwner(ownerId);
-}
+// Read once per page, however many parts of the page ask for it.
+export const getOwnerStore = cache((ownerId: string): Promise<Store | null> => findStoreByOwner(ownerId));
 
 // A missing, unpublished or deactivated owner's store does not exist for customers.
 export async function getPublishedStore(slug: string): Promise<Store | null> {
@@ -88,6 +79,12 @@ export async function getPublishedStore(slug: string): Promise<Store | null> {
   }
 
   return store;
+}
+
+// The language of a store that is not open yet, or null when there is no such store.
+export async function getClosedStoreLocale(slug: string): Promise<StoreLocale | null> {
+  const store = await findStoreBySlug(slug);
+  return store && !store.published && !(await isUserInactive(store.ownerId)) ? store.locale : null;
 }
 
 // The addresses search engines may list: published stores of active owners.

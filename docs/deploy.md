@@ -84,11 +84,13 @@ docker compose logs -f app
 
 ## 4. Web server with https
 
-The app listens on `127.0.0.1:3000` only (`APP_PORT` changes the port). The web server in front must:
+The app listens on `127.0.0.1:3000` only (`APP_PORT` changes the port). The web server in front must do the following.
+`docs/nginx.conf` is a ready file for nginx that does all of it:
 
 - answer for both `example.com` and `*.example.com`, with a certificate for both
 - pass the original `Host` header: it says which store to show
-- replace `X-Forwarded-For` with the visitor's address: login and order limits count by it
+- add the address it saw at the end of `X-Forwarded-For`: login and order limits count by it (Cloudflare's own are skipped)
+- send `http://` to `https://` for the stores too, and `www` to the main address
 - not buffer responses
 
 A wildcard certificate from Let's Encrypt needs the DNS method, so the web server needs access to your DNS provider.
@@ -113,6 +115,9 @@ this: `EMAIL_FROM="Bochke <hello@mail.example.com>"`.
 | What you see | Why |
 |---|---|
 | "The service is busy" on every page | The app cannot reach the database: check Network Access in Atlas and the password in `MONGODB_URL`. |
+| Dashboard pages take more than a second | The database is far from the server: choose an Atlas region next to it. |
+| "This store isn't open yet" | The seller has not published the store. |
+| Uploading photos is not available | One of the six `S3_` values is empty. |
 | Emails do not arrive | `docker compose logs app`. The domain in `EMAIL_FROM` must be verified in Resend. |
 | Sign-in fails | `NEXT_PUBLIC_APP_URL` must be the exact address in the browser. Build again after a change. |
 | A store shows the app's page | The web server does not pass the `Host` header. |

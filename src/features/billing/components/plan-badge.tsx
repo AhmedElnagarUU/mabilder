@@ -1,19 +1,20 @@
+import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/shared/i18n/navigation";
 import { trialDaysLeft } from "../access";
 import { getUserAccess } from "../user-access";
 
-async function loadAccess(userId: string) {
+export const loadPlanAccess = cache(async (userId: string) => {
   try {
     return await getUserAccess(userId);
   } catch (error) {
     console.error(error);
     return null;
   }
-}
+});
 
 export async function PlanBadge({ userId }: { userId: string }) {
-  const access = await loadAccess(userId);
+  const access = await loadPlanAccess(userId);
 
   if (!access) {
     return null;

@@ -7,6 +7,7 @@ import { buttonClass } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
 import { authClient } from "../auth-client";
 import { authErrorKey, type AuthErrorKey } from "../errors";
+import { FormError } from "./form-error";
 
 export function SignUpForm({ nextPath }: { nextPath: string }) {
   const t = useTranslations("auth");
@@ -69,14 +70,7 @@ export function SignUpForm({ nextPath }: { nextPath: string }) {
         required
       />
 
-      {errorKey ? (
-        <p
-          role="alert"
-          className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-xs leading-5 text-danger"
-        >
-          {t(`errors.${errorKey}`)}
-        </p>
-      ) : null}
+      <FormError errorKey={errorKey} />
 
       <button
         type="submit"

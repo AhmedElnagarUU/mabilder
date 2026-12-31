@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { requirePageUser } from "@/features/auth/session";
 import { countNewOrders, listOrders } from "@/features/orders/service";
 import { getOwnerProducts } from "@/features/products/service";
 import { HomeView } from "@/features/shop/components/home-view";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
+import { requireShopUser } from "@/features/shop/page-user";
 import { storeUrl } from "@/features/stores/store-url";
 import { redirect } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
@@ -22,21 +22,20 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/shop">):
 export const dynamic = "force-dynamic";
 
 async function loadHome(ownerId: string) {
-  const owned = await getOwnerProducts(ownerId);
+  const [owned, orders, newOrders] = await Promise.all([
+    getOwnerProducts(ownerId),
+    listOrders(ownerId),
+    countNewOrders(ownerId),
+  ]);
 
-  if (!owned) {
-    return null;
-  }
-
-  const [orders, newOrders] = await Promise.all([listOrders(ownerId), countNewOrders(ownerId)]);
-  return { ...owned, latestOrders: orders.slice(0, 3), newOrders };
+  return owned && { ...owned, latestOrders: orders.slice(0, 3), newOrders };
 }
 
 export default async function ShopHomePage({ params }: PageProps<"/[locale]/shop">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const user = await requirePageUser(locale, "/shop");
+  const user = await requireShopUser(locale, "/shop");
   const t = await getTranslations("shop.home");
   const loaded = await tryLoad(() => loadHome(user.id));
 

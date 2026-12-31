@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/shared/i18n/navigation";
+import { Link, useRouter } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
 import { authClient } from "../auth-client";
 import { authErrorKey, type AuthErrorKey } from "../errors";
+import { FormError } from "./form-error";
 
 export function SignInForm({ nextPath }: { nextPath: string }) {
   const t = useTranslations("auth");
@@ -56,14 +57,11 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         required
       />
 
-      {errorKey ? (
-        <p
-          role="alert"
-          className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-xs leading-5 text-danger"
-        >
-          {t(`errors.${errorKey}`)}
-        </p>
-      ) : null}
+      <Link href="/forgot-password" className="inline-block text-xs text-muted underline decoration-line underline-offset-4 hover:text-ink">
+        {t("signIn.forgot")}
+      </Link>
+
+      <FormError errorKey={errorKey} />
 
       <button
         type="submit"

@@ -1,6 +1,7 @@
 import { ADMIN_LOGIN_DISABLED_MESSAGE } from "@/features/admin/auth/config";
 import { buildClearedCookie, buildSessionCookie } from "@/features/admin/auth/cookie";
 import { loginAdmin, type LoginResult } from "@/features/admin/auth/login";
+import { visitorIp } from "@/shared/visitor-ip";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +11,6 @@ const failures = {
   too_many_attempts: { status: 429, error: "Too many failed attempts. Try again later." },
   invalid_credentials: { status: 401, error: "The email or password is incorrect." },
 } as const;
-
-function clientId(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-}
 
 function toResponse(result: LoginResult): Response {
   if (result.ok) {
@@ -32,7 +29,7 @@ function toResponse(result: LoginResult): Response {
 
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
-  return toResponse(loginAdmin(body, clientId(request)));
+  return toResponse(loginAdmin(body, visitorIp(request.headers)));
 }
 
 export async function DELETE() {

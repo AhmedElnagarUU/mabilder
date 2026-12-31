@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { requirePageUser } from "@/features/auth/session";
 import { CreateStoreForm } from "@/features/shop/components/create-store-form";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { tryLoad } from "@/features/shop/load";
+import { requirePageUser } from "@/features/auth/session";
 import { getOwnerStore } from "@/features/stores/service";
 import { redirect } from "@/shared/i18n/navigation";
 import { Logo } from "@/shared/ui/logo";

@@ -18,7 +18,17 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
     ];
 
+    // Same origin, because the customize page shows the store in a frame.
+    const everywhere = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+    ];
+
     return [
+      { source: "/:path*", headers: everywhere },
       { source: "/connect", headers: noFrame },
       { source: "/:locale/connect", headers: noFrame },
     ];

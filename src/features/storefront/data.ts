@@ -4,8 +4,8 @@ import { cache } from "react";
 import { listPublicProducts } from "../products/service";
 import type { PublicProduct } from "../products/types";
 import { storeTag } from "../stores/cache";
-import { getPublishedStore } from "../stores/service";
-import { slugSchema, type PublicStore, type Store } from "../stores/types";
+import { getClosedStoreLocale, getPublishedStore } from "../stores/service";
+import { slugSchema, type PublicStore, type Store, type StoreLocale } from "../stores/types";
 
 export type Storefront = { store: PublicStore; products: PublicProduct[] };
 
@@ -41,10 +41,24 @@ async function readStorefront(slug: string): Promise<Storefront | null> {
   return { store: toPublicStore(store), products: await listPublicProducts(store.id) };
 }
 
-export const loadStorefront = cache(async (slug: string): Promise<Storefront | null> => {
-  const parsed = slugSchema.safeParse(slug);
+function isSlug(slug: string): boolean {
+  return slugSchema.safeParse(slug).data === slug;
+}
 
-  if (!parsed.success || parsed.data !== slug) {
+// Asked only when there is no storefront. The same tag, so publishing opens the store at once.
+export async function loadClosedStoreLocale(slug: string): Promise<StoreLocale | null> {
+  if (!isSlug(slug)) {
+    return null;
+  }
+
+  return unstable_cache(() => getClosedStoreLocale(slug), ["storefront-closed", "v1", slug], {
+    tags: [storeTag(slug)],
+    revalidate: 300,
+  })();
+}
+
+export const loadStorefront = cache(async (slug: string): Promise<Storefront | null> => {
+  if (!isSlug(slug)) {
     return null;
   }
 

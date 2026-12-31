@@ -8,7 +8,9 @@ function isProduction(): boolean {
 }
 
 function resendFromEnv(): EmailProvider {
-  const { RESEND_API_KEY: apiKey, EMAIL_FROM: from } = process.env;
+  const apiKey = process.env.RESEND_API_KEY;
+  // "docker run --env-file" keeps the quotes that compose removes.
+  const from = process.env.EMAIL_FROM?.replace(/^"(.*)"$/, "$1");
 
   if (!apiKey || !from) {
     throw new Error("EMAIL_TRANSPORT=resend needs RESEND_API_KEY and EMAIL_FROM.");
@@ -34,4 +36,14 @@ export function getEmailProvider(): EmailProvider {
   }
 
   throw new Error(`EMAIL_TRANSPORT "${name}" cannot be used here. Use "resend" or "none"; "console" is for development only.`);
+}
+
+// False when email is switched off (also what an empty EMAIL_TRANSPORT means in production) or set up wrongly.
+export function canSendEmail(): boolean {
+  try {
+    return getEmailProvider() !== noEmailProvider;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
 }

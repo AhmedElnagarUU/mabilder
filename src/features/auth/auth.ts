@@ -5,7 +5,9 @@ import { recordActivity } from "@/features/activity/service";
 import type { ActivityType } from "@/features/activity/types";
 import { notify } from "@/features/notifications/service";
 import { connectToDatabase } from "@/shared/db/mongoose";
+import { TRUSTED_PROXIES } from "@/shared/visitor-ip";
 import { ACCOUNT_INACTIVE_CODE, isEmailInactive } from "./inactive";
+import { sendResetEmail } from "./reset-email";
 
 const authActivityTypes: Record<string, ActivityType> = {
   "/sign-up/email": "signed_up",
@@ -61,7 +63,16 @@ async function createAuth() {
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,
     database: mongodbAdapter(db),
-    emailAndPassword: { enabled: true },
+    emailAndPassword: {
+      enabled: true,
+      revokeSessionsOnPasswordReset: true,
+      // Not awaited: the time of the answer must not tell whether the account exists.
+      sendResetPassword: async ({ user, url, token }) => {
+        void sendResetEmail(user.email, url, token);
+      },
+    },
+    // Without this, everyone behind Cloudflare shares one sign-in limit.
+    advanced: { ipAddress: { trustedProxies: TRUSTED_PROXIES } },
     user: {
       additionalFields: {
         inactive: { type: "boolean", required: false, defaultValue: false, input: false },

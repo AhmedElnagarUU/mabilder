@@ -4,11 +4,11 @@ import { CodeBlock } from "@/features/agents/components/code-block";
 import { ConnectionList } from "@/features/agents/components/connection-list";
 import { listConnections } from "@/features/agents/connections";
 import { mcpUrl } from "@/features/agents/urls";
-import { requirePageUser } from "@/features/auth/session";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { panel, secondaryButton } from "@/features/shop/components/styles";
 import { tryLoad } from "@/features/shop/load";
+import { requireShopUser } from "@/features/shop/page-user";
 import { Link } from "@/shared/i18n/navigation";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop/agents">): Promise<Metadata> {
@@ -26,7 +26,7 @@ export default async function ShopAgentsPage({ params }: PageProps<"/[locale]/sh
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const user = await requirePageUser(locale, "/shop/agents");
+  const user = await requireShopUser(locale, "/shop/agents");
   const t = await getTranslations("agents.list");
   const loaded = await tryLoad(() => listConnections(user.id));
 

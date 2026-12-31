@@ -11,7 +11,7 @@ flowchart TD
   R -->|CRON_SECRET not set| R2[503]
   R --> C
   C --> P{getEmailProvider: EMAIL_TRANSPORT}
-  P -->|none| N[Nothing is sent]
+  P -->|none| N[Nothing is sent, marked as skipped]
   P -->|console, development only| L[Printed]
   P -->|resend| S[Resend API]
   P -->|key or from address missing| E[Error in the log, emails stay in the queue]

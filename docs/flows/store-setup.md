@@ -9,7 +9,7 @@ flowchart TD
   AC -- no --> E402["402 subscription_required"]
   AC -- yes --> EX{"Owner already has a store?"}
   EX -- yes --> E409["409 store_exists"]
-  EX -- no --> SL["Slug from name: unique suffix if taken, too short, reserved or not Latin"]
+  EX -- no --> SL["Slug from name, Arabic in Latin letters: unique suffix if taken, too short, reserved or another script"]
   SL --> DR["Store saved as draft, published false"]
   DR --> AP["Owner adds product: POST /api/products"]
   AP --> UP["Photos first: see the photo upload flow below"]
@@ -24,7 +24,7 @@ flowchart TD
   PU --> SC
   SC --> V["Customer visits store address"]
   V --> DF{"Store published and owner account active?"}
-  DF -- no --> N404["404, nothing shown"]
+  DF -- no --> N404["404: not open yet, or not found"]
   DF -- yes --> BD["Page built once: unstable_cache tag store:slug, then served from cache"]
   BD --> PG["Store page shown to customer"]
   PG --> RB["Owner saves again: cache cleared, next visit rebuilds the page"]
@@ -54,3 +54,6 @@ flowchart TD
   OK -- yes --> PUT["Browser sends the photo with the presigned PUT"]
   PUT --> URL["publicUrl added to the form: S3_PUBLIC_BASE_URL plus key"]
 ```
+
+A pasted link is tried first (`opensAsPhoto`): a web page is refused with a message. A saved photo that no longer opens is
+marked in the product form (`PhotoTile`).

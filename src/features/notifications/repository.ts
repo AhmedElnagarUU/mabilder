@@ -186,6 +186,11 @@ export async function markEmailSent(id: string): Promise<void> {
   await EmailOutboxModel.updateOne({ _id: id }, { status: "sent" });
 }
 
+// Email was switched off. The item is closed, so old news is not sent when email is switched on later.
+export async function markEmailSkipped(id: string): Promise<void> {
+  await EmailOutboxModel.updateOne({ _id: id }, { status: "skipped" });
+}
+
 export async function markEmailRetry(
   id: string,
   attempts: number,

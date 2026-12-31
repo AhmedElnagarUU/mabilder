@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImageUploadButton } from "@/features/uploads/components/image-upload-button";
 import { isSafeImageUrl } from "@/shared/html";
+import { opensAsPhoto } from "../opens-as-photo";
 import { secondaryButton, shopInput } from "./styles";
 
 function isImageLink(value: string): boolean {
@@ -22,11 +23,23 @@ export function PhotoInput({
 }) {
   const t = useTranslations("shop.photos");
   const [link, setLink] = useState("");
+  const [state, setState] = useState<"idle" | "checking" | "not_a_photo">("idle");
 
-  function addLink(): void {
-    if (isImageLink(link.trim())) {
-      onAdd(link.trim());
+  async function addLink(): Promise<void> {
+    const url = link.trim();
+
+    if (!isImageLink(url) || state === "checking") {
+      return;
+    }
+
+    setState("checking");
+
+    if (await opensAsPhoto(url)) {
+      onAdd(url);
       setLink("");
+      setState("idle");
+    } else {
+      setState("not_a_photo");
     }
   }
 
@@ -48,23 +61,32 @@ export function PhotoInput({
           value={link}
           placeholder={t("linkPlaceholder")}
           aria-label={t("linkLabel")}
-          onChange={(event) => setLink(event.target.value)}
+          readOnly={state === "checking"}
+          onChange={(event) => {
+            setLink(event.target.value);
+            setState("idle");
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
-              addLink();
+              void addLink();
             }
           }}
         />
         <button
           type="button"
-          disabled={disabled || !isImageLink(link.trim())}
-          onClick={addLink}
+          disabled={disabled || state === "checking" || !isImageLink(link.trim())}
+          onClick={() => void addLink()}
           className={`${secondaryButton} shrink-0`}
         >
-          {t("add")}
+          {state === "checking" ? t("checking") : t("add")}
         </button>
       </div>
+      {state === "not_a_photo" ? (
+        <p role="alert" className="text-[15px] text-danger">
+          {t("notAPhoto")}
+        </p>
+      ) : null}
     </div>
   );
 }

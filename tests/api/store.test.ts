@@ -68,7 +68,10 @@ test("ST-2: the slug comes from the name and gets a suffix when taken, short, re
   assert.match(reserved.slug, /^shop-[0-9a-f]{5}$/);
 
   const arabic = await createStore(await createOwner("Slug E"), { name: "متجر النيل" });
-  assert.match(arabic.slug, /^store-[0-9a-f]{5}$/);
+  assert.equal(arabic.slug, "mtjr-alnil");
+
+  const greek = await createStore(await createOwner("Slug F"), { name: "Νείλος" });
+  assert.match(greek.slug, /^store-[0-9a-f]{5}$/);
 });
 
 test("ST-2: the owner can change the slug, but not to a reserved, taken or malformed one", async () => {
@@ -107,7 +110,14 @@ test("ST-3: a draft is 404 to customers and publishing needs a visible product",
   const draftOrder = await postOrder(store.slug, orderBody([{ productId: product.id, quantity: 1 }], product.price));
   assert.equal(draftOrder.status, 404);
   assert.equal(await readCode(draftOrder), "store_not_found");
-  assert.equal((await request(`/store/${store.slug}`)).status, 404);
+  const draftPage = await request(`/store/${store.slug}`);
+  assert.equal(draftPage.status, 404);
+  // The browser draws a 404 page from the texts that come with it.
+  const shown = (html: string) => /notFound[\\":{]+title[\\":]+([^\\"]+)/.exec(html)?.[1];
+  const draftHtml = await draftPage.text();
+  assert.equal(shown(draftHtml), "This store isn't open yet");
+  assert.ok(!draftHtml.includes(product.id));
+  assert.equal(shown(await (await request("/store/no-such-store")).text()), "Page not found");
 
   await publish(merchant);
   assert.equal((await request(`/store/${store.slug}`)).status, 200);

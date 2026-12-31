@@ -30,7 +30,8 @@ Zod schemas and types: `types.ts` in each feature.
 
 ### Stores
 - **ST-1** One store per account. A second create returns `409 store_exists`.
-- **ST-2** The slug comes from the name; when it is taken, too short, reserved or not Latin, a unique suffix is used.
+- **ST-2** The slug comes from the name; Arabic letters are written in Latin ones. When it is taken, too
+  short, reserved or in another script, a unique suffix is used.
   The owner may change it: 3–40 characters, `a-z 0-9 -`, not reserved (`422 slug_reserved`), not taken (`409 slug_taken`).
 - **ST-3** A draft store returns 404 to customers. Publishing needs at least one active product (`409 no_products`).
 - **ST-4** A store of a deactivated account returns 404 and takes no orders.

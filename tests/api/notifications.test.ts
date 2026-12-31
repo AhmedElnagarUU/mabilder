@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { checkCronSecret } from "../../src/features/notifications/cron-secret";
 import { dispatchQueuedEmails } from "../../src/features/notifications/dispatch";
+import { noEmailProvider } from "../../src/features/notifications/email/none";
 import { consoleEmailProvider } from "../../src/features/notifications/email/console";
 import type {
   EmailMessage,
@@ -132,6 +133,14 @@ test("dispatch sends a queued email once through the provider and escapes the ht
   assert.ok(sent[0].html.includes("&lt;b&gt;Spy&lt;/b&gt; &amp; Co"));
   assert.ok(!sent[0].html.includes("<b>Spy"));
   assert.equal((await EmailOutboxModel.findOne({ to }))?.status, "sent");
+});
+
+test("with email switched off an email is recorded as skipped, not as sent", async () => {
+  const to = uniqueAddress();
+  await queueEmail(to, "Nobody");
+  await dispatchQueuedEmails(DISPATCH_ALL, noEmailProvider, FAR_FUTURE);
+
+  assert.equal((await EmailOutboxModel.findOne({ to }))?.status, "skipped");
 });
 
 test("the console provider logs to, subject and text but not the html", async () => {

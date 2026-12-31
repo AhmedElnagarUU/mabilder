@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { requirePageUser } from "@/features/auth/session";
 import { DesignHowTo } from "@/features/designs/components/design-how-to";
 import { DraftList } from "@/features/designs/components/draft-list";
 import { listDrafts } from "@/features/designs/service";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
+import { requireShopUser } from "@/features/shop/page-user";
 import { redirect } from "@/shared/i18n/navigation";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop/designs">): Promise<Metadata> {
@@ -22,7 +22,7 @@ export default async function ShopDesignsPage({ params }: PageProps<"/[locale]/s
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const user = await requirePageUser(locale, "/shop/designs");
+  const user = await requireShopUser(locale, "/shop/designs");
   const t = await getTranslations("shop.designs");
   const loaded = await tryLoad(() => listDrafts(user.id));
 

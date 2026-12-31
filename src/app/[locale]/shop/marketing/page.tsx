@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { requirePageUser } from "@/features/auth/session";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { MarketingForm } from "@/features/shop/components/marketing-form";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
+import { requireShopUser } from "@/features/shop/page-user";
 import { getOwnerStore } from "@/features/stores/service";
 import { redirect } from "@/shared/i18n/navigation";
 
@@ -21,7 +21,7 @@ export default async function ShopMarketingPage({ params }: PageProps<"/[locale]
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const user = await requirePageUser(locale, "/shop/marketing");
+  const user = await requireShopUser(locale, "/shop/marketing");
   const t = await getTranslations("shop.marketing");
   const loaded = await tryLoad(() => getOwnerStore(user.id));
 

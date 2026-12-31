@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { requirePageUser } from "@/features/auth/session";
 import { getOwnerProduct, getOwnerProducts } from "@/features/products/service";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ProductForm } from "@/features/shop/components/product-form";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
+import { requireShopUser } from "@/features/shop/page-user";
 import { usedCategories } from "@/features/shop/used-categories";
 import { redirect } from "@/shared/i18n/navigation";
 
@@ -28,7 +28,7 @@ export default async function EditProductPage({ params }: PageProps<"/[locale]/s
   const { locale, productId } = await params;
   setRequestLocale(locale);
 
-  const user = await requirePageUser(locale, `/shop/products/${productId}`);
+  const user = await requireShopUser(locale, `/shop/products/${productId}`);
   const t = await getTranslations("shop.form");
   const loaded = await tryLoad(() => loadProduct(user.id, productId));
 

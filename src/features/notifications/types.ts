@@ -19,7 +19,7 @@ export const NOTIFICATION_LOCALES = ["en", "ar"] as const;
 
 export type NotificationLocale = (typeof NOTIFICATION_LOCALES)[number];
 
-export const EMAIL_STATUSES = ["queued", "sent", "failed"] as const;
+export const EMAIL_STATUSES = ["queued", "sent", "failed", "skipped"] as const;
 
 export type EmailStatus = (typeof EMAIL_STATUSES)[number];
 

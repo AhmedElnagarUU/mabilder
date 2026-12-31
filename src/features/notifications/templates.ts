@@ -160,19 +160,32 @@ const templates: Templates = {
   },
 };
 
-function appUrl(locale: NotificationLocale, path: string): string {
+const resetCopy: Record<NotificationLocale, { subject: string; body: string; action: string }> = {
+  en: {
+    subject: "Choose a new password",
+    body: "Someone asked for a new password for your BOCHKE account. The link works for one hour. If it was not you, ignore this email.",
+    action: "Choose a new password",
+  },
+  ar: {
+    subject: "اختر كلمة مرور جديدة",
+    body: "طلب أحدهم كلمة مرور جديدة لحسابك في BOCHKE. يعمل الرابط لمدة ساعة واحدة. إن لم تكن أنت، فتجاهل هذه الرسالة.",
+    action: "اختر كلمة مرور جديدة",
+  },
+};
+
+export function appUrl(locale: NotificationLocale, path: string): string {
   const base = process.env.BETTER_AUTH_URL || "http://localhost:3000";
   return `${base.replace(/\/+$/, "")}/${locale}${path}`;
 }
 
-function renderHtml(locale: NotificationLocale, copy: Copy, url: string): string {
+function renderHtml(locale: NotificationLocale, copy: Pick<Copy, "subject" | "body">, url: string, action: string): string {
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return [
     `<div dir="${dir}" lang="${locale}">`,
     `<h2>${escapeHtml(copy.subject)}</h2>`,
     `<p>${escapeHtml(copy.body)}</p>`,
-    `<p><a href="${escapeHtml(url)}">${escapeHtml(openLabels[locale])}</a></p>`,
+    `<p><a href="${escapeHtml(url)}">${escapeHtml(action)}</a></p>`,
     `</div>`,
   ].join("");
 }
@@ -189,6 +202,17 @@ export function renderEmail<T extends NotificationType>(
   return {
     subject: copy.subject,
     text: `${copy.body}\n\n${openLabels[locale]}: ${url}`,
-    html: renderHtml(locale, copy, url),
+    html: renderHtml(locale, copy, url, openLabels[locale]),
+  };
+}
+
+// Sent at once and never saved: the link in it opens the account.
+export function renderResetEmail(locale: NotificationLocale, url: string): RenderedEmail {
+  const copy = resetCopy[locale];
+
+  return {
+    subject: copy.subject,
+    text: `${copy.body}\n\n${copy.action}: ${url}`,
+    html: renderHtml(locale, copy, url, copy.action),
   };
 }

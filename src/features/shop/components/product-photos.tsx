@@ -5,6 +5,7 @@ import { MAX_PRODUCT_PHOTOS } from "@/features/products/types";
 import { buttonClass } from "@/shared/ui/button";
 import { Icon } from "@/shared/ui/icon";
 import { PhotoInput } from "./photo-input";
+import { PhotoTile } from "./photo-tile";
 
 const toolButton = buttonClass("secondary", "md", "h-11 flex-1 px-0");
 
@@ -33,8 +34,7 @@ export function ProductPhotos({
           {photos.map((url, index) => (
             <li key={`${url}-${index}`} className="space-y-1.5">
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="aspect-square w-full rounded-xl object-cover" />
+                <PhotoTile url={url} />
                 {index === 0 ? (
                   <span className="absolute start-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[13px] font-medium text-[#04211f]">
                     {t("main")}

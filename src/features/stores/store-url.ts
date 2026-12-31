@@ -26,6 +26,11 @@ export function storeUrl(slug: string): string {
   return `${protocol}://${slug}.${storesDomain}`;
 }
 
+// "www." belongs to the app, but sign-in works on one address only.
+export function isWwwHost(host: string | null): boolean {
+  return storesDomain !== "" && host?.toLowerCase() === `www.${storesDomain}`;
+}
+
 // The store named by a request host, or null when the host is not a store address.
 export function slugFromHost(host: string | null): string | null {
   if (!storesDomain || !host) {

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import { normalizePhone } from "../../shared/phone";
 import { notify } from "../notifications/service";
 import { findOrderableProducts, reserveStock, returnStock } from "../products/service";
@@ -254,10 +255,11 @@ export async function listOrders(ownerId: string): Promise<Order[]> {
   return store ? findOrders(store.id) : [];
 }
 
-export async function countNewOrders(ownerId: string): Promise<number> {
+// The home page and the menu badge both show it: read once per page.
+export const countNewOrders = cache(async (ownerId: string): Promise<number> => {
   const store = await getOwnerStore(ownerId);
   return store ? countOrders({ storeId: store.id, status: "new" }) : 0;
-}
+});
 
 function statusesBefore(status: OrderStatus): OrderStatus[] {
   return orderStatuses.filter((from) => nextStatuses[from].includes(status));

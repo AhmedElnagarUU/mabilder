@@ -1,10 +1,12 @@
 import { getEmailProvider } from "./email/index";
+import { noEmailProvider } from "./email/none";
 import type { EmailProvider } from "./email/provider";
 import {
   claimQueuedEmail,
   markEmailFailed,
   markEmailRetry,
   markEmailSent,
+  markEmailSkipped,
 } from "./repository";
 import { renderEmail } from "./templates";
 import { parseParams, type QueuedEmail } from "./types";
@@ -49,7 +51,7 @@ async function processEmail(
     return;
   }
 
-  await markEmailSent(item.id);
+  await (provider === noEmailProvider ? markEmailSkipped(item.id) : markEmailSent(item.id));
 }
 
 // `provider` and `now` are injectable so tests control sending and time.
