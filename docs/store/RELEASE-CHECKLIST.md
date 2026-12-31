@@ -23,7 +23,7 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 
 ## Database
 
-- [ ] Managed MongoDB is used.
+- [ ] MongoDB runs in its own container with a volume (`compose.yaml`), or a managed one is used.
 - [ ] Daily backup is on.
 - [ ] A restore has been tried once, on a copy, and the data was checked.
 - [ ] Indexes are created in production.
@@ -47,8 +47,9 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 | `S3_SECRET_ACCESS_KEY` | S3 secret key | For photo uploads |
 | `S3_PUBLIC_BASE_URL` | Public address of uploaded photos | For photo uploads |
 | `INQUIRY_HASH_SECRET` | Secret for hashing visitor data | Advised; falls back to `BETTER_AUTH_SECRET` |
-| `EMAIL_PROVIDER` | `console` or `none` today; a real provider is needed | When a real provider exists |
-| `EMAIL_FROM` | Sender address for email | When a real provider exists |
+| `EMAIL_TRANSPORT` | `resend` sends real emails; `none` sends nothing | For emails |
+| `RESEND_API_KEY` | Resend key | For emails |
+| `EMAIL_FROM` | Sender address, on a domain verified in Resend | For emails |
 | `CRON_SECRET` | Secret for the notification dispatch cron job | Yes, for the email cron job |
 | `POLAR_ACCESS_TOKEN` | Billing access | For Pro subscriptions |
 | `POLAR_ORGANIZATION_ID` | Billing organization | For Pro subscriptions |
@@ -70,7 +71,8 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 
 ## Email provider
 
-- [ ] A real email provider is chosen and set up. Today `EMAIL_PROVIDER` is `console` or `none` only, so owners get no real email.
+- [x] A real email provider is chosen: Resend.
+- [ ] The sending domain is verified in Resend, and `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY` are set.
 - [ ] `EMAIL_FROM` is set.
 - [ ] Owner notification for a new order arrives by email.
 
@@ -115,7 +117,8 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 - [x] Are there real customers using the website builder today? No (2026-12-31), so it was removed.
 - [ ] May the website parts of the admin area be removed or replaced with store numbers?
 - [ ] After the trial, should an unpaid store stay online? (v1 keeps it online.)
-- [ ] Hosting (Vercel or VPS) and the stores domain.
+- [x] Hosting: a VPS with Docker (`docs/deploy.md`).
+- [ ] The stores domain.
 
 ## AI agents (MCP)
 

@@ -17,7 +17,7 @@ import { connectToDatabase, disconnectFromDatabase } from "../../src/shared/db/m
 import { request, signUp } from "./client";
 
 // Tests never send real email, and notify() dispatches in the background.
-process.env.EMAIL_PROVIDER = "none";
+process.env.EMAIL_TRANSPORT = "none";
 
 const MINUTE_MS = 60 * 1000;
 const BACKOFF_MINUTES = [1, 5, 15, 60];

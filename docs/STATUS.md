@@ -15,7 +15,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M1 | Stores, products, orders, stock, access rules | done |
 | M2 | Storefront: 20 looks, 46 niches (plus "other") with sample photos and texts, cart, checkout, cached pages, subdomains | done |
 | M3 | Mobile dashboard at `/shop` | done |
-| M4 | Hosting, stores domain, S3, email | needs the owner's accounts |
+| M4 | Hosting, stores domain, S3, email | Docker setup and Resend are ready (`docs/deploy.md`, `docs/flows/emails.md`); the server, https, domain and photo storage are with the owner |
 | M5 | AI text and photos for stores | not started |
 | M7 | Sellers connect their own AI agent (MCP), with a guide page: `docs/store/MCP-PLAN.md` | done; not tried from the real Claude or ChatGPT apps |
 | M8 | Store design by AI agent, SEO, pixels: `docs/store/DESIGN-MARKETING-PLAN.md` | in progress |
@@ -38,7 +38,7 @@ activity log, isolated admin area, photo uploads to Cloudflare R2 or S3 (photos 
 
 ## Next, in order
 
-1. M4 release: hosting, stores domain, S3, a real email provider (`docs/store/RELEASE-CHECKLIST.md`)
+1. M4 release: hosting, stores domain, S3 (`docs/store/RELEASE-CHECKLIST.md`)
 2. M5 AI text and photos for stores
 3. Later: Paymob gateway (`docs/owner-system-plan.md`)
 

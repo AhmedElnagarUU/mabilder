@@ -1,0 +1,79 @@
+# Production on one server. Values come from .env next to this file: see docs/deploy.md.
+name: bochke
+
+services:
+  app:
+    image: bochke-app
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?set it in .env}
+        NEXT_PUBLIC_STORES_DOMAIN: ${NEXT_PUBLIC_STORES_DOMAIN:-}
+    env_file: .env
+    environment:
+      BETTER_AUTH_URL: ${NEXT_PUBLIC_APP_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set it in .env}
+      MONGODB_URL: mongodb://${MONGO_USERNAME:?set it in .env}:${MONGO_PASSWORD:?set it in .env}@mongo:27017/?authSource=admin
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-bochke}
+      # The admin area has one login. ADMIN_EMAILS with one address works too.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-${ADMIN_EMAILS:-}}
+    # Only this server can reach it. The web server in front adds https.
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  # Emails are sent at once by the app. This tries the ones that failed again, every minute.
+  emails:
+    image: bochke-app
+    pull_policy: never
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?set it in .env}
+    command:
+      - node
+      - -e
+      - |
+        const send = () => fetch("http://app:3000/api/internal/notifications/dispatch", {
+          method: "POST",
+          headers: { "x-cron-secret": process.env.CRON_SECRET },
+          signal: AbortSignal.timeout(50000),
+        }).then(async (r) => { if (!r.ok) console.error(r.status, await r.text()); }, (e) => console.error(e.message));
+        send();
+        setInterval(send, 60000);
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    logging: *logging
+
+  # No port is open: only the app can reach it.
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  mongo-data:

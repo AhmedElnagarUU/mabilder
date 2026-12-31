@@ -71,6 +71,7 @@ You must NOT add any npm package that is not on the approved list below. If you 
 | `@aws-sdk/client-s3` | S3 API access |
 | `@aws-sdk/s3-request-presigner` | Presigned upload URLs |
 | `@polar-sh/sdk` | Polar payment provider integration |
+| `resend` | Sending emails (owner decision 2026-12-31) |
 | `lucide-react` | Icons |
 
 External HTTP APIs are called with the built-in `fetch`. Never add an SDK package for them.

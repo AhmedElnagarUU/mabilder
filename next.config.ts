@@ -4,7 +4,8 @@ import type { NextConfig } from "next";
 const withNextIntl = createNextIntlPlugin("./src/shared/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Set by the Dockerfile: a small server without node_modules. "next start" needs the normal output.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   serverExternalPackages: ["mongoose"],
   experimental: {
     agentFeedback: true,

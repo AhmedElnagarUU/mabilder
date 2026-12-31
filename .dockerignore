@@ -1,0 +1,12 @@
+.git
+.env*
+.next
+.generator-build
+.template-samples
+generated-sites
+node_modules
+docs
+tests
+*.tsbuildinfo
+Dockerfile
+compose.yaml

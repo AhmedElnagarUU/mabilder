@@ -10,7 +10,7 @@ import { connectToDatabase, disconnectFromDatabase } from "../../src/shared/db/m
 import { request, signUp } from "./client";
 
 // Tests never send real email, and notify() dispatches in the background.
-process.env.EMAIL_PROVIDER = "none";
+process.env.EMAIL_TRANSPORT = "none";
 
 const adminEmail = process.env.ADMIN_EMAIL ?? "";
 const adminPassword = process.env.ADMIN_PASSWORD ?? "";

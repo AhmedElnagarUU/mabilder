@@ -7,6 +7,7 @@ and shares one link; customers order with cash on delivery. English and Arabic.
 
 - `docs/PRD.md`: what the product is and who it's for
 - `docs/store/`: technical spec, test plan and release checklist
+- `docs/deploy.md`: how to put it on a server with Docker
 - `docs/flows/`: how each feature works, as diagrams
 - `docs/STATUS.md`: what is done and what is next
 - `docs/i18n-plan.md`: Arabic/English for the app UI

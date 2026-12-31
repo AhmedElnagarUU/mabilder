@@ -66,7 +66,7 @@ function startServer(databaseName: string): ChildProcess {
         ...process.env,
         MONGODB_DB_NAME: databaseName,
         BETTER_AUTH_URL: baseUrl,
-        EMAIL_PROVIDER: "none",
+        EMAIL_TRANSPORT: "none",
         CRON_SECRET: testCronSecret,
         ...testAdminEnv,
         ...testS3Env,
@@ -100,7 +100,7 @@ function runTests(): Promise<number> {
     env: {
       ...process.env,
       API_BASE_URL: baseUrl,
-      EMAIL_PROVIDER: "none",
+      EMAIL_TRANSPORT: "none",
       CRON_SECRET: testCronSecret,
       ...testAdminEnv,
       POLAR_WEBHOOK_SECRET: testWebhookSecret,
