@@ -24,11 +24,17 @@
 }
 
 @media (min-width: 768px) {
-  .s-product { grid-template-columns: 1.35fr 1fr; gap: 3.5rem; padding-block: 0.5rem 3rem; }
+  /* The first photo is never taller than the window, so the photo, the price and the button show together. */
+  .s-product {
+    --s-photo-height: clamp(20rem, 100svh - 13rem, 40rem);
+    grid-template-columns: minmax(0, calc(var(--s-photo-height) * 0.8)) minmax(0, 30rem); justify-content: center;
+    gap: clamp(2rem, 5vw, 4.5rem); padding-block: 0.5rem 3rem;
+  }
   .s-product > :first-child { min-width: 0; }
-  .s-product > :last-child { align-self: start; position: sticky; top: 2rem; max-width: 30rem; }
+  .s-product > :last-child { align-self: start; position: sticky; top: 2rem; }
   .s-product-price { font-size: 1.5rem; }
   .s-gallery { margin-inline: 0; padding-inline: 0; }
   .s-gallery:not(.s-gallery-single) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .s-gallery:not(.s-gallery-single) .s-gallery-item:first-child { grid-column: 1 / -1; }
   .s-buybar { position: static; padding: 0; border: 0; }
 }
