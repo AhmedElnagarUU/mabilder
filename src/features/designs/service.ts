@@ -14,6 +14,7 @@ import { buildGuide } from "./guide";
 import { guideCode } from "./guide-code";
 import { lookKey, lookOfStore } from "./look";
 import { overlayDraft } from "./overlay";
+import { checkOwnDesign } from "./own-design";
 import {
   deleteDraftRecord, findDraft, findDraftByToken, findDrafts, insertDraft, keepLook, pruneDrafts,
 } from "./repository";
@@ -140,6 +141,10 @@ async function keepCurrentLook(store: Store, applied: Draft): Promise<void> {
 async function recheck(store: Store, draft: Draft): Promise<{ refused: Issue[]; warnings: Issue[] }> {
   if (draft.saved || !draft.design) {
     return { refused: [], warnings: [] };
+  }
+
+  if (draft.customizedFrom) {
+    return { refused: checkOwnDesign(draft.design, await listPublicProducts(store.id)), warnings: [] };
   }
 
   const { mustFix, warnings } = await check(store, { ...draft, design: draft.design });

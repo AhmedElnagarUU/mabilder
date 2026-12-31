@@ -25,11 +25,25 @@ export type Draft = NewDraft & {
   token: string;
   // True for a look the store had before: it is never checked.
   saved: boolean;
+  // Set on the one draft the Customize page works on: a key of the look it was started from.
+  customizedFrom: string | null;
   createdAt: string;
   expiresAt: string;
 };
 
 export type Issue = { code: string; path: string; message: string };
+
+// What the seller sets on the Customize page.
+export type OwnContent = Pick<DraftContent, "headline" | "tagline" | "coverUrl"> & { design: StoreDesign };
+
+export const saveOwnSchema = z
+  .object({
+    design: storeDesignSchema,
+    headline: updateStoreSchema.shape.headline.unwrap(),
+    tagline: updateStoreSchema.shape.tagline.unwrap(),
+    coverUrl: updateStoreSchema.shape.coverUrl.unwrap(),
+  })
+  .strict();
 
 export type DraftSummary = {
   id: string;

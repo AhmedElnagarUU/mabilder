@@ -23,6 +23,7 @@ function toDraft(document: LeanDraft): Draft {
     accent: document.accent ?? null,
     beforeName: document.beforeName ?? "",
     saved: Boolean(document.lookKey),
+    customizedFrom: document.customizedFrom ?? null,
     warnings: [...(document.warnings ?? [])] as Issue[],
     createdAt: document.createdAt.toISOString(),
     expiresAt: document.expiresAt.toISOString(),
@@ -56,20 +57,19 @@ export async function insertDraft(input: NewDraft): Promise<Draft> {
   return toDraft(created.toObject() as unknown as LeanDraft);
 }
 
-// Keeps an earlier look once, however often and however fast it is asked for.
-export async function keepLook(input: NewDraft, lookKey: string): Promise<Draft> {
+// Keeps one draft for the filter, however often and however fast it is asked for.
+async function upsertDraft(filter: Record<string, unknown>, content: Record<string, unknown>): Promise<Draft> {
   await connectToDatabase();
   // The unique index is what stops two copies.
   await DraftModel.init();
 
-  const filter = { storeId: input.storeId, lookKey };
   const update = {
-    $set: { ...input, lookKey, createdAt: new Date(), expiresAt: expiry() },
+    $set: { ...content, createdAt: new Date(), expiresAt: expiry() },
     $setOnInsert: { token: newToken() },
   };
   const options = { upsert: true, returnDocument: "after", timestamps: false } as const;
   const save = () => DraftModel.findOneAndUpdate(filter, update, options).lean();
-  // A parallel insert of the same look wins the index; the second try updates it.
+  // A parallel insert of the same draft wins the index; the second try updates it.
   const document = await save().catch((error: { code?: number }) => {
     if (error.code !== 11000) {
       throw error;
@@ -79,6 +79,21 @@ export async function keepLook(input: NewDraft, lookKey: string): Promise<Draft>
   });
 
   return toDraft(document as unknown as LeanDraft);
+}
+
+// Keeps an earlier look once.
+export function keepLook(input: NewDraft, lookKey: string): Promise<Draft> {
+  return upsertDraft({ storeId: input.storeId, lookKey }, { ...input, lookKey });
+}
+
+const customizing = { customizedFrom: { $type: "string" } };
+
+export function saveCustomizing(input: NewDraft, customizedFrom: string): Promise<Draft> {
+  return upsertDraft({ storeId: input.storeId, ...customizing }, { ...input, customizedFrom });
+}
+
+export function findCustomizing(storeId: string): Promise<Draft | null> {
+  return findOne({ storeId, ...customizing });
 }
 
 export function findDraftByToken(token: string): Promise<Draft | null> {
@@ -91,7 +106,7 @@ export async function findDraft(storeId: string, draftId: string): Promise<Draft
 
 export async function findDrafts(storeId: string): Promise<Draft[]> {
   await connectToDatabase();
-  const documents = (await DraftModel.find(live({ storeId }))
+  const documents = (await DraftModel.find(live({ storeId, customizedFrom: null }))
     .sort({ createdAt: -1, _id: -1 })
     .lean()) as unknown as LeanDraft[];
 
@@ -110,7 +125,7 @@ export async function deleteDraftRecord(storeId: string, draftId: string): Promi
 // Keeps the named drafts and the newest of the others, up to `total` in all.
 export async function pruneDrafts(storeId: string, keep: string[], total: number): Promise<void> {
   await connectToDatabase();
-  const extra = await DraftModel.find({ storeId, _id: { $nin: keep } }, { _id: 1 })
+  const extra = await DraftModel.find({ storeId, customizedFrom: null, _id: { $nin: keep } }, { _id: 1 })
     .sort({ createdAt: -1, _id: -1 })
     .skip(total - keep.length)
     .lean();

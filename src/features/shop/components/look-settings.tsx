@@ -1,13 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { nichePhoto } from "@/features/stores/niches";
 import { Icon } from "@/shared/ui/icon";
 import type { SettingsDraft } from "../settings-draft";
 import { DesignInUse, DesignsLink } from "./design-in-use";
 import { FormField } from "./form-field";
-import { PhotoInput } from "./photo-input";
-import { chipClass, quietButton, shopInput } from "./styles";
+import { LookTextFields } from "./look-texts";
+import { chipClass } from "./styles";
 import { StylePicker } from "./style-picker";
 
 const accents = ["#b4532a", "#c2185b", "#6d28d9", "#1d4ed8", "#0f766e", "#b8860b"] as const;
@@ -56,7 +55,6 @@ function ReadyStylePickers({ draft, set, fieldError }: SectionProps) {
 }
 
 export function LookSettings({ designName, busy, onLeaveDesign, ...props }: SectionProps & DesignProps) {
-  const t = useTranslations("shop.settings");
   const { draft, set, fieldError } = props;
 
   return (
@@ -68,31 +66,7 @@ export function LookSettings({ designName, busy, onLeaveDesign, ...props }: Sect
       )}
       <DesignsLink />
 
-      <FormField label={t("headline")} hint={t("headlineHint")} error={fieldError("headline")}>
-        <input className={shopInput} dir="auto" maxLength={90} value={draft.headline} onChange={(event) => set("headline", event.target.value)} />
-      </FormField>
-      <FormField label={t("tagline")} error={fieldError("tagline")}>
-        <textarea className={`${shopInput} resize-y`} dir="auto" rows={3} maxLength={200} value={draft.tagline} onChange={(event) => set("tagline", event.target.value)} />
-      </FormField>
-
-      <FormField group label={t("cover")} error={fieldError("coverUrl")}>
-        {draft.coverUrl ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={draft.coverUrl} alt="" className="aspect-video w-full rounded-xl object-cover" />
-            <button type="button" onClick={() => set("coverUrl", "")} className={`${quietButton} mt-2 w-full`}>
-              {t("removeCover")}
-            </button>
-          </>
-        ) : (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={nichePhoto(draft.category)} alt="" className="mb-2 aspect-video w-full rounded-xl object-cover" />
-            <p className="mb-2 text-[15px] text-muted">{t("sampleCover")}</p>
-            <PhotoInput maxFiles={1} disabled={false} onAdd={(url) => set("coverUrl", url)} />
-          </>
-        )}
-      </FormField>
+      <LookTextFields values={draft} category={draft.category} set={set} fieldError={fieldError} />
     </>
   );
 }

@@ -19,6 +19,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M5 | AI text and photos for stores | not started |
 | M7 | Sellers connect their own AI agent (MCP), with a guide page: `docs/store/MCP-PLAN.md` | done; not tried from the real Claude or ChatGPT apps |
 | M8 | Store design by AI agent, SEO, pixels: `docs/store/DESIGN-MARKETING-PLAN.md` | in progress |
+| M9 | Customize page: colours, letters, layout, sections and words by hand, with a live preview (`docs/flows/designs.md`) | done; not tried on a real iPhone |
 | M6 | Remove the website builder | done; the website parts of the admin area wait for the owner's permission |
 
 What is tested and what is not: `docs/store/TEST-PLAN.md`.

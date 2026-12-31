@@ -4,9 +4,11 @@ import { contrastRatio } from "../storefront/colors";
 import { toHsl, type Hsl } from "./color-traits";
 import type { Issue } from "./types";
 
+type ColorIssue = Issue & { code: "faint_text" | "invisible_color" };
+
 const serifFonts: StoreDesign["fonts"][] = ["fashion", "didone", "literary", "soft"];
 
-export function checkInk({ ink, background }: DesignPalette): Issue[] {
+export function checkInk({ ink, background }: DesignPalette): ColorIssue[] {
   if (contrastRatio(ink, background) >= 7) {
     return [];
   }
@@ -16,7 +18,7 @@ export function checkInk({ ink, background }: DesignPalette): Issue[] {
 }
 
 // soft is a quiet page colour, so it may be close to the background. Only the accent has to stand out.
-export function checkVisibleColors({ accent, background }: DesignPalette): Issue[] {
+export function checkVisibleColors({ accent, background }: DesignPalette): ColorIssue[] {
   if (contrastRatio(accent, background) >= 1.5) {
     return [];
   }
@@ -32,6 +34,11 @@ export function checkTwoColors({ accent, soft }: DesignPalette): Issue[] {
 
   const message = "The accent cannot be told from soft (needs 1.5:1). Keep soft quiet and pale and the accent clearly stronger.";
   return [{ code: "same_colors", path: "design.palette.soft", message }];
+}
+
+// The colours a page cannot be read with, whoever chose them.
+export function checkOwnColors(palette: DesignPalette) {
+  return [...checkInk(palette), ...checkVisibleColors(palette)];
 }
 
 function isBetween(value: number, low: number, high: number): boolean {
