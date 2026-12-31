@@ -1,5 +1,41 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import {
+  designCards, designCorners, designFonts, designGrids, designHeaders, designHeroes, designLines, designPhotoShapes,
+  designSectionSchema, designSpacings, designTextures,
+} from "./design";
 import { storeCategories, storeCurrencies, storeLocales, storeStyles } from "./types";
+
+const choice = (values: readonly string[]) => ({ type: String, enum: values, required: true }) as const;
+const sectionTypes = designSectionSchema.options.map((option) => option.shape.type.value);
+
+export const designDocumentSchema = new Schema(
+  {
+    name: { type: String, required: true },
+    palette: {
+      background: { type: String, required: true },
+      ink: { type: String, required: true },
+      accent: { type: String, required: true },
+      highlight: { type: String, required: true },
+    },
+    fonts: choice(designFonts),
+    header: choice(designHeaders),
+    hero: choice(designHeroes),
+    cards: choice(designCards),
+    grid: choice(designGrids),
+    corners: choice(designCorners),
+    lines: choice(designLines),
+    spacing: choice(designSpacings),
+    texture: choice(designTextures),
+    photoShape: choice(designPhotoShapes),
+    // Each kind of section has its own fields, checked by zod before the save.
+    sections: {
+      type: [Schema.Types.Mixed],
+      validate: (sections: { type?: string }[]) =>
+        sections.every((section) => sectionTypes.some((type) => type === section.type)),
+    },
+  },
+  { _id: false },
+);
 
 const storeSchema = new Schema(
   {
@@ -18,6 +54,20 @@ const storeSchema = new Schema(
     deliveryFee: { type: Number, min: 0, default: 0 },
     published: { type: Boolean, default: false },
     orderCount: { type: Number, default: 0 },
+    design: { type: designDocumentSchema, default: null },
+    seo: {
+      title: { type: String, default: "" },
+      description: { type: String, default: "" },
+      shareImageUrl: { type: String, default: null },
+      googleVerification: { type: String, default: null },
+    },
+    pixels: {
+      meta: { type: String, default: null },
+      tiktok: { type: String, default: null },
+      snapchat: { type: String, default: null },
+      ga4: { type: String, default: null },
+      clarity: { type: String, default: null },
+    },
   },
   { collection: "stores", timestamps: true },
 );

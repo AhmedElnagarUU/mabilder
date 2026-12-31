@@ -507,7 +507,9 @@
       "tagline": "The text is too long.",
       "coverUrl": "Use a correct image link.",
       "deliveryFee": "Write the delivery price as a number.",
-      "slug": "Use 3 to 40 English letters, numbers or dashes."
+      "slug": "Use 3 to 40 English letters, numbers or dashes.",
+      "seoTitle": "Use up to 70 characters.",
+      "seoDescription": "Use up to 170 characters."
     },
     "categories": {
       "fashion": "Fashion",
@@ -624,7 +626,12 @@
       "save": "Save product",
       "delete": "Delete product",
       "deleteTitle": "Delete this product?",
-      "deleteBody": "This cannot be undone."
+      "deleteBody": "This cannot be undone.",
+      "searchEngines": "Search engines",
+      "seoTitle": "Search title",
+      "seoTitleHint": "{count} of {max} characters. Empty uses the product name.",
+      "seoDescription": "Search description",
+      "seoDescriptionHint": "{count} of {max} characters. Empty uses the product description."
     },
     "photos": {
       "linkPlaceholder": "Or paste an image link",
@@ -696,6 +703,54 @@
         "3": "Blue",
         "4": "Green",
         "5": "Gold"
+      }
+    },
+    "marketing": {
+      "pageTitle": "Search and ads",
+      "search": "How people find you",
+      "title": "Search title",
+      "titleHint": "{count} of {max} characters. Empty uses your store name.",
+      "description": "Search description",
+      "descriptionHint": "{count} of {max} characters. Empty uses your store's own text.",
+      "shareImage": "Share photo",
+      "shareImageHint": "Shown when your store link is shared. Empty uses your cover or first product photo.",
+      "removeImage": "Remove photo",
+      "verification": "Google verification code",
+      "verificationHint": "From Google Search Console, the “HTML tag” method. You can paste the whole tag.",
+      "ads": "Ads and visitor numbers",
+      "adsHint": "Add an ID to count visits and orders from your ads. You can paste the whole code the platform gives you.",
+      "pixels": {
+        "meta": {
+          "label": "Meta (Facebook and Instagram) pixel ID",
+          "hint": "Meta Events Manager, your data source. Looks like {example}"
+        },
+        "tiktok": {
+          "label": "TikTok pixel ID",
+          "hint": "TikTok Ads Manager, Events. Looks like {example}"
+        },
+        "snapchat": {
+          "label": "Snapchat pixel ID",
+          "hint": "Snapchat Ads Manager, Events Manager. Looks like {example}"
+        },
+        "ga4": {
+          "label": "Google Analytics measurement ID",
+          "hint": "Google Analytics, Admin, Data streams. Looks like {example}"
+        },
+        "clarity": {
+          "label": "Microsoft Clarity project ID",
+          "hint": "Clarity, Settings, Overview. Looks like {example}"
+        }
+      },
+      "errors": {
+        "title": "Use up to 70 characters.",
+        "description": "Use up to 170 characters.",
+        "shareImageUrl": "Use a web address that starts with http.",
+        "googleVerification": "This is not a Google verification code.",
+        "meta": "This is not one Meta pixel ID.",
+        "tiktok": "This is not one TikTok pixel ID.",
+        "snapchat": "This is not one Snapchat pixel ID.",
+        "ga4": "This is not one Google Analytics ID.",
+        "clarity": "This is not one Clarity project ID."
       }
     }
   },
@@ -822,6 +877,19 @@
     "meta": {
       "description": "Shop {name} online. Cash on delivery.",
       "cartTitle": "Cart · {name}"
+    },
+    "hero": {
+      "view": "See it",
+      "count": "{count, plural, one {# product} other {# products}}"
+    },
+    "sections": {
+      "categories": "Choose your way in",
+      "featured": "One to look at",
+      "gallery": "A closer look"
+    },
+    "preview": {
+      "bar": "Preview. Customers do not see this look.",
+      "buy": "Buying is turned off in the preview."
     }
   },
   "agents": {
@@ -955,7 +1023,9 @@
         "deleteProduct": "Delete a product for good.",
         "listOrders": "See your orders and customer details.",
         "updateOrder": "Change an order status. Cancelling returns the stock.",
-        "photoLink": "Get a short-lived link to upload a photo."
+        "photoLink": "Get a short-lived link to upload a photo.",
+        "updateSeo": "Write how your store shows in Google and in shared links.",
+        "updatePixels": "Add your advertising and analytics IDs."
       },
       "cannot": {
         "title": "What it cannot do",

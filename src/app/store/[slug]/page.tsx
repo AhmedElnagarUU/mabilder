@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Catalog } from "@/features/storefront/components/catalog";
-import { deliveryText, InfoStrip } from "@/features/storefront/components/info-strip";
+import { HomeView } from "@/features/storefront/components/views/home-view";
 import { loadStorefront } from "@/features/storefront/data";
 import { pageMetadata } from "@/features/storefront/metadata";
-import { storeStyleKits } from "@/features/storefront/styles/registry";
+import { storeJsonLd } from "@/features/storefront/seo/json-ld";
+import { JsonLd } from "@/features/storefront/seo/json-ld-script";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
@@ -28,9 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return pageMetadata({
     store,
-    title: store.name,
-    description: store.tagline || t("description", { name: store.name }),
-    image: store.coverUrl ?? products[0]?.photos[0] ?? null,
+    title: store.seo.title || store.name,
+    description: store.seo.description || store.tagline || t("description", { name: store.name }),
+    image: store.seo.shareImageUrl ?? store.coverUrl ?? products[0]?.photos[0] ?? null,
   });
 }
 
@@ -43,22 +43,11 @@ export default async function StoreHomePage({ params }: Props) {
 
   const { store, products } = storefront;
   setRequestLocale(store.locale);
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
-  const { Banner } = storeStyleKits[store.style];
-  const delivery = await deliveryText(store);
 
   return (
     <>
-      <Banner
-        store={store}
-        headline={store.headline || t(`fallback.${store.category}.headline`)}
-        tagline={store.tagline || t(`fallback.${store.category}.tagline`)}
-        action={t("banner.shop")}
-        note={t("info.cod")}
-        delivery={delivery}
-      />
-      <Catalog store={store} products={products} />
-      <InfoStrip store={store} />
+      <JsonLd data={storeJsonLd(store)} />
+      <HomeView store={store} products={products} />
     </>
   );
 }

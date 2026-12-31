@@ -20,3 +20,14 @@ export function CartLink({ slug, className = "" }: { slug: string; className?: s
     </Link>
   );
 }
+
+// A preview has no cart: the icon stays in its place and leads nowhere.
+export function HeaderCart({ slug, base, className = "" }: { slug: string; base?: string; className?: string }) {
+  return base ? (
+    <span aria-hidden className={className}>
+      <BagIcon className="h-6 w-6 opacity-50" />
+    </span>
+  ) : (
+    <CartLink slug={slug} className={className} />
+  );
+}

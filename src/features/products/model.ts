@@ -17,6 +17,8 @@ const productSchema = new Schema(
       validate: (photos: string[]) => photos.length >= 1 && photos.length <= MAX_PRODUCT_PHOTOS,
     },
     active: { type: Boolean, default: true },
+    seoTitle: { type: String, default: "" },
+    seoDescription: { type: String, default: "" },
   },
   { collection: "products", timestamps: true },
 );

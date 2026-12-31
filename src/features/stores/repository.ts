@@ -1,8 +1,48 @@
 import { connectToDatabase } from "../../shared/db/mongoose";
+import { isValidObjectId } from "mongoose";
+import { storeDesignSchema, type StoreDesign } from "./design";
+import { emptySeo, noPixels, pixelNames, type StorePixels, type StoreSeo } from "./marketing";
 import { StoreModel, type StoreDocument } from "./model";
 import type { CreateStoreInput, Store, UpdateStoreInput } from "./types";
 
 type LeanStore = StoreDocument & { _id: { toString(): string }; createdAt: Date };
+
+// What a save may change: the owner's fields, and the design which only the design flow sets.
+export type StoreChanges = UpdateStoreInput & { design?: StoreDesign | null };
+
+// Stores saved before SEO and pixels existed read as the defaults.
+function toSeo(saved: Partial<StoreSeo> | null | undefined): StoreSeo {
+  return {
+    title: saved?.title ?? emptySeo.title,
+    description: saved?.description ?? emptySeo.description,
+    shareImageUrl: saved?.shareImageUrl ?? emptySeo.shareImageUrl,
+    googleVerification: saved?.googleVerification ?? emptySeo.googleVerification,
+  };
+}
+
+function toPixels(saved: Partial<StorePixels> | null | undefined): StorePixels {
+  return Object.fromEntries(pixelNames.map((name) => [name, saved?.[name] ?? noPixels[name]])) as StorePixels;
+}
+
+// Dotted paths, so that one field is saved without replacing the others, also under parallel saves.
+function toUpdate({ seo, pixels, ...fields }: StoreChanges): Record<string, unknown> {
+  const update: Record<string, unknown> = { ...fields };
+
+  for (const [group, values] of Object.entries({ seo, pixels })) {
+    for (const [name, value] of Object.entries(values ?? {})) {
+      if (value !== undefined) {
+        update[`${group}.${name}`] = value;
+      }
+    }
+  }
+
+  return update;
+}
+
+// A saved design the parts no longer understand falls back to the ready style.
+export function toDesign(saved: unknown): StoreDesign | null {
+  return storeDesignSchema.safeParse(saved).data ?? null;
+}
 
 function toStore(document: LeanStore): Store {
   return {
@@ -21,6 +61,9 @@ function toStore(document: LeanStore): Store {
     coverUrl: document.coverUrl ?? null,
     deliveryFee: document.deliveryFee,
     published: document.published,
+    seo: toSeo(document.seo),
+    pixels: toPixels(document.pixels),
+    design: toDesign(document.design),
     createdAt: document.createdAt.toISOString(),
   };
 }
@@ -44,6 +87,10 @@ export function findStoreByOwner(ownerId: string): Promise<Store | null> {
 
 export function findStoreBySlug(slug: string): Promise<Store | null> {
   return findStore({ slug });
+}
+
+export async function findStoreById(storeId: string): Promise<Store | null> {
+  return isValidObjectId(storeId) ? findStore({ _id: storeId }) : null;
 }
 
 export async function insertStore(
@@ -71,7 +118,7 @@ export async function insertStore(
 
 export async function updateStoreRecord(
   ownerId: string,
-  changes: UpdateStoreInput,
+  changes: StoreChanges,
 ): Promise<Store | "slug_taken" | null> {
   await connectToDatabase();
   await StoreModel.init();
@@ -79,7 +126,7 @@ export async function updateStoreRecord(
   try {
     const updated = (await StoreModel.findOneAndUpdate(
       { ownerId },
-      { $set: changes },
+      { $set: toUpdate(changes) },
       { returnDocument: "after" },
     ).lean()) as unknown as LeanStore | null;
 
@@ -107,4 +154,11 @@ export async function incrementOrderCount(storeId: string): Promise<number> {
   }
 
   return updated.orderCount;
+}
+
+export async function findPublishedStoreAddresses(limit: number): Promise<{ slug: string; ownerId: string }[]> {
+  await connectToDatabase();
+  const documents = await StoreModel.find({ published: true }, { slug: 1, ownerId: 1 }).limit(limit).lean();
+
+  return documents.map(({ slug, ownerId }) => ({ slug, ownerId }));
 }

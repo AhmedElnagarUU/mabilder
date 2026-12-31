@@ -11,6 +11,7 @@ import type { PublicStore } from "../../stores/types";
 import { cartTotals, dropMissing, type CartLine, type CartProduct } from "../cart";
 import { pruneCart, useCart, useDroppedNotice, writeCart } from "../cart-store";
 import { storeHref } from "../links";
+import { track } from "../pixels/track";
 import { CartLines } from "./cart-lines";
 import { Field, Honeypot } from "./checkout-fields";
 import { checkoutFields, sendOrder, type CheckoutField, type OrderResult } from "./order-request";
@@ -20,6 +21,10 @@ type Problem = Exclude<OrderResult, { code: "placed" }>;
 
 function readText(data: FormData, name: string): string {
   return String(data.get(name) ?? "").trim();
+}
+
+function productIds(lines: CartLine[]): string[] {
+  return [...new Set(lines.map((line) => line.productId))];
 }
 
 export function Checkout({ store, products }: { store: PublicStore; products: CartProduct[] }) {
@@ -38,6 +43,18 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
       pruneCart(store.slug, products);
     }
   }, [stored, products, store.slug]);
+
+  const checkoutTracked = useRef(false);
+
+  useEffect(() => {
+    const lines = dropMissing(stored ?? [], products);
+
+    if (lines.length > 0 && !checkoutTracked.current) {
+      checkoutTracked.current = true;
+      const { total } = cartTotals(lines, products, store.deliveryFee);
+      track({ name: "start_checkout", amount: total, ids: productIds(lines) });
+    }
+  }, [stored, products, store.deliveryFee]);
 
   if (placed) {
     return <ThankYou order={placed} slug={store.slug} whatsapp={store.whatsapp} locale={store.locale} />;
@@ -107,6 +124,7 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
     if (result.code === "placed") {
       attempt.current = null;
       setPlaced(result.order);
+      track({ name: "purchase", amount: result.order.total, ids: productIds(lines), orderNumber: result.order.number });
       writeCart(store.slug, []);
       window.scrollTo({ top: 0 });
       return;
@@ -132,7 +150,7 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
           locale={store.locale}
           unavailableIds={problem?.code === "out_of_stock" ? problem.productIds : []}
         />
-        <form onSubmit={submit} className="s-panel flex flex-col gap-4">
+        <form onSubmit={submit} data-clarity-mask="true" className="s-panel flex flex-col gap-4">
           <h2 className="font-display text-2xl">{t("checkout.title")}</h2>
           {checkoutFields.map((field) => (
             <Field key={field} name={field} invalid={invalid.includes(field)} />

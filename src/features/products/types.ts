@@ -18,6 +18,9 @@ export const productInputSchema = z
       .min(1)
       .max(MAX_PRODUCT_PHOTOS),
     active: z.boolean().default(true),
+    // Empty means: search engines get the product's own name and description.
+    seoTitle: z.string().trim().max(70).default(""),
+    seoDescription: z.string().trim().max(170).default(""),
   })
   .strict()
   .refine((product) => product.oldPrice === null || product.oldPrice > product.price, {

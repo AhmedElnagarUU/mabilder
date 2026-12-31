@@ -1,0 +1,126 @@
+/* Poster: giant type on a flat colour, facts in the corners. */
+.h-poster { container-type: inline-size; background-color: var(--s-highlight); color: var(--s-on-highlight); }
+.h-poster-inner { display: flex; min-height: min(80svh, 46rem); flex-direction: column; justify-content: space-between; gap: 1.5rem; padding-block: 1rem 1.25rem; }
+.h-poster-facts { display: flex; justify-content: space-between; gap: 1.5rem; padding-bottom: 0.75rem; border-bottom: 3px solid currentColor; font-size: 0.85rem; font-weight: 700; }
+.h-poster-facts > :last-child { text-align: end; }
+.h-poster-title { --fit-max: min(15rem, 26svh); --fit-space: min(88cqi, 64rem); margin-block: auto; text-wrap: wrap; }
+.h-poster-photo { width: 100%; height: clamp(11rem, 32vw, 24rem); border-radius: var(--s-radius); }
+.h-poster-foot { display: grid; gap: 1rem; }
+.h-poster-count { font-family: var(--s-display); font-size: 1.5rem; font-weight: var(--s-weight); }
+.h-poster-tagline { max-width: 26rem; font-size: 1.05rem; }
+.h-poster-action {
+  display: flex; min-height: 4.5rem; align-items: center; justify-content: space-between; gap: 2rem; padding-inline: 1.25rem;
+  border-radius: var(--s-radius); background: var(--s-on-highlight); color: var(--s-highlight);
+  font-family: var(--s-display); font-size: 1.5rem; font-weight: var(--s-weight);
+}
+
+/* Split: photo and colour, the headline crossing the edge. */
+.h-split { display: grid; }
+.h-split-photo { width: 100%; height: 100%; aspect-ratio: 4 / 5; max-height: 70svh; }
+.h-split-side {
+  position: relative; container-type: inline-size; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  gap: 1.25rem; padding: 0 1rem 2.5rem; background-color: var(--s-highlight); color: var(--s-on-highlight);
+}
+.h-split-title { --fit-max: 6.5rem; --fit-space: 88cqi; margin-top: -2.5rem; text-wrap: wrap; }
+.h-split-title.s-fit { line-height: 1.3; }
+.h-split-title span {
+  padding: 0 0.18em; background: var(--s-bg); color: var(--s-ink); -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.h-split-tagline { max-width: 24rem; font-size: 1.1rem; }
+.h-split .h-split-action { border-color: var(--s-on-highlight); background: var(--s-on-highlight); color: var(--s-highlight); }
+
+/* Frame: one shaped photo off centre with a caption beside it. */
+.h-frame { container-type: inline-size; display: grid; gap: 1.5rem; padding-block: 2rem 3rem; }
+.h-frame-title { --fit-max: 7rem; text-wrap: balance; }
+.h-frame-figure { position: relative; width: 84%; justify-self: end; isolation: isolate; }
+.h-frame-block { position: absolute; z-index: -1; inset: 18% -1rem -1.25rem; inset-inline-start: -4.5rem; inset-inline-end: 22%; background-color: var(--s-highlight); }
+.h-frame-photo { width: 100%; aspect-ratio: 4 / 5; border-radius: 999px 999px var(--s-radius) var(--s-radius); }
+[data-shape="circle"] .h-frame-photo { aspect-ratio: 1; border-radius: 50%; }
+[data-shape="cut"] .h-frame-photo { border-radius: 0; clip-path: polygon(22% 0, 100% 0, 100% 80%, 78% 100%, 0 100%, 0 20%); }
+.h-frame-caption { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; padding-top: 0.75rem; }
+.h-frame-tagline { font-family: var(--s-display); font-size: 1.5rem; line-height: 1.3; }
+.h-textlink { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.75rem; border-bottom: 3px solid var(--s-accent); color: var(--s-accent-text); font-weight: 700; }
+
+/* Collage: three photos over one another, type between them. */
+.h-collage { container-type: inline-size; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-block: 1rem 3rem; }
+.h-collage-item { display: block; align-self: start; }
+.h-collage-photo { width: 100%; aspect-ratio: 3 / 4; border-radius: var(--s-radius); }
+.h-collage-a { grid-area: 1 / 1 / 2 / 5; }
+.h-collage-b { grid-area: 1 / 4 / 2 / 7; margin-top: 5rem; z-index: 1; }
+.h-collage-title {
+  --fit-max: 6.5rem; --fit-space: 80cqi; grid-area: 2 / 1 / 3 / 7; position: relative; z-index: 2; margin-top: -2.5rem;
+  padding: 0.75rem 1rem; background-color: var(--s-accent); color: var(--s-on-accent);
+}
+.h-collage-c { grid-area: 3 / 2 / 4 / 6; margin-top: -0.75rem; }
+.h-collage-text { grid-area: 4 / 1 / 5 / 7; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding-top: 1.5rem; font-size: 1.1rem; }
+.h-collage-1 .h-collage-a { grid-column: 2 / 7; }
+
+/* Product: one thing, huge. */
+.h-product { display: grid; }
+.h-product-shot { display: block; min-width: 0; }
+.h-product-photo { width: 100%; height: 100%; aspect-ratio: 4 / 5; max-height: 72svh; }
+.h-product-side {
+  container-type: inline-size; display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; padding: 2rem 1rem;
+  background-color: var(--s-accent); color: var(--s-on-accent);
+}
+.h-product-title { --fit-max: 5.5rem; }
+.h-product-what { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 3px solid currentColor; }
+.h-product-name { font-family: var(--s-display); font-size: 1.75rem; line-height: 1.2; overflow-wrap: anywhere; }
+.h-product-price { font-size: 1.35rem; }
+.h-product .s-old-price { color: inherit; }
+.h-product-action {
+  display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; padding-inline: 1.25rem;
+  border-radius: var(--s-button-radius); background: var(--s-on-accent); color: var(--s-accent); font-weight: 700;
+}
+
+/* Index: a numbered list in large type. */
+.h-index { container-type: inline-size; display: grid; gap: 1.25rem; padding-block: 2rem 3rem; }
+.h-index-title { --fit-max: 8rem; }
+.h-index-tagline { max-width: 30rem; font-size: 1.1rem; }
+.h-index-list { border-top: 3px solid var(--s-ink); }
+.h-index-list li { border-bottom: 1px solid var(--s-ink); }
+.h-index-list a { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; min-height: 4rem; align-items: center; gap: 0.75rem; padding-block: 0.5rem; }
+.h-index-list a:hover { background: var(--s-highlight); color: var(--s-on-highlight); }
+.h-index-number { align-self: start; padding-top: 0.5rem; font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.h-index-name { font-family: var(--s-display); font-weight: var(--s-weight); text-transform: var(--s-case); font-size: clamp(1.75rem, 1rem + 4vw, 4rem); line-height: 1.15; overflow-wrap: anywhere; }
+.h-index-photo { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--s-radius); }
+
+/* The ready-style heroes inside a design. */
+[data-style="custom"] :is(.noir-banner-type) { background: var(--s-surface) var(--s-texture); }
+[data-style="custom"][data-shape="arch"] .h-index-photo { border-radius: 999px 999px 0 0; }
+
+@media (min-width: 768px) {
+  .h-poster-inner { padding-block: 1.5rem 2rem; }
+  .h-poster-foot { grid-template-columns: 1fr auto; align-items: end; }
+  .h-poster-action { min-width: 20rem; }
+
+  .h-split { grid-template-columns: 1fr 1fr; min-height: min(88svh, 48rem); }
+  .h-split-photo { max-height: none; aspect-ratio: auto; min-height: 36rem; }
+  .h-split-side { justify-content: center; padding: 3rem; }
+  .h-split-title { --fit-space: 105cqi; margin-top: 0; margin-inline-start: -8rem; align-self: stretch; }
+
+  .h-frame { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; padding-block: 3rem 5rem; }
+  .h-frame-title { --fit-space: 46cqi; grid-area: 1 / 1 / 2 / 7; align-self: end; }
+  .h-frame-figure { grid-area: 1 / 7 / 3 / 13; width: 90%; }
+  .h-frame-caption { grid-area: 2 / 2 / 3 / 6; align-self: start; }
+
+  .h-collage { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1rem; padding-block: 2rem 5rem; }
+  .h-collage-a { grid-area: 1 / 1 / 4 / 5; }
+  .h-collage-b { grid-area: 1 / 9 / 3 / 13; margin-top: 0; }
+  .h-collage-title { --fit-space: 48cqi; grid-area: 2 / 4 / 3 / 11; margin-top: 0; padding: 1.5rem 2rem; align-self: center; }
+  .h-collage-c { grid-area: 3 / 6 / 5 / 10; margin-top: -2rem; z-index: 1; }
+  .h-collage-text { grid-area: 4 / 1 / 5 / 5; align-self: end; }
+  .h-collage-b .h-collage-photo { aspect-ratio: 1; }
+  .h-collage-1 .h-collage-a { grid-area: 1 / 6 / 5 / 12; }
+  .h-collage-1 .h-collage-title { grid-area: 2 / 1 / 3 / 8; }
+
+  .h-product { grid-template-columns: 7fr 5fr; min-height: min(85svh, 48rem); }
+  .h-product-photo { max-height: 52rem; aspect-ratio: auto; min-height: 36rem; }
+  .h-product-side { padding: 3rem 2.5rem; }
+
+  .h-index { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; padding-block: 3rem 5rem; }
+  .h-index-title { grid-column: 1 / -1; }
+  .h-index-tagline { grid-column: 1 / 8; }
+  .h-index-list { grid-column: 1 / 8; }
+  .h-index-photo { grid-column: 8 / 13; grid-row: 2 / span 2; height: 100%; aspect-ratio: 3 / 4; align-self: start; max-height: 40rem; }
+}

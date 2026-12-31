@@ -1,5 +1,6 @@
 import { SubscriptionRequiredError } from "../../billing/require-access";
 import { subscriptionSentence } from "./failures";
+import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
 import { listOrdersTool, updateOrderStatusTool } from "./order-tools";
 import { addProductTool, deleteProductTool, listProductsTool, updateProductTool } from "./product-tools";
 import type { McpServer, ToolResult } from "./protocol";
@@ -18,6 +19,8 @@ const tools: Tool[] = [
   listOrdersTool,
   updateOrderStatusTool,
   photoUploadTool,
+  updateSeoTool,
+  updatePixelsTool,
 ];
 
 const instructions =

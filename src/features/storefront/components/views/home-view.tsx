@@ -1,0 +1,62 @@
+// The home page of a store: its hero, then its sections in order, then how ordering works.
+import { getTranslations } from "next-intl/server";
+import type { PublicProduct } from "../../../products/types";
+import type { DesignSection } from "../../../stores/design";
+import type { PublicStore } from "../../../stores/types";
+import { resolveLook } from "../../look";
+import { heroParts } from "../../styles/parts";
+import { Catalog } from "../catalog";
+import { deliveryText, InfoStrip } from "../info-strip";
+import { CategoriesSection } from "../sections/categories";
+import { FeaturedSection } from "../sections/featured";
+import { GallerySection, QuestionsSection, StatementSection, StorySection, TickerSection } from "../sections/words";
+
+type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
+
+function Section({ section, store, products, base }: Props & { section: DesignSection }) {
+  switch (section.type) {
+    case "products":
+      return <Catalog store={store} products={products} base={base} title={section.title} />;
+    case "categories":
+      return <CategoriesSection store={store} products={products} title={section.title} />;
+    case "featured": {
+      const product = products.find((item) => item.id === section.productId);
+      return product ? <FeaturedSection store={store} product={product} title={section.title} base={base} /> : null;
+    }
+    case "story":
+      return <StorySection section={section} />;
+    case "gallery":
+      return <GallerySection store={store} section={section} />;
+    case "statement":
+      return <StatementSection section={section} />;
+    case "ticker":
+      return <TickerSection section={section} />;
+    case "questions":
+      return <QuestionsSection section={section} />;
+  }
+}
+
+export async function HomeView({ store, products, base }: Props) {
+  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+  const look = resolveLook(store);
+  const Hero = heroParts[look.hero];
+
+  return (
+    <>
+      <Hero
+        store={store}
+        products={products}
+        base={base}
+        headline={store.headline || t(`fallback.${store.category}.headline`)}
+        tagline={store.tagline || t(`fallback.${store.category}.tagline`)}
+        action={t("banner.shop")}
+        note={t("info.cod")}
+        delivery={await deliveryText(store)}
+      />
+      {look.sections.map((section, index) => (
+        <Section key={index} section={section} store={store} products={products} base={base} />
+      ))}
+      <InfoStrip store={store} />
+    </>
+  );
+}

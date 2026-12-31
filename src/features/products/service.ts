@@ -12,6 +12,7 @@ import {
   incrementStock,
   insertProduct,
   updateProductRecord,
+  type ProductUpdate,
 } from "./repository";
 import { productInputSchema, stockBeforeSchema, type Product, type PublicProduct } from "./types";
 
@@ -65,6 +66,20 @@ function splitStockBefore(body: unknown): { stockBefore: unknown; fields: unknow
   return { stockBefore, fields };
 }
 
+// The search text is optional in an update: a screen that does not send it must not wipe it.
+function keepUnsentSeo(input: ProductUpdate, sent: unknown): ProductUpdate {
+  const names = typeof sent === "object" && sent !== null ? Object.keys(sent) : [];
+  const update = { ...input };
+
+  for (const name of ["seoTitle", "seoDescription"] as const) {
+    if (!names.includes(name)) {
+      delete update[name];
+    }
+  }
+
+  return update;
+}
+
 export async function updateProduct(
   ownerId: string,
   productId: string,
@@ -90,7 +105,7 @@ export async function updateProduct(
     return invalidFromZod(before.error);
   }
 
-  const product = await updateProductRecord(store.id, productId, parsed.data, before.data);
+  const product = await updateProductRecord(store.id, productId, keepUnsentSeo(parsed.data, fields), before.data);
 
   if (!product) {
     return productNotFound;
@@ -130,6 +145,8 @@ function toPublicProduct(product: Product): PublicProduct {
     sizes: product.sizes,
     category: product.category,
     photos: product.photos,
+    seoTitle: product.seoTitle,
+    seoDescription: product.seoDescription,
     soldOut: product.stock === 0,
   };
 }

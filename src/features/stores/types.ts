@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { normalizePhone } from "../../shared/phone";
 import { isSafeImageUrl } from "../../shared/html";
+import type { StoreDesign } from "./design";
+import { pixelsSchema, seoSchema, type StorePixels, type StoreSeo } from "./marketing";
 
 export const storeCategories = ["fashion", "beauty", "other"] as const;
 export const storeCurrencies = ["EGP", "SAR", "AED", "KWD", "USD"] as const;
@@ -64,6 +66,8 @@ export const updateStoreSchema = z
     deliveryFee: z.number().int().min(0).max(MAX_MONEY),
     slug: slugSchema,
     published: z.boolean(),
+    seo: seoSchema,
+    pixels: pixelsSchema,
   })
   .partial()
   .strict();
@@ -88,6 +92,10 @@ export type Store = {
   coverUrl: string | null;
   deliveryFee: number;
   published: boolean;
+  seo: StoreSeo;
+  pixels: StorePixels;
+  // null: the store uses its ready style.
+  design: StoreDesign | null;
   createdAt: string;
 };
 

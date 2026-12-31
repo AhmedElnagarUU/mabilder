@@ -1,0 +1,94 @@
+.x-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.x-categories li:nth-child(3n + 1) { grid-column: 1 / -1; }
+.x-categories a { position: relative; display: block; height: 100%; }
+.x-categories-photo { width: 100%; height: 11rem; border-radius: var(--s-radius); }
+.x-categories li:nth-child(3n + 1) .x-categories-photo { height: 15rem; }
+.x-categories-name {
+  position: absolute; bottom: 0; inset-inline-start: 0; max-width: 100%; padding: 0.375rem 0.875rem; background: var(--s-bg); color: var(--s-ink);
+  font-family: var(--s-display); font-weight: var(--s-weight); text-transform: var(--s-case); font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere;
+}
+
+.x-featured { display: grid; gap: 1.25rem; }
+.x-featured-title { font-family: var(--s-display); font-weight: var(--s-weight); text-transform: var(--s-case); font-size: clamp(2.5rem, 1rem + 7vw, 6rem); line-height: 1; overflow-wrap: anywhere; }
+.x-featured-title:lang(ar), :lang(ar) .x-featured-title { line-height: 1.35; }
+.x-featured-shot { display: block; }
+.x-featured-photo { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--s-radius); }
+.x-featured-text { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.x-featured-name { font-family: var(--s-display); font-size: 1.75rem; line-height: 1.25; }
+.x-featured-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: var(--s-muted); }
+.x-featured-price { font-size: 1.5rem; }
+
+.x-story { background-color: var(--s-highlight); color: var(--s-on-highlight); }
+.x-story-inner { display: grid; gap: 1.5rem; padding-block: calc(3rem * var(--s-space)); }
+.x-story-title { font-family: var(--s-display); font-weight: var(--s-weight); text-transform: var(--s-case); font-size: clamp(2.5rem, 1rem + 6vw, 5.5rem); line-height: 1.02; overflow-wrap: anywhere; }
+.x-story-title:lang(ar), :lang(ar) .x-story-title { line-height: 1.35; }
+.x-story-photo { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--s-radius); }
+.x-story-text { max-width: 34rem; font-size: 1.2rem; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+
+.x-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.x-gallery li:nth-child(3n + 1) { grid-column: 1 / -1; }
+.x-gallery-photo { width: 100%; height: 100%; aspect-ratio: 1; border-radius: var(--s-radius); }
+.x-gallery li:nth-child(3n + 1) .x-gallery-photo { aspect-ratio: 4 / 3; }
+
+.x-statement { container-type: inline-size; background-color: var(--s-accent); color: var(--s-on-accent); padding-block: calc(4rem * var(--s-space)); }
+.x-statement p { --fit-max: 7rem; --fit-space: 112cqi; max-width: 18ch; text-wrap: balance; }
+.x-statement p.s-fit { line-height: 1.08; }
+.x-statement p.s-fit:lang(ar), :lang(ar) .x-statement p.s-fit { line-height: 1.4; }
+
+.x-ticker { overflow: hidden; border-block: 3px solid var(--s-ink); background: var(--s-bg); }
+@media (max-width: 767px) {
+  .x-gallery li:last-child:nth-child(3n + 2) { grid-column: 1 / -1; }
+}
+
+.x-ticker ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 2.5rem; padding: 0.875rem 1rem; }
+.x-ticker ul + ul { display: none; }
+.x-ticker li { display: flex; align-items: center; gap: 2.5rem; font-family: var(--s-display); font-weight: var(--s-weight); text-transform: var(--s-case); font-size: 1.25rem; }
+.x-ticker li::after { content: ""; width: 0.6rem; height: 0.6rem; background: var(--s-accent); rotate: 45deg; }
+
+.x-questions details { border-top: 1px solid var(--s-ink); }
+.x-questions details:last-child { border-bottom: 1px solid var(--s-ink); }
+.x-questions summary { display: flex; min-height: 3.5rem; cursor: pointer; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; font-family: var(--s-display); font-size: 1.25rem; line-height: 1.4; list-style: none; }
+.x-questions summary::-webkit-details-marker { display: none; }
+.x-questions summary::after { content: "+"; flex: none; font-family: var(--s-body); font-size: 1.75rem; color: var(--s-accent-text); }
+.x-questions details[open] summary::after { content: "−"; }
+.x-questions details p { padding-bottom: 1.25rem; white-space: pre-line; color: var(--s-muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .x-ticker-track { display: flex; width: max-content; animation: x-ticker 28s linear infinite; }
+  .x-ticker ul, .x-ticker ul + ul { display: flex; flex-wrap: nowrap; min-width: 100vw; justify-content: space-around; padding-inline: 1.25rem; white-space: nowrap; }
+  [dir="rtl"] .x-ticker-track { animation-name: x-ticker-rtl; }
+}
+@keyframes x-ticker { to { translate: -50% 0; } }
+@keyframes x-ticker-rtl { to { translate: 50% 0; } }
+
+@media (min-width: 768px) {
+  .x-statement p { --fit-space: min(170cqi, 120rem); }
+
+  .x-categories { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+  .x-categories li:nth-child(n) { grid-column: span 5; }
+  .x-categories li:nth-child(4n + 1), .x-categories li:nth-child(4n) { grid-column: span 7; }
+  .x-categories li:only-child { grid-column: 1 / -1; }
+  .x-categories li:nth-child(n) .x-categories-photo { height: 22rem; }
+
+  .x-featured { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: 2rem; }
+  .x-featured-title { grid-area: 1 / 1 / 2 / 6; }
+  .x-featured-shot { grid-area: 1 / 6 / 3 / 13; }
+  .x-featured-text { grid-area: 2 / 1 / 3 / 5; align-self: end; }
+
+  .x-story-inner { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; align-items: end; }
+  .x-story-title { grid-column: 1 / 7; grid-row: 1; align-self: start; }
+  .x-story-photo { grid-column: 7 / 13; grid-row: 1 / span 2; aspect-ratio: 4 / 5; }
+  .x-story-text { grid-column: 2 / 7; grid-row: 2; }
+  .x-story-words .x-story-text { grid-column: 7 / 13; grid-row: 1; }
+
+  .x-gallery { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+  .x-gallery li:nth-child(n) { grid-column: span 4; }
+  .x-gallery li:nth-child(5n + 1) { grid-column: span 7; }
+  .x-gallery li:nth-child(5n + 2) { grid-column: span 5; }
+  .x-gallery li:nth-child(n) .x-gallery-photo { aspect-ratio: auto; height: 26rem; }
+  .x-gallery > :first-child:nth-last-child(2), .x-gallery > :first-child:nth-last-child(2) ~ li { grid-column: span 6; }
+
+  .x-questions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
+  .x-questions > h2 { grid-column: 1 / 5; }
+  .x-questions > div { grid-column: 5 / 13; }
+}

@@ -14,6 +14,8 @@ export type ProductDraft = {
   category: string;
   description: string;
   active: boolean;
+  seoTitle: string;
+  seoDescription: string;
 };
 
 export function toProductDraft(product: Product | null, currency: StoreCurrency): ProductDraft {
@@ -27,6 +29,8 @@ export function toProductDraft(product: Product | null, currency: StoreCurrency)
     category: product?.category ?? "",
     description: product?.description ?? "",
     active: product?.active ?? true,
+    seoTitle: product?.seoTitle ?? "",
+    seoDescription: product?.seoDescription ?? "",
   };
 }
 

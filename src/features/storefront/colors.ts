@@ -1,4 +1,5 @@
 // Keeps text readable whatever accent the owner picks. Colours are "#rrggbb".
+import type { DesignPalette } from "../stores/design";
 
 const MIN_CONTRAST = 4.5;
 
@@ -47,4 +48,47 @@ export function accentTextColor(accent: string, background: string): string {
   }
 
   return target;
+}
+
+// Moves a colour towards black or white until it can be read on every one of the backgrounds.
+function readableOn(color: string, backgrounds: string[]): string {
+  const target = readableTextColor(backgrounds[0]);
+
+  for (let step = 0; step < 10; step += 1) {
+    const candidate = mix(color, target, step / 10);
+
+    if (backgrounds.every((background) => contrastRatio(candidate, background) >= MIN_CONTRAST)) {
+      return candidate;
+    }
+  }
+
+  return target;
+}
+
+export type DesignColors = ReturnType<typeof designColors>;
+
+// Every colour a designed store uses, derived from its four. Each text colour can be read on its background.
+export function designColors(palette: DesignPalette) {
+  const { background, accent, highlight } = palette;
+  // Away from the text colour, so whatever reads on the background also reads on the surface.
+  const away = readableTextColor(background) === "#000000" ? "#ffffff" : "#000000";
+  const surface = mix(background, away, 0.35);
+  const ink = readableOn(palette.ink, [background, surface]);
+  const tints = [highlight, mix(highlight, background, 0.55), mix(accent, background, 0.72), mix(ink, background, 0.88)];
+
+  return {
+    background,
+    surface,
+    ink,
+    muted: readableOn(mix(ink, background, 0.35), [background, surface]),
+    line: mix(background, ink, 0.22),
+    accent,
+    onAccent: readableTextColor(accent),
+    highlight,
+    onHighlight: readableTextColor(highlight),
+    accentText: readableOn(accent, [background, surface]),
+    error: readableOn(away === "#ffffff" ? "#a3120a" : "#ff9d92", [background, surface]),
+    tints: tints.map((tint) => ({ fill: tint, text: readableTextColor(tint) })),
+    dark: away === "#000000",
+  };
 }

@@ -8,6 +8,7 @@ import { readSettingsDraft, toSettingsDraft } from "../../src/features/shop/sett
 import { countByStatus, filterOrders } from "../../src/features/shop/status-counts";
 import { usedCategories } from "../../src/features/shop/used-categories";
 import type { Store } from "../../src/features/stores/types";
+import { emptySeo, noPixels } from "../../src/features/stores/marketing";
 
 const store: Store = {
   id: "s1",
@@ -25,6 +26,9 @@ const store: Store = {
   coverUrl: null,
   deliveryFee: 5000,
   published: false,
+  seo: emptySeo,
+  pixels: noPixels,
+  design: null,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 

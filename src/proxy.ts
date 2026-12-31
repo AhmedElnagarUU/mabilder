@@ -6,6 +6,8 @@ import { routing } from "./shared/i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
 
+const SEARCH_FILES = ["/sitemap.xml", "/robots.txt"];
+
 const PROTECTED_PATH = new RegExp(
   `^/(${routing.locales.join("|")})(/(?:billing|connect|shop)(?:/.*)?)$`,
 );
@@ -38,9 +40,19 @@ function storeHostRewrite(request: NextRequest): NextResponse | null {
   return NextResponse.rewrite(new URL(`/store/${slug}${path}${search}`, request.url));
 }
 
+// The app's own sitemap and robots files are served as they are, never under a locale.
+function searchFileResponse(request: NextRequest): NextResponse | null {
+  return SEARCH_FILES.includes(request.nextUrl.pathname) ? NextResponse.next() : null;
+}
+
 // Store pages are not localized by path. With a stores domain, they move to their own address.
 function storePathResponse(request: NextRequest): NextResponse | null {
   const { pathname, search } = request.nextUrl;
+
+  // A design preview has no locale in its path either.
+  if (pathname.startsWith("/preview/")) {
+    return NextResponse.next();
+  }
 
   if (pathname !== "/store" && !pathname.startsWith("/store/")) {
     return null;
@@ -60,6 +72,7 @@ function storePathResponse(request: NextRequest): NextResponse | null {
 export default function proxy(request: NextRequest) {
   return (
     storeHostRewrite(request) ??
+    searchFileResponse(request) ??
     storePathResponse(request) ??
     signInRedirect(request) ??
     intlMiddleware(request)
@@ -67,5 +80,6 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Paths with a dot are skipped, except the two files that differ between store addresses.
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)", "/sitemap.xml", "/robots.txt"],
 };

@@ -1,10 +1,13 @@
 import { randomUUID } from "node:crypto";
-import type { z } from "zod";
+import { z } from "zod";
 import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { clearStoreCache } from "./cache";
+import { storeDesignSchema } from "./design";
 import {
+  findStoreById,
   findStoreByOwner,
+  findPublishedStoreAddresses,
   findStoreBySlug,
   incrementOrderCount,
   insertStore,
@@ -12,6 +15,15 @@ import {
 } from "./repository";
 import { isReservedSlug } from "./store-url";
 import { createStoreSchema, updateStoreSchema, type Store } from "./types";
+
+const storeDesignChangeSchema = z
+  .object({
+    design: storeDesignSchema.nullable(),
+    headline: updateStoreSchema.shape.headline.unwrap(),
+    tagline: updateStoreSchema.shape.tagline.unwrap(),
+    coverUrl: updateStoreSchema.shape.coverUrl.unwrap(),
+  })
+  .strict();
 
 const MAX_SLUG_LENGTH = 40;
 const SUFFIX_LENGTH = 6;
@@ -74,6 +86,14 @@ export async function getPublishedStore(slug: string): Promise<Store | null> {
   return store;
 }
 
+// The addresses search engines may list: published stores of active owners.
+export async function listPublishedSlugs(): Promise<string[]> {
+  const stores = await findPublishedStoreAddresses(1000);
+  const inactive = await Promise.all(stores.map((store) => isUserInactive(store.ownerId)));
+
+  return stores.filter((_, index) => !inactive[index]).map((store) => store.slug);
+}
+
 export async function createStore(ownerId: string, body: unknown): Promise<StoreResult<Store>> {
   await requireAccess(ownerId);
 
@@ -133,7 +153,9 @@ export async function updateStore(
     return { ok: false, code: "no_products" };
   }
 
-  const updated = await updateStoreRecord(ownerId, parsed.data);
+  // Choosing a ready style means leaving the design.
+  const changes = parsed.data.style ? { ...parsed.data, design: null } : parsed.data;
+  const updated = await updateStoreRecord(ownerId, changes);
 
   if (updated === "slug_taken") {
     return { ok: false, code: "slug_taken" };
@@ -148,6 +170,31 @@ export async function updateStore(
   if (updated.slug !== store.slug) {
     clearStoreCache(updated.slug);
   }
+
+  return { ok: true, value: updated };
+}
+
+export function getStoreById(storeId: string): Promise<Store | null> {
+  return findStoreById(storeId);
+}
+
+// For the design flow only, which has checked the design; an owner's own save cannot set one.
+export async function setStoreDesign(ownerId: string, body: unknown): Promise<StoreResult<Store>> {
+  await requireAccess(ownerId);
+
+  const parsed = storeDesignChangeSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  const updated = await updateStoreRecord(ownerId, parsed.data);
+
+  if (updated === "slug_taken" || !updated) {
+    return { ok: false, code: "store_not_found" };
+  }
+
+  clearStoreCache(updated.slug);
 
   return { ok: true, value: updated };
 }

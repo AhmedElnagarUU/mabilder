@@ -1,9 +1,7 @@
-// What a store style provides. Logic is shared; only the look differs.
-import type { ReactNode } from "react";
-import type { ProductCardProps } from "../components/card-parts";
+// What the header and banner parts receive. Logic is shared; only the look differs.
 import type { PublicStore } from "../../stores/types";
 
-export type HeaderProps = { store: PublicStore };
+export type HeaderProps = { store: PublicStore; base?: string };
 
 export type BannerProps = {
   store: PublicStore;
@@ -14,12 +12,4 @@ export type BannerProps = {
   note: string;
   // The delivery fee, or that delivery is free.
   delivery: string;
-};
-
-export type StyleKit = {
-  fontClass: string;
-  Header: (props: HeaderProps) => ReactNode;
-  Banner: (props: BannerProps) => ReactNode;
-  ProductCard: (props: ProductCardProps) => Promise<ReactNode>;
-  gridClass: string;
 };

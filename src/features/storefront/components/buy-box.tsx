@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { addLine, lineKey } from "../cart";
 import { updateCart, useCart } from "../cart-store";
 import { storeHref } from "../links";
+import { track } from "../pixels/track";
 import { QuantityStepper } from "./quantity-stepper";
 
 export function BuyBox({
@@ -14,12 +15,14 @@ export function BuyBox({
   sizes,
   soldOut,
   price,
+  unitPrice,
 }: {
   slug: string;
   productId: string;
   sizes: string[];
   soldOut: boolean;
   price: ReactNode;
+  unitPrice: number;
 }) {
   const t = useTranslations("storefront.product");
   const lines = useCart(slug) ?? [];
@@ -41,6 +44,10 @@ export function BuyBox({
     const fits = addLine(lines, line).some((item) => lineKey(item) === lineKey(line));
     updateCart(slug, (current) => addLine(current, line));
     setStatus(fits ? "added" : "full");
+
+    if (fits) {
+      track({ name: "add_to_cart", amount: unitPrice * quantity, ids: [productId] });
+    }
   }
 
   return (

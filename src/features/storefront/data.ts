@@ -10,7 +10,7 @@ import { slugSchema, type PublicStore, type Store } from "../stores/types";
 export type Storefront = { store: PublicStore; products: PublicProduct[] };
 
 // An allow list, so a new private field never reaches customers by accident.
-function toPublicStore(store: Store): PublicStore {
+export function toPublicStore(store: Store): PublicStore {
   return {
     id: store.id,
     slug: store.slug,
@@ -25,6 +25,9 @@ function toPublicStore(store: Store): PublicStore {
     tagline: store.tagline,
     coverUrl: store.coverUrl,
     deliveryFee: store.deliveryFee,
+    seo: store.seo,
+    pixels: store.pixels,
+    design: store.design,
   };
 }
 
@@ -45,7 +48,7 @@ export const loadStorefront = cache(async (slug: string): Promise<Storefront | n
     return null;
   }
 
-  return unstable_cache(() => readStorefront(slug), ["storefront", slug], {
+  return unstable_cache(() => readStorefront(slug), ["storefront", "v3", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,
   })();

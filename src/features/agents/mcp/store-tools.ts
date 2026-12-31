@@ -15,7 +15,7 @@ function toPublicAddress(slug: string): string {
   return url.startsWith("/") ? `${appUrl()}${url}` : url;
 }
 
-function toStoreOutput(store: Store) {
+export function toStoreOutput(store: Store) {
   return {
     name: store.name,
     category: store.category,
@@ -31,6 +31,13 @@ function toStoreOutput(store: Store) {
     slug: store.slug,
     url: toPublicAddress(store.slug),
     published: store.published,
+    seo: {
+      title: store.seo.title,
+      description: store.seo.description,
+      share_image_url: store.seo.shareImageUrl,
+      google_verification: store.seo.googleVerification,
+    },
+    pixels: store.pixels,
   };
 }
 

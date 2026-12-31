@@ -12,6 +12,7 @@ import { sendRequest, type ApiResult, type ErrorCode } from "../request";
 import { ErrorMessage } from "./error-message";
 import { FormField } from "./form-field";
 import { ProductPhotos } from "./product-photos";
+import { ProductSearchFields } from "./product-search-fields";
 import { SaveBar } from "./save-bar";
 import { SizePicker } from "./size-picker";
 import { chipClass, primaryButton, shopInput } from "./styles";
@@ -37,6 +38,7 @@ export function ProductForm({
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   function set<Key extends keyof ProductDraft>(key: Key, value: ProductDraft[Key]): void {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -51,6 +53,10 @@ export function ProductForm({
 
     if (fields.some((field) => detailFields.includes(field))) {
       setDetailsOpen(true);
+    }
+
+    if (fields.some((field) => field === "seoTitle" || field === "seoDescription")) {
+      setSearchOpen(true);
     }
   }
 
@@ -201,6 +207,14 @@ export function ProductForm({
           </div>
         ) : null}
       </div>
+
+      <ProductSearchFields
+        open={searchOpen}
+        onToggle={() => setSearchOpen(!searchOpen)}
+        draft={draft}
+        set={set}
+        fieldError={fieldError}
+      />
 
       {product ? (
         <button

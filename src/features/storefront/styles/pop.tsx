@@ -1,34 +1,25 @@
 // Playful and bold: colour blocks, heavy rounded type, big corners, sticker prices.
-import { Baloo_Bhaijaan_2, Nunito } from "next/font/google";
 import Link from "next/link";
-import { CartLink } from "../components/cart-link";
+import { HeaderCart } from "../components/cart-link";
 import { cardParts, type ProductCardProps } from "../components/card-parts";
 import { Photo } from "../components/photo";
-import { storeHref } from "../links";
-import type { BannerProps, HeaderProps, StyleKit } from "./kit";
+import { pageHref } from "../links";
+import type { BannerProps, HeaderProps } from "./kit";
 
-const display = Baloo_Bhaijaan_2({
-  subsets: ["latin", "arabic"],
-  variable: "--f-pop-display",
-  preload: false,
-  adjustFontFallback: false,
-});
-const body = Nunito({ subsets: ["latin"], variable: "--f-pop-body", preload: false, adjustFontFallback: false });
-
-function Header({ store }: HeaderProps) {
+export function Header({ store, base }: HeaderProps) {
   return (
     <header className="s-wrap pt-3">
       <div className="flex items-center justify-between gap-3 rounded-full border-2 border-ink bg-surface py-1.5 ps-5 pe-1.5">
-        <Link href={storeHref(store.slug)} className="flex min-h-11 min-w-0 items-center font-display text-xl leading-tight font-extrabold break-words md:text-2xl">
+        <Link href={pageHref(store.slug, base)} className="flex min-h-11 min-w-0 items-center font-display text-xl leading-tight font-extrabold break-words md:text-2xl">
           {store.name}
         </Link>
-        <CartLink slug={store.slug} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 font-bold text-on-accent" />
+        <HeaderCart slug={store.slug} base={base} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 font-bold text-on-accent" />
       </div>
     </header>
   );
 }
 
-function Banner({ store, headline, tagline, action, note, delivery }: BannerProps) {
+export function Banner({ store, headline, tagline, action, note, delivery }: BannerProps) {
   return (
     <section className="s-wrap grid gap-3 pt-3 md:grid-cols-12">
       <div
@@ -54,7 +45,7 @@ function Banner({ store, headline, tagline, action, note, delivery }: BannerProp
   );
 }
 
-async function ProductCard(props: ProductCardProps) {
+export async function ProductCard(props: ProductCardProps) {
   const { product } = props;
   const { href, badge, price } = await cardParts(props);
 
@@ -71,11 +62,3 @@ async function ProductCard(props: ProductCardProps) {
     </li>
   );
 }
-
-export const pop: StyleKit = {
-  fontClass: `${display.variable} ${body.variable}`,
-  Header,
-  Banner,
-  ProductCard,
-  gridClass: "s-grid s-grid-pop",
-};

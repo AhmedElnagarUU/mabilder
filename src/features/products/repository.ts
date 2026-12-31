@@ -3,6 +3,10 @@ import { connectToDatabase } from "../../shared/db/mongoose";
 import { ProductModel, type ProductDocument } from "./model";
 import type { Product, ProductInput } from "./types";
 
+// A field that is left out keeps its saved value.
+export type ProductUpdate = Omit<ProductInput, "seoTitle" | "seoDescription"> &
+  Partial<Pick<ProductInput, "seoTitle" | "seoDescription">>;
+
 type LeanProduct = ProductDocument & { _id: { toString(): string }; createdAt: Date };
 
 function toProduct(document: LeanProduct): Product {
@@ -17,6 +21,8 @@ function toProduct(document: LeanProduct): Product {
     category: document.category ?? "",
     photos: [...document.photos],
     active: document.active,
+    seoTitle: document.seoTitle ?? "",
+    seoDescription: document.seoDescription ?? "",
     createdAt: document.createdAt.toISOString(),
   };
 }
@@ -75,7 +81,7 @@ async function updateWhere(
 export async function updateProductRecord(
   storeId: string,
   productId: string,
-  input: ProductInput,
+  input: ProductUpdate,
   stockBefore?: number,
 ): Promise<Product | null> {
   if (!isValidObjectId(productId)) {

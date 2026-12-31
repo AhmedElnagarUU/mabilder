@@ -27,6 +27,10 @@ const productFields = {
     .max(MAX_PRODUCT_PHOTOS)
     .describe("Public http(s) image addresses, the first is the main photo"),
   active: z.boolean().describe("false hides the product from customers"),
+  seo_title: z.string().describe("Title in search engines, up to 60 characters, only true facts, in the store's language; empty uses the name"),
+  seo_description: z
+    .string()
+    .describe("Text under that title, up to 170 characters, only true facts, in the store's language; empty uses the description"),
 };
 
 type Changes = Partial<z.output<z.ZodObject<typeof productFields>>>;
@@ -43,6 +47,8 @@ function toProductOutput(product: Product, currency: StoreCurrency) {
     category: product.category,
     photos: product.photos,
     active: product.active,
+    seo_title: product.seoTitle,
+    seo_description: product.seoDescription,
   };
 }
 
@@ -62,8 +68,8 @@ function toProductInput({ price, old_price, ...fields }: Changes, currency: Stor
 }
 
 // An update replaces the whole product, so it starts from what is saved now.
-function toStoredInput({ name, description, price, oldPrice, stock, sizes, category, photos, active }: Product) {
-  return { name, description, price, oldPrice, stock, sizes, category, photos, active };
+function toStoredInput({ name, description, price, oldPrice, stock, sizes, category, photos, active, seoTitle, seoDescription }: Product) {
+  return { name, description, price, oldPrice, stock, sizes, category, photos, active, seoTitle, seoDescription };
 }
 
 async function requireStore(userId: string) {
@@ -90,7 +96,15 @@ export const addProductTool = defineTool({
     "only a file. Never invent a price, stock or old price.",
   schema: z
     .object(productFields)
-    .partial({ description: true, old_price: true, sizes: true, category: true, active: true })
+    .partial({
+      description: true,
+      old_price: true,
+      sizes: true,
+      category: true,
+      active: true,
+      seo_title: true,
+      seo_description: true,
+    })
     .strict(),
   async run(userId, args) {
     const { currency } = await requireStore(userId);

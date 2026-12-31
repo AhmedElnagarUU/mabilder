@@ -259,7 +259,20 @@ test("AI-6: only a valid bearer token opens MCP", async () => {
 test("AI-5: an agent runs the store through the tools", async () => {
   const { access_token: token } = await connect(owner);
   const listed = (await (await mcp(token, listMessage)).json()) as { result: { tools: { name: string; inputSchema: Json }[] } };
-  assert.equal(listed.result.tools.length, 10);
+  assert.deepEqual(listed.result.tools.map((tool) => tool.name).sort(), [
+    "add_product",
+    "create_store",
+    "delete_product",
+    "get_photo_upload_link",
+    "get_store",
+    "list_orders",
+    "list_products",
+    "update_order_status",
+    "update_pixels",
+    "update_product",
+    "update_seo",
+    "update_store",
+  ]);
   assert.ok(listed.result.tools.every((tool) => tool.inputSchema.type === "object"));
 
   assert.equal((await succeed(token, "get_store")).has_store, false);

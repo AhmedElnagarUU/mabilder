@@ -18,6 +18,8 @@ export function pageMetadata({ store, title, description, image, path = "" }: Pa
   return {
     title,
     description,
+    verification: store.seo.googleVerification ? { google: store.seo.googleVerification } : undefined,
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "website",

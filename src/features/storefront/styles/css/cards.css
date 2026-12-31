@@ -1,0 +1,27 @@
+.c-overlay .s-card-link, .c-plain .s-card-link, .c-tag .s-card-link { display: block; }
+.c-overlay .s-card-media, .c-plain .s-card-media, .c-tag .s-card-media { position: relative; display: block; }
+.c-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+[data-style="custom"] :is(.s-card-text .c-name, .s-card-text > .font-display:first-child) { font-weight: var(--s-weight); }
+
+.c-overlay .s-card-link { position: relative; }
+.c-overlay .s-card-text {
+  position: absolute; inset-inline: 0.5rem; bottom: 0.5rem; display: flex; flex-direction: column; padding: 0.5rem 0.625rem;
+  border-radius: min(var(--s-radius), 0.75rem); background: color-mix(in srgb, var(--s-bg) 93%, transparent); color: var(--s-ink); font-size: 0.9rem;
+}
+.c-overlay .c-name { font-family: var(--s-display); font-size: 1.15rem; }
+[data-shape="circle"] .c-overlay .s-card-text { position: static; background: none; align-items: center; text-align: center; }
+[data-shape="cut"] .c-overlay .s-card-text { inset-inline: 2rem 0.5rem; }
+
+.c-plain .s-card-text { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 0.75rem; padding-top: 0.625rem; font-size: 0.95rem; }
+.c-plain .c-name { flex: 1 1 7rem; }
+
+.c-tag .s-card-text { display: flex; flex-direction: column; align-items: flex-start; }
+.c-tag .c-hang {
+  position: relative; z-index: 1; align-self: flex-end; margin-top: -1.75rem; margin-inline-end: 0.5rem; max-width: 92%;
+  padding: 1.5rem 0.625rem 0.375rem; text-align: center; font-size: 0.9rem; rotate: 5deg; transform-origin: top center;
+  background: var(--s-highlight); color: var(--s-on-highlight); clip-path: polygon(50% 0, 100% 0.9rem, 100% 100%, 0 100%, 0 0.9rem);
+}
+.c-tag .c-hang::before { content: ""; position: absolute; top: 0.6rem; inset-inline: 0; margin-inline: auto; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--s-bg); }
+.c-tag .c-hang .s-old-price { color: inherit; }
+.c-tag .c-name { font-family: var(--s-display); font-size: 1.15rem; padding-top: 0.25rem; }
+[data-style="custom"][data-shape] .c-tag .s-badge { top: 0.75rem; bottom: auto; }

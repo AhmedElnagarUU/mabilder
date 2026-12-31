@@ -26,7 +26,7 @@ export function ThankYou({
   useEffect(() => title.current?.focus(), []);
 
   return (
-    <div className="s-empty">
+    <div className="s-empty" data-clarity-mask="true">
       <h1 ref={title} tabIndex={-1} className="s-page-title">
         {t("title")}
       </h1>

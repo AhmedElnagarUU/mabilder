@@ -1,41 +1,23 @@
 // Quiet editorial fashion: serif display, thin rules, tall photos, square corners, asymmetry.
-import { Amiri, Cormorant_Garamond, Jost } from "next/font/google";
 import Link from "next/link";
-import { CartLink } from "../components/cart-link";
+import { HeaderCart } from "../components/cart-link";
 import { cardParts, type ProductCardProps } from "../components/card-parts";
 import { Photo } from "../components/photo";
-import { storeHref } from "../links";
-import type { BannerProps, HeaderProps, StyleKit } from "./kit";
+import { pageHref } from "../links";
+import type { BannerProps, HeaderProps } from "./kit";
 
-// adjustFontFallback is off so Arabic letters reach the Arabic font, not a stand-in for the Latin one.
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--f-atelier-display",
-  preload: false,
-  adjustFontFallback: false,
-});
-const body = Jost({ subsets: ["latin"], variable: "--f-atelier-body", preload: false, adjustFontFallback: false });
-const arabic = Amiri({
-  subsets: ["arabic"],
-  weight: ["400", "700"],
-  variable: "--f-atelier-arabic",
-  preload: false,
-  adjustFontFallback: false,
-});
-
-function Header({ store }: HeaderProps) {
+export function Header({ store, base }: HeaderProps) {
   return (
     <header className="s-wrap flex items-center justify-between gap-4 border-b border-line py-3">
-      <Link href={storeHref(store.slug)} className="flex min-h-11 min-w-0 items-center font-display text-2xl tracking-wide break-words md:text-3xl">
+      <Link href={pageHref(store.slug, base)} className="flex min-h-11 min-w-0 items-center font-display text-2xl tracking-wide break-words md:text-3xl">
         {store.name}
       </Link>
-      <CartLink slug={store.slug} className="flex min-h-11 min-w-11 shrink-0 items-center justify-end gap-2" />
+      <HeaderCart slug={store.slug} base={base} className="flex min-h-11 min-w-11 shrink-0 items-center justify-end gap-2" />
     </header>
   );
 }
 
-function Banner({ store, headline, tagline, action }: BannerProps) {
+export function Banner({ store, headline, tagline, action }: BannerProps) {
   return (
     <section className="s-wrap grid gap-x-6 gap-y-8 pt-12 pb-4 md:grid-cols-12 md:pt-24">
       <h1
@@ -67,7 +49,7 @@ function Banner({ store, headline, tagline, action }: BannerProps) {
   );
 }
 
-async function ProductCard(props: ProductCardProps) {
+export async function ProductCard(props: ProductCardProps) {
   const { product } = props;
   const { href, badge, price } = await cardParts(props);
 
@@ -86,11 +68,3 @@ async function ProductCard(props: ProductCardProps) {
     </li>
   );
 }
-
-export const atelier: StyleKit = {
-  fontClass: `${display.variable} ${body.variable} ${arabic.variable}`,
-  Header,
-  Banner,
-  ProductCard,
-  gridClass: "s-grid s-grid-atelier",
-};

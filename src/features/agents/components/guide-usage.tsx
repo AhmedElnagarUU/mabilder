@@ -13,6 +13,8 @@ const tools = [
   "listOrders",
   "updateOrder",
   "photoLink",
+  "updateSeo",
+  "updatePixels",
 ] as const;
 const limits = ["payments", "password", "stores", "deleteStore"] as const;
 const safety = ["trust", "data", "check", "remove"] as const;

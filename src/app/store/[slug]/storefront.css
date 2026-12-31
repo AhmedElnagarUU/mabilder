@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "../../../features/storefront/styles/css/theme.css";
+@import "../../../features/storefront/styles/css/headers.css";
+@import "../../../features/storefront/styles/css/heroes.css";
+@import "../../../features/storefront/styles/css/cards.css";
+@import "../../../features/storefront/styles/css/grids.css";
+@import "../../../features/storefront/styles/css/sections.css";
 
 /* The customer store. Separate from globals.css, which is the dark dashboard theme. */
 
@@ -200,11 +206,11 @@
     min-height: 3.25rem;
     align-items: center;
     padding-inline: 1.75rem;
-    border: 2px solid #1d1330;
+    border: 2px solid var(--s-pop-ink, #1d1330);
     border-radius: 999px;
-    background: #fff;
-    color: #1d1330;
-    box-shadow: 0 4px 0 #1d1330;
+    background: var(--s-pop-paper, #fff);
+    color: var(--s-pop-ink, #1d1330);
+    box-shadow: 0 4px 0 var(--s-pop-ink, #1d1330);
     font-weight: 800;
   }
 
@@ -446,19 +452,19 @@
   }
 
   .s-grid-pop .s-card-media {
-    background: #ffd84d;
+    background: var(--s-tint-1, #ffd84d);
   }
 
   .s-grid-pop > li:nth-child(4n + 2) .s-card-media {
-    background: #cdb9ff;
+    background: var(--s-tint-2, #cdb9ff);
   }
 
   .s-grid-pop > li:nth-child(4n + 3) .s-card-media {
-    background: #b5ecd2;
+    background: var(--s-tint-3, #b5ecd2);
   }
 
   .s-grid-pop > li:nth-child(4n) .s-card-media {
-    background: #ffc2d4;
+    background: var(--s-tint-4, #ffc2d4);
   }
 
   .s-sticker {
@@ -467,16 +473,16 @@
     inset-inline-end: 0.25rem;
     max-width: 100%;
     padding: 0.25rem 0.625rem;
-    border: 2px solid #1d1330;
+    border: 2px solid var(--s-pop-ink, #1d1330);
     border-radius: 1rem;
-    background: #fff;
-    color: #1d1330;
+    background: var(--s-pop-paper, #fff);
+    color: var(--s-pop-ink, #1d1330);
     rotate: -3deg;
     font-size: 0.875rem;
   }
 
   .s-sticker .s-old-price {
-    color: #584d6b;
+    color: var(--s-pop-muted, #584d6b);
   }
 
   .s-grid-noir {
@@ -513,8 +519,8 @@
 
   .pop-shape-sun {
     border-radius: 999px;
-    background: #ffd84d;
-    color: #1d1330;
+    background: var(--s-tint-1, #ffd84d);
+    color: var(--s-on-tint-1, #1d1330);
     font-family: var(--s-display);
     font-size: 1.6rem;
     font-weight: 800;
@@ -523,8 +529,8 @@
   }
 
   .pop-shape-note {
-    background: #cdb9ff;
-    color: #1d1330;
+    background: var(--s-tint-2, #cdb9ff);
+    color: var(--s-on-tint-2, #1d1330);
     font-family: var(--s-display);
     font-size: 1.35rem;
     font-weight: 800;
@@ -554,7 +560,7 @@
   .noir-veil {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, rgb(12 11 13 / 0.15), rgb(12 11 13 / 0.75) 55%, var(--s-bg));
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--s-bg) 15%, transparent), color-mix(in srgb, var(--s-bg) 75%, transparent) 55%, var(--s-bg));
   }
 
   .noir-monogram {
