@@ -31,7 +31,7 @@ export default async function ShopSettingsPage({ params }: PageProps<"/[locale]/
   }
 
   return (
-    <ShopShell ownerId={user.id} title={t("title")}>
+    <ShopShell user={user} title={t("title")}>
       <div className="space-y-8">
         {loaded?.data ? <StoreSettingsForm initialStore={loaded.data} /> : <LoadFailed />}
         <AccountSection />

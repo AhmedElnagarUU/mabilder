@@ -35,7 +35,7 @@ export default async function ShopOrdersPage({ params }: PageProps<"/[locale]/sh
   }
 
   return (
-    <ShopShell ownerId={user.id} title={t("title")}>
+    <ShopShell user={user} title={t("title")}>
       {loaded?.data ? <OrderBoard orders={loaded.data} locale={locale === "ar" ? "ar" : "en"} /> : <LoadFailed />}
     </ShopShell>
   );

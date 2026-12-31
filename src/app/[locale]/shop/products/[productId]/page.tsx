@@ -44,7 +44,7 @@ export default async function EditProductPage({ params }: PageProps<"/[locale]/s
   const product = loaded?.data.product;
 
   return (
-    <ShopShell ownerId={user.id} title={t("titleEdit")}>
+    <ShopShell user={user} title={t("titleEdit")}>
       {owned && product ? (
         <ProductForm
           key={product.id}

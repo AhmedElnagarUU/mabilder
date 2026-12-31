@@ -17,7 +17,7 @@ export function Logo({
     <>
       <LogoMark />
       {showName ? (
-        <span className="font-display text-[17px] font-semibold tracking-[0.08em] text-ink">
+        <span className="font-display text-[17px] font-medium tracking-[-0.025em] text-ink">
           {t("appName")}
         </span>
       ) : null}

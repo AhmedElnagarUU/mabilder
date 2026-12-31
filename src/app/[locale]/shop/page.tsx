@@ -7,7 +7,10 @@ import { HomeView } from "@/features/shop/components/home-view";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
+import { storeUrl } from "@/features/stores/store-url";
 import { redirect } from "@/shared/i18n/navigation";
+import { buttonClass } from "@/shared/ui/button";
+import { Icon } from "@/shared/ui/icon";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop">): Promise<Metadata> {
   const { locale } = await params;
@@ -44,7 +47,25 @@ export default async function ShopHomePage({ params }: PageProps<"/[locale]/shop
   const home = loaded?.data;
 
   return (
-    <ShopShell ownerId={user.id} title={home ? t("greeting", { name: home.store.name }) : t("title")}>
+    <ShopShell
+      user={user}
+      crumb={t("title")}
+      title={home ? t("greeting", { name: home.store.name }) : t("title")}
+      subtitle={t("subtitle")}
+      action={
+        home?.store.published ? (
+          <a
+            href={storeUrl(home.store.slug)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass("primary", "sm", "shrink-0 max-md:h-11")}
+          >
+            <Icon name="external" className="h-3.5 w-3.5" />
+            {t("viewStore")}
+          </a>
+        ) : null
+      }
+    >
       {home ? <HomeView {...home} locale={locale === "ar" ? "ar" : "en"} /> : <LoadFailed />}
     </ShopShell>
   );

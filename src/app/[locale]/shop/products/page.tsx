@@ -30,7 +30,7 @@ export default async function ShopProductsPage({ params }: PageProps<"/[locale]/
   }
 
   return (
-    <ShopShell ownerId={user.id} title={t("title")}>
+    <ShopShell user={user} title={t("title")}>
       {loaded?.data ? (
         <ProductList
           products={loaded.data.products}

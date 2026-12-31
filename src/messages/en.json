@@ -12,77 +12,228 @@
   },
   "landing": {
     "meta": {
-      "title": "BOCHKE — Your online store, from your phone",
-      "description": "Make an online store for your fashion or beauty business from your phone. Cash on delivery, 3 looks, Arabic or English. 15-day free trial, no card needed."
+      "title": "BOCHKE — Online stores for fashion and beauty sellers",
+      "description": "BOCHKE turns your Instagram and WhatsApp selling into an online store with cash on delivery, in English or Arabic."
     },
     "nav": {
       "main": "Main navigation",
+      "home": "Home",
+      "howItWorks": "How it works",
+      "capabilities": "What you get",
+      "languages": "Languages",
+      "principle": "Principle",
+      "startTrial": "Start free trial",
+      "dashboard": "My store",
       "signIn": "Sign in",
-      "start": "Start free",
-      "myStore": "My store"
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "hero": {
-      "title": "Turn your Instagram and WhatsApp selling into an online store.",
-      "body": "Made for fashion and beauty sellers. Set it up from your phone and share one link.",
-      "cta": "Start your free trial",
-      "goToStore": "Go to my store",
-      "note": "15-day free trial · No card needed",
-      "preview": {
-        "label": "The three store looks",
-        "storeName": "Your store",
-        "headline": "New in",
-        "button": "Shop now"
+      "badgeTitle": "Online store builder",
+      "badgeMeta": "· fashion · beauty · Instagram & WhatsApp",
+      "titleLine1": "Your products deserve",
+      "titleLine2": "a store that sells them",
+      "primaryCta": "Start free trial",
+      "note": "15-day free trial · No card needed · English & Arabic",
+      "sheet": {
+        "url": "mona-atelier",
+        "langEn": "EN",
+        "langAr": "ع",
+        "brand": "Mona Atelier",
+        "nav": {
+          "new": "New in",
+          "dresses": "Dresses",
+          "bags": "Bags",
+          "offers": "Offers"
+        },
+        "kicker": "Fashion · Cairo",
+        "headlineLine1": "Calm pieces",
+        "headlineLine2": "for every day.",
+        "productOneName": "Linen wrap dress",
+        "productOnePrice": "EGP 1,250",
+        "productTwoName": "Leather day bag",
+        "productTwoPrice": "EGP 2,400",
+        "productThreeName": "Silk scarf",
+        "productThreePrice": "EGP 480"
       }
+    },
+    "industries": {
+      "aria": "Made for",
+      "label": "Made for sellers of",
+      "fashion": "Fashion",
+      "beauty": "Beauty",
+      "skincare": "Skincare",
+      "accessories": "Accessories",
+      "home": "Home pieces",
+      "gifts": "Gifts"
+    },
+    "orbit": {
+      "aria": "What BOCHKE is",
+      "copy": "Add your products, pick a look and share one link — your customers order in a few taps and pay when it arrives.",
+      "aiWritten": "Cash on delivery",
+      "factsOnly": "3 store looks",
+      "languages": "English · عربي"
+    },
+    "about": {
+      "titleLine1": "Built for people",
+      "titleLine2": "who sell on Instagram",
+      "titleLine3": "and WhatsApp — ",
+      "titleAccent": "from a phone.",
+      "body": "No more prices in messages and orders lost in chats. Your products, prices and sizes live in one store, and every order lands in one list with the customer's name, phone and address.",
+      "link": "See how it works"
     },
     "how": {
-      "title": "How it works",
+      "num": "01",
+      "label": "How it works",
+      "aside": "Four steps",
+      "titleLine1": "From a store name",
+      "titleAccent": "to your first order.",
+      "intro": "Nothing to design and nothing to learn. You fill in a few fields, and the store is ready to share.",
       "steps": {
-        "name": {
+        "details": {
+          "num": "01",
           "title": "Tell us your store name",
-          "body": "Add what you sell and your WhatsApp number."
+          "body": "Name, what you sell and your WhatsApp number.",
+          "note": "Your store"
         },
         "look": {
+          "num": "02",
           "title": "Pick a look",
-          "body": "Choose one of 3 styles and see it with your store name."
+          "body": "Choose one of three looks, and change it whenever you like.",
+          "note": "The look"
+        },
+        "products": {
+          "num": "03",
+          "title": "Add your products",
+          "body": "A photo, a price and how many you have. Sizes and discounts are optional.",
+          "note": "Your products"
         },
         "share": {
-          "title": "Add products and share the link",
-          "body": "Publish your store, then send the link to your customers."
+          "num": "04",
+          "title": "Publish and share",
+          "body": "Put your store link on Instagram and WhatsApp, then follow the orders.",
+          "note": "Your link"
         }
       }
     },
-    "features": {
-      "title": "What you get",
-      "items": {
-        "orders": {
-          "title": "Orders in one place",
-          "body": "See new orders and update their status."
-        },
-        "cod": {
-          "title": "Cash on delivery",
-          "body": "Customers pay when the order arrives."
-        },
-        "whatsapp": {
-          "title": "WhatsApp button",
-          "body": "Customers message you straight from your store."
-        },
-        "languages": {
-          "title": "Arabic and English",
-          "body": "Choose the language of your store."
-        },
-        "phone": {
-          "title": "Works on the phone",
-          "body": "Run your store and take orders from any phone."
-        }
+    "capabilities": {
+      "num": "02",
+      "label": "What you get",
+      "aside": "Made for small sellers",
+      "titleLine1": "Everything a store needs.",
+      "titleAccent": "Nothing it doesn't.",
+      "intro": "One calm place for your products, orders and stock — on your phone, where you already work.",
+      "orders": {
+        "tag": "Orders",
+        "index": "01 / 05",
+        "title": "Every order in one place.",
+        "body": "The customer picks a size, writes an address and orders. You see it in your list and answer with one tap.",
+        "cartLabel": "The customer picks",
+        "chipOne": "Linen wrap dress",
+        "chipTwo": "Size M",
+        "chipThree": "2 pieces",
+        "chipFour": "Giza",
+        "pageLabel": "In your orders",
+        "pageTitle": "#12 · Sara Hassan",
+        "pageBody": "Cash on delivery. Call or message Sara on WhatsApp from the order.",
+        "statValue": "EGP 2,560",
+        "statLabel": "with delivery",
+        "insightStrong": "Prices are safe",
+        "insightText": "— the total always comes from your store, never from the customer's phone."
+      },
+      "products": {
+        "tag": "Products first",
+        "index": "02 / 05",
+        "title": "Your photos lead every page.",
+        "body": "Add up to 8 photos for each product, with sizes and a price before discount.",
+        "productName": "Linen wrap dress",
+        "productMeta": "EGP 1,250 · S · M · L",
+        "discount": "17% off",
+        "pageLabel": "Product page",
+        "pageNote": "One link for each product"
+      },
+      "languages": {
+        "tag": "Languages",
+        "index": "03 / 05",
+        "title": "English or Arabic.",
+        "tagEn": "EN",
+        "tagAr": "ع",
+        "home": "English store",
+        "ltr": "Left to right",
+        "homeAr": "متجر عربي",
+        "rtl": "Right to left",
+        "switch": "⇄",
+        "switchTitle": "Your dashboard",
+        "switchNote": "Switch language with one tap",
+        "everyPage": "both",
+        "sampleEn": "New in",
+        "sampleAr": "وصل حديثًا",
+        "foot": "Every look · two languages",
+        "ready": "RTL ready"
+      },
+      "status": {
+        "tag": "Order status",
+        "index": "04 / 05",
+        "title": "Know where every order is.",
+        "new": "New",
+        "confirmed": "Confirmed",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "controls": "Call · WhatsApp · Cancel"
+      },
+      "stock": {
+        "tag": "Stock",
+        "index": "05 / 05",
+        "title": "Never sell what you don't have.",
+        "value": "12",
+        "unit": "products",
+        "inStock": "In stock",
+        "inStockValue": "7",
+        "soldOut": "Sold out",
+        "soldOutValue": "3",
+        "hidden": "Hidden by you",
+        "hiddenValue": "2"
       }
+    },
+    "stats": {
+      "aria": "BOCHKE in numbers",
+      "trial": "15 days",
+      "trialLabel": "Free trial, no card",
+      "languages": "2",
+      "languagesLabel": "Languages · English & Arabic",
+      "looks": "3",
+      "looksLabel": "Store looks",
+      "steps": "2",
+      "stepsLabel": "Steps to create a store"
+    },
+    "principle": {
+      "mark": "The principle",
+      "quote": "“Your customers already like your products. <em>Your store should make it easy to order them.</em>”",
+      "label": "Design principle",
+      "avatar": "B"
     },
     "cta": {
-      "title": "Open your store today.",
-      "body": "Try it free for 15 days. No card needed."
+      "label": "Start today",
+      "aside": "15-day free trial",
+      "titleLine1": "Show your products",
+      "titleAccent": "the way they deserve.",
+      "body": "Name your store, add your products and share one link, in English or Arabic.",
+      "button": "Start free trial",
+      "secondary": "See how it works",
+      "note": "No card needed · One store per account"
     },
     "footer": {
-      "tagline": "Online stores for fashion and beauty sellers.",
-      "copyright": "© 2026 BOCHKE"
+      "tagline": "The online store builder for fashion and beauty sellers.",
+      "product": "Product",
+      "account": "Account",
+      "howItWorks": "How it works",
+      "capabilities": "What you get",
+      "languages": "Languages",
+      "principle": "Principle",
+      "dashboard": "My store",
+      "startTrial": "Start free trial",
+      "copyright": "© 2026 BOCHKE",
+      "legalAria": "Language"
     }
   },
   "auth": {
@@ -1334,7 +1485,10 @@
       "add": "Add",
       "products": "Products",
       "store": "My store",
-      "newOrders": "{count, plural, one {# new order} other {# new orders}}"
+      "newOrders": "{count, plural, one {# new order} other {# new orders}}",
+      "navigation": "Navigation",
+      "addProduct": "Add a product",
+      "plan": "Plan and payment"
     },
     "common": {
       "loadFailed": "We could not load this page. Please try again.",
@@ -1456,7 +1610,9 @@
           "title": "Share your store link",
           "body": "Put it on Instagram and WhatsApp to get orders."
         }
-      }
+      },
+      "subtitle": "Here is your store at a glance.",
+      "viewStore": "View store"
     },
     "share": {
       "copy": "Copy link",

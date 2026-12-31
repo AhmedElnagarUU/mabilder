@@ -5,6 +5,7 @@ import { formatMoney } from "@/features/stores/money";
 import { storeUrl } from "@/features/stores/store-url";
 import type { Store, StoreLocale } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
+import { Icon, type IconName } from "@/shared/ui/icon";
 import { nextStep, type NextStep } from "../next-step";
 import { LocalTime } from "./local-time";
 import { PublishButton } from "./publish-button";
@@ -33,7 +34,7 @@ function NextStepCard({ step, store }: { step: NextStep; store: Store }) {
   const t = useTranslations("shop.home.steps");
 
   return (
-    <section className="space-y-4 rounded-card border border-accent/25 bg-accent/[0.07] p-5">
+    <section className="space-y-4 rounded-panel border border-line-soft bg-[radial-gradient(420px_240px_at_85%_-10%,rgba(94,234,212,0.14),transparent_70%),linear-gradient(160deg,rgba(255,255,255,0.04),rgba(255,255,255,0.012))] p-5">
       <div>
         <h2 className="text-xl font-medium text-ink">{t(`${step}.title`)}</h2>
         <p className="mt-1 text-[15px] text-soft">{t(`${step}.body`)}</p>
@@ -43,11 +44,16 @@ function NextStepCard({ step, store }: { step: NextStep; store: Store }) {
   );
 }
 
-function Stat({ label, value, href }: { label: string; value: number; href: string }) {
+function Stat({ label, value, href, icon }: { label: string; value: number; href: string; icon: IconName }) {
   return (
-    <Link href={href} className={`${panel} block text-center`}>
-      <span className="block text-2xl font-medium text-ink">{value}</span>
-      <span className="mt-1 block text-[15px] leading-snug text-muted">{label}</span>
+    <Link href={href} className={`${panel} block min-w-0 transition-colors hover:border-white/[0.16] max-sm:p-3`}>
+      <span className="flex items-start justify-between gap-2 text-dim">
+        <span className="text-[13px] leading-snug text-muted">{label}</span>
+        <Icon name={icon} className="h-[14px] w-[14px] shrink-0" />
+      </span>
+      <span className="mt-3 block font-display text-[26px] leading-none font-light tracking-[-0.03em] text-[#f0f0ed]">
+        {value}
+      </span>
     </Link>
   );
 }
@@ -73,10 +79,15 @@ export function HomeView({
     <div className="space-y-4">
       <NextStepCard step={nextStep(store.published, products)} store={store} />
 
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label={t("newOrders")} value={newOrders} href="/shop/orders" />
-        <Stat label={t("productsLive")} value={live.length} href="/shop/products" />
-        <Stat label={t("soldOut")} value={live.filter((product) => product.stock === 0).length} href="/shop/products" />
+      <div className="grid grid-cols-3 gap-2.5">
+        <Stat label={t("newOrders")} value={newOrders} href="/shop/orders" icon="receipt" />
+        <Stat label={t("productsLive")} value={live.length} href="/shop/products" icon="tag" />
+        <Stat
+          label={t("soldOut")}
+          value={live.filter((product) => product.stock === 0).length}
+          href="/shop/products"
+          icon="alert"
+        />
       </div>
 
       <section>
