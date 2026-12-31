@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readMarketingDraft, toMarketingDraft } from "../../src/features/shop/marketing-draft";
+import { readPixelsDraft, readSeoDraft, toPixelsDraft, toSeoDraft } from "../../src/features/shop/marketing-draft";
 import { readPixelId, readVerification } from "../../src/features/shop/pixel-id";
 import { platformCalls } from "../../src/features/storefront/pixels/events";
 import { pixelSnippets } from "../../src/features/storefront/pixels/snippets";
@@ -48,18 +48,22 @@ test("a pasted snippet gives its id only when exactly one is in it", () => {
   assert.equal(readVerification('<meta name="google-site-verification" content="abc_DEF-123456789012345" />'), "abc_DEF-123456789012345");
 });
 
-test("the marketing form sends only what changed and names bad fields", () => {
-  const saved = { seo: emptySeo, pixels: noPixels };
-  const draft = toMarketingDraft(emptySeo, noPixels);
-  assert.deepEqual(readMarketingDraft(saved, draft), { ok: true, changes: {} });
-  assert.deepEqual(readMarketingDraft(saved, { ...draft, title: " Linen ", ga4: "G-ABC1234567" }), {
+test("the search form sends only what changed and names bad fields", () => {
+  const draft = toSeoDraft(emptySeo);
+  assert.deepEqual(readSeoDraft(emptySeo, draft), { ok: true, changes: {} });
+  assert.deepEqual(readSeoDraft(emptySeo, { ...draft, title: " Linen " }), { ok: true, changes: { title: "Linen" } });
+  assert.deepEqual(readSeoDraft(emptySeo, { ...draft, googleVerification: "short" }), { ok: false, fields: ["googleVerification"] });
+});
+
+test("the pixels form sends only what changed, takes an id away, and names bad fields", () => {
+  const saved = { ...noPixels, meta: "123456789012345" };
+  const draft = toPixelsDraft(saved);
+  assert.deepEqual(readPixelsDraft(saved, draft), { ok: true, changes: {} });
+  assert.deepEqual(readPixelsDraft(saved, { ...draft, meta: "", ga4: "G-ABC1234567" }), {
     ok: true,
-    changes: { seo: { title: "Linen" }, pixels: { ga4: "G-ABC1234567" } },
+    changes: { meta: null, ga4: "G-ABC1234567" },
   });
-  assert.deepEqual(readMarketingDraft(saved, { ...draft, meta: "abc", googleVerification: "short" }), {
-    ok: false,
-    fields: ["googleVerification", "meta"],
-  });
+  assert.deepEqual(readPixelsDraft(saved, { ...draft, meta: "abc" }), { ok: false, fields: ["meta"] });
 });
 
 test("snippets are built only for valid ids", () => {

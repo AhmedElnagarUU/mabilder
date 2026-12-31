@@ -1,12 +1,21 @@
 # Search and ads (SEO and pixels)
 
+Two pages inside My store, each with its own save button: `/shop/settings/seo` and `/shop/settings/pixels`.
+On wide screens they are listed under My store in the side menu. On phones the bottom menu becomes the store's own menu,
+with a way back.
+
 The seller sets how the store shows in search engines and which advertising platforms count its visits and orders.
 
 ```mermaid
 flowchart TD
-    A[Seller: /shop/marketing MarketingForm] --> B[readMarketingDraft: readPixelId, seoSchema]
+    T[My store menu: SidebarNav, BottomNav] --> A[/shop/settings/seo: SeoForm]
+    T --> A1[/shop/settings/pixels: PixelsForm]
+    A --> B[readSeoDraft: seoSchema]
+    A1 --> B2[readPixelsDraft: readPixelId]
     B -- bad value --> B1[Field error, nothing sent]
-    B -- changed fields --> C[PATCH /api/store]
+    B2 -- bad value --> B1
+    B -- changed seo fields --> C[useStoreSave: PATCH /api/store]
+    B2 -- changed pixels --> C
     A2[AI agent: update_seo, update_pixels] --> D
     C --> D[updateStore: requireAccess, updateStoreSchema]
     D -- invalid id --> D1[400 invalid_request]

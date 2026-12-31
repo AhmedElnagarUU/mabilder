@@ -84,7 +84,7 @@ The steps the guide gives the agent:
 - Pixels: Meta, TikTok, Snapchat, GA4, Microsoft Clarity. Events: page view (also on in-app navigation, never twice), view product, add to cart,
   start checkout, purchase (once per order, order number as event id). Value in normal money and the currency. Never names, phones or addresses.
   Only on published store pages. A blocked or broken pixel never breaks the store.
-- Screen: `/shop/marketing` (linked from My store): search title, description, share photo with a small preview of the Google result, verification code; a field per
+- Screens: `/shop/settings/seo` and `/shop/settings/pixels` (in the My store menu): search title, description, share photo with a small preview of the Google result, verification code; a field per
   platform with where to find the id.
 - MCP tools: `update_seo`, `update_pixels`; `get_store` returns both; product tools take `seo_title`, `seo_description`.
 

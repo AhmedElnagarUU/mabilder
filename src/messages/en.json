@@ -483,7 +483,11 @@
       "newOrders": "{count, plural, one {# new order} other {# new orders}}",
       "navigation": "Navigation",
       "addProduct": "Add a product",
-      "plan": "Plan and payment"
+      "plan": "Plan and payment",
+      "back": "Back",
+      "general": "General",
+      "seo": "Google (SEO)",
+      "pixels": "Pixels"
     },
     "common": {
       "loadFailed": "We could not load this page. Please try again.",
@@ -852,8 +856,8 @@
       "changeCategory": "Change"
     },
     "marketing": {
-      "pageTitle": "Search and ads",
       "search": "How people find you",
+      "searchHint": "How your store shows in Google and when its link is shared.",
       "title": "Search title",
       "titleHint": "{count} of {max} characters. Empty uses your store name.",
       "description": "Search description",

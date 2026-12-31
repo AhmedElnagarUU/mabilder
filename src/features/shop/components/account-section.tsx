@@ -9,14 +9,10 @@ import { secondaryButton } from "./styles";
 export function AccountSection() {
   const t = useTranslations("shop.settings");
   const agents = useTranslations("agents.links");
-  const marketing = useTranslations("shop.marketing");
 
   return (
     <section className="space-y-2 [&>button]:h-[52px] [&>button]:w-full [&>button]:text-base">
       <h2 className="text-lg font-medium text-ink">{t("account")}</h2>
-      <Link href="/shop/marketing" className={`${secondaryButton} w-full`}>
-        {marketing("pageTitle")}
-      </Link>
       <Link href="/shop/agents" className={`${secondaryButton} w-full`}>
         {agents("account")}
       </Link>
