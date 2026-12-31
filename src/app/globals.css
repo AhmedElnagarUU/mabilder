@@ -11,10 +11,12 @@
   --color-dim: #6a6a71;
   --color-line: rgba(255, 255, 255, 0.09);
   --color-line-soft: rgba(255, 255, 255, 0.055);
-  --color-accent: #5eead4;
-  --color-accent-strong: #0d9488;
-  --color-accent-soft: rgba(94, 234, 212, 0.1);
-  --color-gold: #d4af37;
+  --color-accent: #e3c9a0;
+  --color-accent-bright: #efdab8;
+  --color-on-accent: #241a0c;
+  --color-accent-soft: rgba(227, 201, 160, 0.1);
+  --color-info: #9cc3f0;
+  --color-info-soft: rgba(156, 195, 240, 0.1);
   --color-warn: #e7c47c;
   --color-warn-soft: rgba(231, 196, 124, 0.1);
   --color-danger: #f09084;
@@ -78,6 +80,13 @@
   color-scheme: dark;
 }
 
+/* The admin pages keep their green until the owner asks to change them. */
+body:has(nav[aria-label="Admin"]) {
+  --color-accent: #5eead4;
+  --color-accent-bright: #8ff5e4;
+  --color-on-accent: #04211f;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -121,7 +130,7 @@ body::before {
     ),
     radial-gradient(
       900px 700px at 8% 16%,
-      rgba(94, 234, 212, 0.035),
+      rgba(227, 201, 160, 0.035),
       transparent 62%
     ),
     radial-gradient(
@@ -228,12 +237,12 @@ optgroup {
   background:
     radial-gradient(
       620px 420px at 78% 0%,
-      rgba(94, 234, 212, 0.14),
+      rgba(227, 201, 160, 0.14),
       transparent 62%
     ),
     radial-gradient(
       700px 500px at 12% 100%,
-      rgba(13, 148, 136, 0.22),
+      rgba(150, 116, 66, 0.2),
       transparent 60%
     ),
     linear-gradient(155deg, #0b0b0e 0%, #070708 70%);

@@ -40,7 +40,7 @@ async function StoreSheet() {
         <div className="absolute inset-0 overflow-hidden rounded-[27px] border border-white/[0.16] bg-[radial-gradient(95%_160%_at_16%_-8%,rgba(104,132,144,0.25),transparent_56%),radial-gradient(60%_90%_at_88%_106%,rgba(43,122,118,0.12),transparent_68%),linear-gradient(118deg,#0b0f11_0%,#0c1113_34%,#080b0d_68%,#060809_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.19),inset_0_-1px_0_rgba(255,255,255,0.045),inset_0_0_70px_rgba(0,0,0,0.45)]">
           <div
             aria-hidden
-            className="absolute inset-0 bg-[linear-gradient(114deg,transparent_8%,rgba(255,255,255,0.085)_25%,transparent_38%,transparent_57%,rgba(255,255,255,0.04)_63%,transparent_72%),radial-gradient(60%_46%_at_44%_45%,rgba(94,234,212,0.09),transparent_68%)] mix-blend-screen"
+            className="absolute inset-0 bg-[linear-gradient(114deg,transparent_8%,rgba(255,255,255,0.085)_25%,transparent_38%,transparent_57%,rgba(255,255,255,0.04)_63%,transparent_72%),radial-gradient(60%_46%_at_44%_45%,rgba(227,201,160,0.09),transparent_68%)] mix-blend-screen"
           />
           <div
             aria-hidden
@@ -139,7 +139,7 @@ async function StoreSheet() {
 
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[27px] bg-[linear-gradient(146deg,rgba(255,255,255,0.32),transparent_22%,transparent_70%,rgba(94,234,212,0.16)_88%,rgba(255,255,255,0.2))] p-px opacity-55 [mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [mask-composite:exclude] [-webkit-mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [-webkit-mask-composite:xor]"
+          className="pointer-events-none absolute inset-0 rounded-[27px] bg-[linear-gradient(146deg,rgba(255,255,255,0.32),transparent_22%,transparent_70%,rgba(227,201,160,0.16)_88%,rgba(255,255,255,0.2))] p-px opacity-55 [mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [mask-composite:exclude] [-webkit-mask:linear-gradient(#000_0_0)_content-box,linear-gradient(#000_0_0)] [-webkit-mask-composite:xor]"
         />
       </div>
     </div>
@@ -314,7 +314,7 @@ export async function LandingHero() {
       <div className="relative z-[4] mt-[9px] h-[340px] animate-hero-in [animation-delay:300ms] motion-reduce:animate-none sm:h-[460px] lg:h-[518px]">
         <div
           aria-hidden
-          className="absolute inset-x-0 top-[57%] mx-auto h-[300px] w-[min(780px,100%)] -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(94,234,212,0.16),rgba(120,190,200,0.05)_40%,transparent_70%)] blur-[42px]"
+          className="absolute inset-x-0 top-[57%] mx-auto h-[300px] w-[min(780px,100%)] -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(227,201,160,0.16),rgba(120,190,200,0.05)_40%,transparent_70%)] blur-[42px]"
         />
         <div
           aria-hidden

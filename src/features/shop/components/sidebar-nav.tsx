@@ -43,7 +43,7 @@ export function SidebarNav({ newOrders }: { newOrders: number }) {
           </Fragment>
         );
       })}
-      <SidebarLink href="/billing" label={t("plan")} icon="upgrade" gold />
+      <SidebarLink href="/billing" label={t("plan")} icon="upgrade" />
     </nav>
   );
 }

@@ -36,7 +36,7 @@ export function ProductPhotos({
               <div className="relative">
                 <PhotoTile url={url} />
                 {index === 0 ? (
-                  <span className="absolute start-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[13px] font-medium text-[#04211f]">
+                  <span className="absolute start-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[13px] font-medium text-on-accent">
                     {t("main")}
                   </span>
                 ) : null}

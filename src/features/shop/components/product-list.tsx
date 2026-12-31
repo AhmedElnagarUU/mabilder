@@ -16,7 +16,7 @@ function ProductState({ product }: { product: Product }) {
 
   if (product.stock === 0) {
     return (
-      <Badge tone="warn" className="text-[13px]!">
+      <Badge tone="danger" className="text-[13px]!">
         {t("soldOut")}
       </Badge>
     );

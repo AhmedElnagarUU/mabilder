@@ -10,8 +10,8 @@ import { Icon } from "@/shared/ui/icon";
 import { LocalTime } from "./local-time";
 import { panel, primaryButton, quietButton, secondaryButton } from "./styles";
 
-const tones: Record<OrderStatus, "neutral" | "warn" | "success" | "danger"> = {
-  new: "warn",
+const tones: Record<OrderStatus, "neutral" | "info" | "success" | "danger"> = {
+  new: "info",
   confirmed: "neutral",
   shipped: "neutral",
   delivered: "success",

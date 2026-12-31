@@ -347,7 +347,7 @@ export async function LandingCapabilities() {
               </h3>
 
               <div className="relative mt-auto flex items-center gap-5 pt-7">
-                <div className="relative grid h-[104px] w-[104px] shrink-0 place-items-center rounded-full bg-[conic-gradient(from_220deg,rgba(94,234,212,0.9)_0_58%,rgba(255,255,255,0.085)_58%_100%)]">
+                <div className="relative grid h-[104px] w-[104px] shrink-0 place-items-center rounded-full bg-[conic-gradient(from_220deg,rgba(227,201,160,0.9)_0_58%,rgba(255,255,255,0.085)_58%_100%)]">
                   <div
                     aria-hidden
                     className="absolute inset-[7px] rounded-full border border-white/5 bg-[#0c0d0f]"

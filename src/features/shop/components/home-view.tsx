@@ -34,7 +34,7 @@ function NextStepCard({ step, store }: { step: NextStep; store: Store }) {
   const t = useTranslations("shop.home.steps");
 
   return (
-    <section className="space-y-4 rounded-panel border border-line-soft bg-[radial-gradient(420px_240px_at_85%_-10%,rgba(94,234,212,0.14),transparent_70%),linear-gradient(160deg,rgba(255,255,255,0.04),rgba(255,255,255,0.012))] p-5">
+    <section className="space-y-4 rounded-panel border border-line-soft bg-[radial-gradient(420px_240px_at_85%_-10%,rgba(227,201,160,0.14),transparent_70%),linear-gradient(160deg,rgba(255,255,255,0.04),rgba(255,255,255,0.012))] p-5">
       <div>
         <h2 className="text-xl font-medium text-ink">{t(`${step}.title`)}</h2>
         <p className="mt-1 text-[15px] text-soft">{t(`${step}.body`)}</p>
