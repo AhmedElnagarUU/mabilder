@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { changedFields } from "../../src/features/shop/changed-fields";
+import { isDeleteWord } from "../../src/features/shop/delete-word";
 import { nextStep } from "../../src/features/shop/next-step";
-import { readProductDraft, toProductDraft } from "../../src/features/shop/product-draft";
+import { hiddenProduct, readProductDraft, toProductDraft } from "../../src/features/shop/product-draft";
 import { toErrorCode, toFieldNames } from "../../src/features/shop/request";
 import { readSettingsDraft, toSettingsDraft } from "../../src/features/shop/settings-draft";
 import { countByStatus, filterOrders } from "../../src/features/shop/status-counts";
@@ -89,4 +90,23 @@ test("API errors are reduced to known codes and field names", () => {
 
 test("used categories are listed once", () => {
   assert.deepEqual(usedCategories([{ category: "a" }, { category: "" }, { category: "a" }]), ["a"]);
+});
+
+test("a product is deleted only after the word is typed", () => {
+  assert.ok(isDeleteWord("DELETE", "DELETE"));
+  assert.ok(isDeleteWord(" Delete ", "DELETE"));
+  assert.ok(isDeleteWord("حذف", "حذف"));
+  assert.ok(!isDeleteWord("", "DELETE"));
+  assert.ok(!isDeleteWord("DELET", "DELETE"));
+});
+
+test("hiding from the delete box changes nothing else and keeps the stock", () => {
+  const saved = {
+    ...{ id: "p1", createdAt: "2026-01-01T00:00:00.000Z", name: "Mug", description: "Clay", price: 19000, oldPrice: null },
+    ...{ stock: 4, sizes: [], category: "Pottery", photos: ["https://example.com/a.jpg"], active: true, seoTitle: "", seoDescription: "" },
+  };
+  const { id, createdAt, ...input } = saved;
+
+  assert.ok(id && createdAt);
+  assert.deepEqual(hiddenProduct(saved), { ...input, active: false, stockBefore: 4 });
 });

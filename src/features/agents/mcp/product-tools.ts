@@ -6,7 +6,7 @@ import {
   getOwnerProducts,
   updateProduct,
 } from "../../products/service";
-import { MAX_PRODUCT_PHOTOS, type Product } from "../../products/types";
+import { MAX_PRODUCT_PHOTOS, toStoredInput, type Product } from "../../products/types";
 import { getOwnerStore } from "../../stores/service";
 import type { StoreCurrency } from "../../stores/types";
 import { renameKeys, toCamelCase, toMoney } from "./convert";
@@ -65,11 +65,6 @@ function toProductInput({ price, old_price, ...fields }: Changes, currency: Stor
   }
 
   return input;
-}
-
-// An update replaces the whole product, so it starts from what is saved now.
-function toStoredInput({ name, description, price, oldPrice, stock, sizes, category, photos, active, seoTitle, seoDescription }: Product) {
-  return { name, description, price, oldPrice, stock, sizes, category, photos, active, seoTitle, seoDescription };
 }
 
 async function requireStore(userId: string) {

@@ -40,5 +40,11 @@ export type ProductInput = z.infer<typeof productInputSchema>;
 
 export type Product = ProductInput & { id: string; createdAt: string };
 
+// An update replaces the whole product, so a small change starts from what is saved now.
+export function toStoredInput(product: Product): ProductInput {
+  const { name, description, price, oldPrice, stock, sizes, category, photos, active, seoTitle, seoDescription } = product;
+  return { name, description, price, oldPrice, stock, sizes, category, photos, active, seoTitle, seoDescription };
+}
+
 // What customers may see: whether it can be bought, never how many are left.
 export type PublicProduct = Omit<Product, "stock" | "active" | "createdAt"> & { soldOut: boolean };

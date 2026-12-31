@@ -1,4 +1,4 @@
-import { productInputSchema, type Product, type ProductInput } from "../products/types";
+import { productInputSchema, toStoredInput, type Product, type ProductInput } from "../products/types";
 import { moneyToInput, parseMoney } from "../stores/money";
 import type { StoreCurrency } from "../stores/types";
 import { toFieldNames } from "./request";
@@ -32,6 +32,11 @@ export function toProductDraft(product: Product | null, currency: StoreCurrency)
     seoTitle: product?.seoTitle ?? "",
     seoDescription: product?.seoDescription ?? "",
   };
+}
+
+// The saved product, only switched off: other changes in the open form are not saved with it.
+export function hiddenProduct(product: Product): ProductInput & { stockBefore: number } {
+  return { ...toStoredInput(product), active: false, stockBefore: product.stock };
 }
 
 export function parseCount(input: string): number | null {

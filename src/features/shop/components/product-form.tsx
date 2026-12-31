@@ -6,9 +6,9 @@ import type { Product } from "@/features/products/types";
 import type { StoreCurrency } from "@/features/stores/types";
 import { useRouter } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
-import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { readProductDraft, toProductDraft, type ProductDraft } from "../product-draft";
+import { hiddenProduct, readProductDraft, toProductDraft, type ProductDraft } from "../product-draft";
 import { sendRequest, type ApiResult, type ErrorCode } from "../request";
+import { DeleteProductDialog } from "./delete-product-dialog";
 import { ErrorMessage } from "./error-message";
 import { FormField } from "./form-field";
 import { ProductPhotos } from "./product-photos";
@@ -235,15 +235,12 @@ export function ProductForm({
       </SaveBar>
 
       {confirming && product ? (
-        <ConfirmDialog
-          danger
+        <DeleteProductDialog
           busy={busy}
-          title={t("deleteTitle")}
-          description={t("deleteBody")}
-          confirmLabel={t("delete")}
-          cancelLabel={common("common.cancel")}
+          canHide={product.active}
           onCancel={() => setConfirming(false)}
-          onConfirm={() => void run(() => sendRequest(`/api/products/${product.id}`, "DELETE"))}
+          onHide={() => void run(() => sendRequest(`/api/products/${product.id}`, "PUT", hiddenProduct(product)))}
+          onDelete={() => void run(() => sendRequest(`/api/products/${product.id}`, "DELETE"))}
         />
       ) : null}
     </form>

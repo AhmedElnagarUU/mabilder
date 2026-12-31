@@ -14,6 +14,9 @@ flowchart TD
   B --> M[Bottom menu: Home, Orders, Add, Products, My store]
   M --> E[Edit a product: the save sends the stock the owner saw]
   E --> K[Server applies only the difference, never below 0]
+  E --> D[DeleteProductDialog: type DELETE, in Arabic حذف]
+  D -- hide it instead --> H[PUT /api/products/id with active false]
+  D -- word is right --> X[DELETE /api/products/id]
 ```
 
 - Code: `src/app/[locale]/shop/`, `src/features/shop/`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { buttonClass } from "./button";
 
 export function ConfirmDialog({
@@ -13,6 +13,8 @@ export function ConfirmDialog({
   onDismiss = onCancel,
   busy = false,
   danger = false,
+  confirmDisabled = false,
+  children,
 }: {
   title: string;
   description?: string;
@@ -23,6 +25,9 @@ export function ConfirmDialog({
   onDismiss?: () => void;
   busy?: boolean;
   danger?: boolean;
+  // The answer in `children` is not complete yet.
+  confirmDisabled?: boolean;
+  children?: ReactNode;
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
 
@@ -64,6 +69,7 @@ export function ConfirmDialog({
             {description}
           </p>
         ) : null}
+        {children}
 
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <button
@@ -78,7 +84,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            disabled={busy}
+            disabled={busy || confirmDisabled}
             className={buttonClass(danger ? "danger" : "primary", "md")}
           >
             {confirmLabel}
