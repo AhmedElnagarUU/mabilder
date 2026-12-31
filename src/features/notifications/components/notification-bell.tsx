@@ -114,7 +114,7 @@ export function NotificationBell() {
       </button>
 
       {open ? (
-        <div className="absolute end-0 top-full z-50 mt-2 w-[320px] max-w-[calc(100vw-1.75rem)] overflow-hidden rounded-panel border border-line bg-surface shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
+        <div className="fixed inset-x-4 top-[4.25rem] z-50 overflow-hidden md:absolute md:inset-x-auto md:end-0 md:top-full md:mt-2 md:w-[320px] rounded-panel border border-line bg-surface shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
           <div className="flex items-center justify-between gap-3 border-b border-line-soft px-3.5 py-2.5">
             <h3 className="text-[13px] font-medium text-ink">{t("title")}</h3>
             {unreadCount > 0 ? (
@@ -144,7 +144,7 @@ export function NotificationBell() {
                   />
                   <div className="min-w-0">
                     <p className="text-[13px] font-medium text-ink">
-                      {t(`types.${item.type}.title`)}
+                      {t(`types.${item.type}.title`, item.params)}
                     </p>
                     <p className="mt-0.5 text-[13px] leading-[1.6] text-muted">
                       {t(`types.${item.type}.body`, item.params)}
