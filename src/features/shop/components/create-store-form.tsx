@@ -171,7 +171,7 @@ export function CreateStoreForm() {
         </>
       ) : (
         <FormField group label={t("pickStyle")}>
-          <StylePicker value={draft.style} category={draft.category ?? "other"} storeName={draft.name} onChange={(style) => set("style", style)} />
+          <StylePicker value={draft.style} category={draft.category ?? "other"} onChange={(style) => set("style", style)} />
         </FormField>
       )}
 

@@ -6,7 +6,8 @@ flowchart TD
   P --> C{Page in cache?}
   C -- yes --> H[Send the saved page, no database work]
   C -- no --> D{Published store, active owner?}
-  D -- no --> N[404 in the store look]
+  D -- no store --> N[404: page not found]
+  D -- not published --> Q[404: this store isn't open yet, in the store's language]
   D -- yes --> R[Render the ready style or the design and save the page]
   R --> H
   H --> A[Add to cart: kept in the browser, per store]
@@ -49,5 +50,8 @@ flowchart TD
 
 - What a store sells (`stores/niches.ts`) decides its suited looks, sample photo and ready texts.
 - Ready looks: `stores/ready-designs.ts`. Styles: `storefront/styles/css/`, one file per page part.
+- The look picker shows pictures of real store pages (`stores/look-pictures.ts`, `public/looks/`). After a change to a ready
+  look or its styles, make them again: `scripts/make-look-pictures.ts`.
+- The four looks offered first differ in first screen and page colour (`tests/pipeline/niches.test.ts`).
 - Niche photos in `public/niches/` come from Unsplash (free licence).
 - A preview is dynamic. It has no pixels, cart or checkout.

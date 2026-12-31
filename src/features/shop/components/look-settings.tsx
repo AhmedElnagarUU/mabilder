@@ -25,7 +25,7 @@ function ReadyStylePickers({ draft, set, fieldError }: SectionProps) {
   return (
     <>
       <FormField group label={t("style")}>
-        <StylePicker value={draft.style} category={draft.category} storeName={draft.name} onChange={(style) => set("style", style)} />
+        <StylePicker value={draft.style} category={draft.category} onChange={(style) => set("style", style)} />
       </FormField>
 
       <FormField group label={t("accent")} error={fieldError("accent")}>

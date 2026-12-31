@@ -143,7 +143,7 @@ export function CustomizeForm({ store, products, current, unfinished }: Props) {
           {tab === "look" ? (
             <>
               <p className="text-[15px] text-soft">{t(unfinished ? "resumed" : "lookHint")}</p>
-              <StylePicker value={style} category={store.category} storeName={store.name} onChange={startFromStyle} />
+              <StylePicker value={style} category={store.category} onChange={startFromStyle} />
             </>
           ) : null}
           {tab === "colors" ? <ColorTab palette={design.palette} onChange={(palette) => setDesign({ palette })} /> : null}

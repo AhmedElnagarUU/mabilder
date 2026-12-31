@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { lookPicture } from "../../src/features/stores/look-pictures";
 import { nichePhoto, nicheThumb, stylesFor } from "../../src/features/stores/niches";
-import { storeCategories, storeStyles } from "../../src/features/stores/types";
+import { readyDesigns } from "../../src/features/stores/ready-designs";
+import { storeCategories, storeLocales, storeStyles } from "../../src/features/stores/types";
 import ar from "../../src/messages/ar.json";
 import en from "../../src/messages/en.json";
 
@@ -32,6 +34,28 @@ test("every ready style has a name in both languages", () => {
   for (const [locale, { shop }] of Object.entries(messages)) {
     for (const style of storeStyles) {
       assert.ok((shop.styles as Texts)[style], `${locale} ${style}`);
+    }
+  }
+});
+
+test("the four looks offered first are clearly different, and one is not on a white page", () => {
+  const coloured = ["noir", "oud", "pulse", "botanica", "pop", "cocoa"];
+
+  for (const category of storeCategories) {
+    const styles = stylesFor(category);
+    const heroes = new Set(styles.map((style) => readyDesigns[style].design.hero));
+
+    assert.equal(styles.length, 4, category);
+    assert.ok(heroes.size >= 3, `${category}: first screens`);
+    assert.ok(styles.some((style) => coloured.includes(style)), `${category}: page colours`);
+  }
+});
+
+test("every look has a picture of a real store page for every category, and side by side they differ", () => {
+  for (const category of storeCategories) {
+    for (const locale of storeLocales) {
+      assert.ok(storeStyles.every((style) => inPublic(lookPicture(category, style, locale))), `${category} ${locale}`);
+      assert.equal(new Set(stylesFor(category).map((style) => lookPicture(category, style, locale))).size, 4, category);
     }
   }
 });

@@ -37,7 +37,7 @@ export const readyDesigns: Record<StoreStyle, ReadyDesign> = {
   },
   oud: {
     flow: storyFirst,
-    design: { ...standard, palette: palette("#fbf6f2", "#2a0f14", "#5a1220", "#f1e2da"), fonts: "fashion", header: "centered", hero: "split", cards: "centered", corners: "soft" },
+    design: { ...standard, palette: palette("#3b0d18", "#fbeee6", "#e3b67c", "#521524"), fonts: "fashion", header: "centered", hero: "split", cards: "centered", corners: "soft" },
   },
   pearl: {
     flow: goodsFirst,
@@ -49,7 +49,7 @@ export const readyDesigns: Record<StoreStyle, ReadyDesign> = {
   },
   botanica: {
     flow: browse,
-    design: { ...standard, palette: palette("#f8f9f4", "#1d2a20", "#2f4a36", "#e3e9da"), fonts: "literary", header: "classic", hero: "split", cards: "framed", corners: "soft", categories: "circles" },
+    design: { ...standard, palette: palette("#dfe7d3", "#17261b", "#23452e", "#cddabd"), fonts: "literary", header: "classic", hero: "split", cards: "framed", corners: "soft", categories: "circles" },
   },
   blush: {
     flow: browse,
@@ -69,7 +69,7 @@ export const readyDesigns: Record<StoreStyle, ReadyDesign> = {
   },
   cocoa: {
     flow: goodsFirst,
-    design: { ...standard, palette: palette("#fdf8f2", "#3a1c12", "#6b2c17", "#f4e1d0"), fonts: "soft", header: "centered", hero: "split", cards: "centered", corners: "round", categories: "arches", photoRatio: "square" },
+    design: { ...standard, palette: palette("#f3d9bf", "#36180e", "#6b2c17", "#e9c6a4"), fonts: "soft", header: "centered", hero: "split", cards: "centered", corners: "round", categories: "arches", photoRatio: "square" },
   },
   roast: {
     flow: storyFirst,
@@ -77,7 +77,7 @@ export const readyDesigns: Record<StoreStyle, ReadyDesign> = {
   },
   pulse: {
     flow: browse,
-    design: { ...standard, palette: palette("#ffffff", "#0d0f10", "#b4d900", "#f0f1f2"), fonts: "sport", header: "overlay", hero: "cover", grid: "rail" },
+    design: { ...standard, palette: palette("#0c0e10", "#f4f6f2", "#c6f135", "#1a1e21"), fonts: "sport", header: "overlay", hero: "cover", grid: "rail" },
   },
   circuit: {
     flow: goodsFirst,
@@ -85,7 +85,7 @@ export const readyDesigns: Record<StoreStyle, ReadyDesign> = {
   },
   pop: {
     flow: browse,
-    design: { ...standard, palette: palette("#fffdf8", "#1f2a44", "#ff6b4a", "#ffedcf"), fonts: "rounded", header: "boxed", hero: "card", cards: "quick", corners: "round", categories: "circles", photoRatio: "square" },
+    design: { ...standard, palette: palette("#ffd84d", "#1b2140", "#1b2140", "#ffe78f"), fonts: "rounded", header: "boxed", hero: "card", cards: "quick", corners: "round", categories: "circles", photoRatio: "square" },
   },
   bloom: {
     flow: goodsFirst,

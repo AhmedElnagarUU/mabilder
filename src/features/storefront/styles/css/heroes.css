@@ -49,7 +49,7 @@
   overflow: hidden; text-align: center; white-space: nowrap; font-family: var(--s-display); font-weight: var(--s-weight); text-transform: var(--s-case);
   letter-spacing: -0.05em; line-height: 1.12; padding-block-end: 0.05em; font-size: min(calc(170cqi / var(--letters)), 17rem);
 }
-.h-wordmark-name:lang(ar) { line-height: 1.5; }
+.h-wordmark-name:lang(ar) { line-height: 1.5; font-size: min(calc(135cqi / var(--letters)), 17rem); }
 .h-wordmark-photo { width: 100%; height: 50svh; min-height: 18rem; max-height: 42rem; margin-top: 0.5rem; border-radius: var(--s-radius); }
 .h-wordmark .h-text { padding-block: 1.5rem 0.5rem; }
 .h-wordmark .h-text > p { color: var(--s-muted); }

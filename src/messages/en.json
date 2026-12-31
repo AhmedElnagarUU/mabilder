@@ -239,7 +239,8 @@
     "fields": {
       "name": "Your name",
       "email": "Email",
-      "password": "Password"
+      "password": "Password",
+      "newPassword": "New password"
     },
     "placeholders": {
       "name": "Sara Ahmed",
@@ -254,7 +255,8 @@
       "submit": "Sign in",
       "busy": "Signing in...",
       "switchPrompt": "New here?",
-      "switchLink": "Create an account"
+      "switchLink": "Create an account",
+      "forgot": "Forgot your password?"
     },
     "signUp": {
       "metaTitle": "Create an account",
@@ -278,7 +280,25 @@
       "password_too_long": "The password is too long.",
       "too_many_requests": "Too many attempts. Please wait a moment and try again.",
       "account_inactive": "This account is deactivated. Contact support if you think this is a mistake.",
-      "default": "Something went wrong. Please try again."
+      "default": "Something went wrong. Please try again.",
+      "invalid_link": "This link is no longer valid. Ask for a new one."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "intro": "Write your email and we will send you a link to choose a new one.",
+      "submit": "Send the link",
+      "busy": "Sending...",
+      "sent": "If there is an account with this email, the link is on its way. It works for one hour. Check your spam folder too.",
+      "back": "Back to sign in",
+      "unavailable": "Emails are not set up yet, so we cannot send a link right now. Please contact support."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "intro": "You will be signed out on your other devices.",
+      "submit": "Save the new password",
+      "busy": "Saving...",
+      "done": "Your new password is saved. Sign in with it now.",
+      "again": "Ask for a new link"
     }
   },
   "uploads": {
@@ -590,7 +610,7 @@
       },
       "oud": {
         "name": "Oud",
-        "description": "Deep burgundy on cream."
+        "description": "Deep burgundy and gold, rich and dark."
       },
       "pearl": {
         "name": "Pearl",
@@ -602,7 +622,7 @@
       },
       "botanica": {
         "name": "Botanica",
-        "description": "Leaf green, calm and natural."
+        "description": "Sage green, calm and natural."
       },
       "blush": {
         "name": "Blush",
@@ -622,7 +642,7 @@
       },
       "cocoa": {
         "name": "Cocoa",
-        "description": "Chocolate brown, soft letters."
+        "description": "Caramel and chocolate, soft letters."
       },
       "roast": {
         "name": "Roast",
@@ -630,7 +650,7 @@
       },
       "pulse": {
         "name": "Pulse",
-        "description": "Strong letters and bright lime."
+        "description": "Black with bright lime, very strong letters."
       },
       "circuit": {
         "name": "Circuit",
@@ -638,7 +658,7 @@
       },
       "pop": {
         "name": "Pop",
-        "description": "Bright, round and playful."
+        "description": "Sunny yellow, round and playful."
       },
       "bloom": {
         "name": "Bloom",
@@ -651,7 +671,8 @@
       "paws": {
         "name": "Paws",
         "description": "Friendly orange and light blue."
-      }
+      },
+      "example": "The pictures show example products. Your store shows your own."
     },
     "create": {
       "title": "Create your store",
@@ -756,7 +777,10 @@
       "moveEarlier": "Move earlier",
       "moveLater": "Move later",
       "remove": "Remove photo",
-      "full": "You added {max} photos, the most allowed."
+      "full": "You added {max} photos, the most allowed.",
+      "checking": "Checking…",
+      "notAPhoto": "This link opens a web page, not a photo, or the photo cannot be shown. Upload the photo, or press and hold it on its page and copy the image address.",
+      "broken": "This photo does not open. Remove it and add another one."
     },
     "orders": {
       "title": "Orders",
@@ -1372,6 +1396,10 @@
     "preview": {
       "bar": "Preview. Customers do not see this look.",
       "buy": "Buying is turned off in the preview."
+    },
+    "notOpen": {
+      "title": "This store isn't open yet",
+      "text": "Please come back soon. If this is your store, open My store in BOCHKE and publish it."
     }
   },
   "agents": {
