@@ -99,7 +99,7 @@
         "look": {
           "num": "02",
           "title": "Pick a look",
-          "body": "Choose one of three looks, and change it whenever you like.",
+          "body": "Choose one of 20 looks, and change it whenever you like.",
           "note": "The look"
         },
         "products": {
@@ -515,7 +515,41 @@
     },
     "categories": {
       "fashion": "Fashion",
-      "beauty": "Beauty",
+      "modest": "Modest wear",
+      "menswear": "Menswear",
+      "streetwear": "Streetwear",
+      "kidswear": "Kids’ clothes",
+      "shoes": "Shoes",
+      "bags": "Bags",
+      "jewelry": "Jewellery",
+      "watches": "Watches",
+      "beauty": "Skincare",
+      "makeup": "Makeup",
+      "perfume": "Perfume",
+      "hair": "Hair care",
+      "home": "Home decor",
+      "furniture": "Furniture",
+      "kitchen": "Kitchen",
+      "bedding": "Bedding",
+      "candles": "Candles and scents",
+      "plants": "Plants",
+      "grocery": "Groceries",
+      "natural": "Honey, dates and spices",
+      "sweets": "Sweets and chocolate",
+      "cakes": "Cakes and bakery",
+      "coffee": "Coffee and tea",
+      "electronics": "Electronics",
+      "phones": "Phone accessories",
+      "toys": "Toys",
+      "baby": "Baby",
+      "sports": "Sports and fitness",
+      "pets": "Pets",
+      "flowers": "Flowers",
+      "books": "Books",
+      "stationery": "Stationery",
+      "handmade": "Handmade",
+      "gifts": "Gifts",
+      "cars": "Car accessories",
       "other": "Other"
     },
     "currencies": {
@@ -527,17 +561,86 @@
     },
     "styles": {
       "label": "Store look",
+      "more": "Show all looks",
       "atelier": {
         "name": "Atelier",
-        "description": "Warm, calm and elegant."
+        "description": "White and quiet, with tall photos."
       },
-      "pop": {
-        "name": "Pop",
-        "description": "Bright, bold and fun."
+      "linen": {
+        "name": "Linen",
+        "description": "Warm beige, elegant letters, arches."
+      },
+      "studio": {
+        "name": "Studio",
+        "description": "Black and white, your name very large."
       },
       "noir": {
         "name": "Noir",
-        "description": "Dark and luxurious."
+        "description": "Dark and golden."
+      },
+      "oud": {
+        "name": "Oud",
+        "description": "Deep burgundy on cream."
+      },
+      "pearl": {
+        "name": "Pearl",
+        "description": "Cool, light and full of space."
+      },
+      "glow": {
+        "name": "Glow",
+        "description": "Soft peach with round corners."
+      },
+      "botanica": {
+        "name": "Botanica",
+        "description": "Leaf green, calm and natural."
+      },
+      "blush": {
+        "name": "Blush",
+        "description": "Pink, round and cheerful."
+      },
+      "nordic": {
+        "name": "Nordic",
+        "description": "Clean and modern, one large product."
+      },
+      "hearth": {
+        "name": "Hearth",
+        "description": "Warm like a magazine about homes."
+      },
+      "market": {
+        "name": "Market",
+        "description": "Fresh green, quick to order from."
+      },
+      "cocoa": {
+        "name": "Cocoa",
+        "description": "Chocolate brown, soft letters."
+      },
+      "roast": {
+        "name": "Roast",
+        "description": "Earth colours, your name very large."
+      },
+      "pulse": {
+        "name": "Pulse",
+        "description": "Strong letters and bright lime."
+      },
+      "circuit": {
+        "name": "Circuit",
+        "description": "Clear and blue, one product first."
+      },
+      "pop": {
+        "name": "Pop",
+        "description": "Bright, round and playful."
+      },
+      "bloom": {
+        "name": "Bloom",
+        "description": "Rose tones, two photos side by side."
+      },
+      "paper": {
+        "name": "Paper",
+        "description": "Ink blue on paper."
+      },
+      "paws": {
+        "name": "Paws",
+        "description": "Friendly orange and light blue."
       }
     },
     "create": {
@@ -710,7 +813,9 @@
       "leaveDesign": "Go back to a ready style",
       "leaveDesignTitle": "Go back to a ready style?",
       "leaveDesignBody": "Customers will see the ready style at once. Saved designs are kept for 30 days.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "sampleCover": "This is a sample photo. Add your own to make the store yours.",
+      "changeCategory": "Change"
     },
     "marketing": {
       "pageTitle": "Search and ads",
@@ -779,21 +884,167 @@
       "how": "Connect your AI agent, then ask it to restyle your store. It asks you a few questions and makes designs you can see here before you choose.",
       "example": "For example, say: “Redesign my store”.",
       "connect": "Connect an AI agent"
+    },
+    "categoryGroups": {
+      "wear": "Wear",
+      "care": "Beauty",
+      "living": "Home",
+      "food": "Food and drink",
+      "more": "More"
     }
   },
   "storefront": {
     "nav": {
       "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
-      "whatsapp": "Message us on WhatsApp"
+      "whatsapp": "Message us on WhatsApp",
+      "menu": "Menu",
+      "close": "Close the menu",
+      "all": "All products"
     },
     "fallback": {
       "fashion": {
-        "headline": "Wear what feels like you",
-        "tagline": "Browse the collection and order in a few taps."
+        "headline": "Pieces you will wear again and again",
+        "tagline": "Clothes chosen for how they fit and feel."
+      },
+      "modest": {
+        "headline": "Covered, comfortable, beautiful",
+        "tagline": "Abayas, dresses and scarves for every day."
+      },
+      "menswear": {
+        "headline": "Good clothes, no fuss",
+        "tagline": "Shirts, trousers and basics that last."
+      },
+      "streetwear": {
+        "headline": "Made for the street",
+        "tagline": "Loose fits, heavy cotton, new drops."
+      },
+      "kidswear": {
+        "headline": "Clothes they can play in",
+        "tagline": "Soft, washable and made to move."
+      },
+      "shoes": {
+        "headline": "The pair you will reach for",
+        "tagline": "Shoes for work, weekends and long walks."
+      },
+      "bags": {
+        "headline": "Carry it every day",
+        "tagline": "Bags with room for what you need."
+      },
+      "jewelry": {
+        "headline": "Small things that stay with you",
+        "tagline": "Necklaces, rings and earrings for every day and big days."
+      },
+      "watches": {
+        "headline": "Time, worn well",
+        "tagline": "Watches for every day and for special ones."
       },
       "beauty": {
-        "headline": "A little care, every day",
-        "tagline": "Choose your favourites and order in a few taps."
+        "headline": "Skin that feels looked after",
+        "tagline": "Simple care for morning and night."
+      },
+      "makeup": {
+        "headline": "Your colours, your way",
+        "tagline": "Lips, eyes and skin in shades you will use."
+      },
+      "perfume": {
+        "headline": "A scent people remember",
+        "tagline": "Perfumes and oils for day and evening."
+      },
+      "hair": {
+        "headline": "Good hair, any day",
+        "tagline": "Care and tools for every hair type."
+      },
+      "home": {
+        "headline": "A home that feels like yours",
+        "tagline": "Pieces that finish a room."
+      },
+      "furniture": {
+        "headline": "Furniture to live with",
+        "tagline": "Sofas, chairs and tables for real homes."
+      },
+      "kitchen": {
+        "headline": "Cook with things you love",
+        "tagline": "Pots, tools and tableware for every day."
+      },
+      "bedding": {
+        "headline": "Sleep in something soft",
+        "tagline": "Sheets, covers and pillows for quiet nights."
+      },
+      "candles": {
+        "headline": "Light one and slow down",
+        "tagline": "Candles and scents for the evening."
+      },
+      "plants": {
+        "headline": "Bring something green home",
+        "tagline": "Plants and pots for every corner."
+      },
+      "grocery": {
+        "headline": "Fresh food, brought to you",
+        "tagline": "Fruit, vegetables and everyday basics."
+      },
+      "natural": {
+        "headline": "Good food, close to its source",
+        "tagline": "Honey, dates, oils and spices."
+      },
+      "sweets": {
+        "headline": "Something sweet to share",
+        "tagline": "Chocolate and sweets, boxed for you or a gift."
+      },
+      "cakes": {
+        "headline": "Baked for your day",
+        "tagline": "Cakes and bakes for birthdays and coffee time."
+      },
+      "coffee": {
+        "headline": "Better coffee at home",
+        "tagline": "Beans, blends and what you need to brew them."
+      },
+      "electronics": {
+        "headline": "Tech that just works",
+        "tagline": "Sound, screens and smart things for every day."
+      },
+      "phones": {
+        "headline": "Look after your phone",
+        "tagline": "Cases, chargers and cables that fit."
+      },
+      "toys": {
+        "headline": "Hours of good play",
+        "tagline": "Toys and games for every age."
+      },
+      "baby": {
+        "headline": "Soft things for small people",
+        "tagline": "Clothes, blankets and care for the first years."
+      },
+      "sports": {
+        "headline": "Train with the right kit",
+        "tagline": "Gear and clothes for gym, home and outdoors."
+      },
+      "pets": {
+        "headline": "For the one waiting at home",
+        "tagline": "Food, beds and toys for cats and dogs."
+      },
+      "flowers": {
+        "headline": "Say it with flowers",
+        "tagline": "Bouquets for birthdays, thanks and no reason at all."
+      },
+      "books": {
+        "headline": "Find your next read",
+        "tagline": "Stories and ideas worth your evening."
+      },
+      "stationery": {
+        "headline": "For notes, plans and ideas",
+        "tagline": "Notebooks, pens and paper for your desk."
+      },
+      "handmade": {
+        "headline": "Made by hand, one at a time",
+        "tagline": "Small batches with their own character."
+      },
+      "gifts": {
+        "headline": "A gift they will keep",
+        "tagline": "Ready ideas for every person and occasion."
+      },
+      "cars": {
+        "headline": "Better drives start here",
+        "tagline": "Useful things for inside and outside your car."
       },
       "other": {
         "headline": "Find something you love",
@@ -828,7 +1079,7 @@
       "gallery": "Product photos",
       "photo": "{name}, photo {number} of {total}",
       "description": "Details",
-      "more": "More to see"
+      "more": "You may also like"
     },
     "info": {
       "label": "Ordering",
@@ -841,7 +1092,10 @@
       "questionsAction": "Chat with us on WhatsApp"
     },
     "footer": {
-      "madeWith": "Made with BOCHKE"
+      "madeWith": "Made with BOCHKE",
+      "shop": "Shop",
+      "help": "Ordering",
+      "whatsapp": "WhatsApp"
     },
     "cart": {
       "title": "Your cart",
@@ -906,13 +1160,12 @@
       "cartTitle": "Cart · {name}"
     },
     "hero": {
-      "view": "See it",
-      "count": "{count, plural, one {# product} other {# products}}"
+      "view": "View product"
     },
     "sections": {
-      "categories": "Choose your way in",
-      "featured": "One to look at",
-      "gallery": "A closer look"
+      "categories": "Shop by category",
+      "featured": "Worth a closer look",
+      "gallery": "In pictures"
     },
     "preview": {
       "bar": "Preview. Customers do not see this look.",

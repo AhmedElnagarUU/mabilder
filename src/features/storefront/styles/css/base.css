@@ -1,0 +1,46 @@
+/* Page, type and spacing shared by every look. */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--s-bg); color: var(--s-ink); font-family: var(--s-body); font-size: 1rem; line-height: 1.55;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+  }
+  body:lang(ar) { --s-scale: var(--s-scale-arabic); line-height: 1.75; }
+
+  /* Letter spacing breaks joined Arabic letters. */
+  [dir="rtl"] * { letter-spacing: normal !important; }
+
+  h1, h2, h3, p { overflow-wrap: break-word; }
+  h1, h2 { text-wrap: balance; }
+
+  :focus-visible { outline: 2px solid var(--s-accent-text); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+}
+
+@layer components {
+  .s-wrap { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: 1rem; }
+  .s-section { padding-block: calc(1.75rem * var(--s-space)); scroll-margin-top: 4rem; }
+  .s-anchor { display: block; scroll-margin-top: 5rem; }
+
+  .s-section-title, .s-page-title, .s-empty-title {
+    font-family: var(--s-display); font-weight: var(--s-weight); font-stretch: var(--s-stretch); text-transform: var(--s-case);
+    letter-spacing: var(--s-tracking); line-height: 1.15; font-size: calc(1.5rem * var(--s-scale)); margin-bottom: 1.125rem;
+  }
+  .s-page-title { font-size: calc(1.75rem * var(--s-scale)); }
+  :is(.s-section-title, .s-page-title, .s-empty-title):lang(ar) { line-height: 1.45; }
+
+  .s-icon { width: 1.5rem; height: 1.5rem; flex: none; }
+
+  .s-empty { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 4rem 1rem; text-align: center; }
+
+  .s-preview-bar { padding: 0.5rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; background: #111; color: #fff; }
+}
+
+@media (min-width: 768px) {
+  .s-wrap { padding-inline: 2.5rem; }
+  .s-section { padding-block: calc(3rem * var(--s-space)); }
+  .s-section-title { font-size: calc(2rem * var(--s-scale)); margin-bottom: 1.75rem; }
+  .s-page-title { font-size: calc(2.25rem * var(--s-scale)); }
+}

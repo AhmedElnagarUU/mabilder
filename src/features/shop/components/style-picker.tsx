@@ -1,66 +1,33 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { storeStyles, type StoreStyle } from "@/features/stores/types";
+import { stylesFor } from "@/features/stores/niches";
+import { storeStyles, type StoreCategory, type StoreStyle } from "@/features/stores/types";
+import { quietButton } from "./styles";
+import { StylePreview } from "./style-preview";
 
-// Small drawings of each store look. Their colours belong to the store, not to this app.
-const looks: Record<StoreStyle, { screen: string; name: string; banner: string; card: string; button: string }> = {
-  atelier: {
-    screen: "bg-[#f4efe6] text-[#2c2620]",
-    name: "font-serif text-start",
-    banner: "h-14 bg-[#d8cbb8]",
-    card: "h-9 bg-[#e6ddce]",
-    button: "h-3 bg-[#2c2620]",
-  },
-  pop: {
-    screen: "bg-[#fff3d6] text-[#1b1464]",
-    name: "font-black text-start",
-    banner: "h-14 rounded-2xl bg-[#ff5c8a]",
-    card: "h-9 rounded-xl bg-[#4ea8ff] even:bg-[#ffc531]",
-    button: "h-3 rounded-full bg-[#1b1464]",
-  },
-  noir: {
-    screen: "bg-[#0c0c0e] text-[#d9d3c3]",
-    name: "text-center tracking-[0.2em] uppercase",
-    banner: "h-14 bg-[linear-gradient(135deg,#2a2a2e,#8d8778,#2a2a2e)]",
-    card: "h-9 border border-[#5d584c] bg-[#17171a]",
-    button: "mx-auto h-3 w-1/2 bg-[linear-gradient(90deg,#8d8778,#efe8d6,#8d8778)]",
-  },
-};
-
-function StylePreview({ style, storeName }: { style: StoreStyle; storeName: string }) {
-  const look = looks[style];
-
-  return (
-    <span aria-hidden className={`block space-y-1.5 overflow-hidden rounded-xl p-2 ${look.screen}`}>
-      <span dir="auto" className={`block truncate text-[11px] ${look.name}`}>
-        {storeName}
-      </span>
-      <span className={`block ${look.banner}`} />
-      <span className="grid grid-cols-2 gap-1.5">
-        <span className={look.card} />
-        <span className={look.card} />
-      </span>
-      <span className={`block ${look.button}`} />
-    </span>
-  );
-}
-
+// The looks that suit what the store sells, and the one in use. The rest open on request.
 export function StylePicker({
   value,
+  category,
   storeName,
   onChange,
 }: {
   value: StoreStyle;
+  category: StoreCategory;
   storeName: string;
   onChange: (style: StoreStyle) => void;
 }) {
   const t = useTranslations("shop.styles");
+  const suited: StoreStyle[] = stylesFor(category);
+  const [showAll, setShowAll] = useState(false);
+  const others = storeStyles.filter((style) => !suited.includes(style) && (showAll || style === value));
 
   return (
     <div>
-      <div role="group" aria-label={t("label")} className="grid grid-cols-3 gap-2">
-        {storeStyles.map((style) => (
+      <div role="group" aria-label={t("label")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[...suited, ...others].map((style) => (
           <button
             key={style}
             type="button"
@@ -70,7 +37,7 @@ export function StylePicker({
               value === style ? "border-accent" : "border-transparent"
             }`}
           >
-            <StylePreview style={style} storeName={storeName} />
+            <StylePreview style={style} category={category} storeName={storeName} />
             <span className={`mt-1.5 mb-0.5 block text-[15px] ${value === style ? "text-accent" : "text-soft"}`}>
               {t(`${style}.name`)}
             </span>
@@ -78,6 +45,11 @@ export function StylePicker({
         ))}
       </div>
       <p className="mt-2 text-[15px] text-muted">{t(`${value}.description`)}</p>
+      {showAll ? null : (
+        <button type="button" onClick={() => setShowAll(true)} className={`${quietButton} mt-2 w-full`}>
+          {t("more")}
+        </button>
+      )}
     </div>
   );
 }

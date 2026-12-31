@@ -2,13 +2,12 @@
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
+import { StoreHeader } from "@/features/storefront/components/header";
 import { Footer } from "@/features/storefront/components/footer";
 import { WhatsappButton } from "@/features/storefront/components/whatsapp-button";
 import { loadStorefront } from "@/features/storefront/data";
 import { Pixels } from "@/features/storefront/pixels/pixels";
-import { resolveLook } from "@/features/storefront/look";
 import { storeFrame } from "@/features/storefront/styles/design-theme";
-import { headerParts } from "@/features/storefront/styles/parts";
 import { getDirection } from "@/shared/i18n/direction";
 import "./storefront.css";
 
@@ -28,11 +27,10 @@ export default async function StoreLayout({
 }) {
   const { slug } = await params;
   const storefront = await loadStorefront(slug);
-  const store = storefront?.store;
+  const { store, products = [] } = storefront ?? {};
   // An unknown store has no language or style; the not-found page uses these.
   const locale = store?.locale ?? "en";
   const frame = storeFrame(store);
-  const Header = store ? headerParts[resolveLook(store).header] : null;
 
   setRequestLocale(locale);
 
@@ -46,11 +44,11 @@ export default async function StoreLayout({
           {store && Object.values(store.pixels).some(Boolean) ? (
             <Pixels pixels={store.pixels} storeId={store.id} currency={store.currency} />
           ) : null}
-          {store && Header ? <Header store={store} /> : null}
+          {store ? <StoreHeader store={store} products={products} /> : null}
           <main>{children}</main>
           {store ? (
             <>
-              <Footer store={store} />
+              <Footer store={store} products={products} />
               <WhatsappButton phone={store.whatsapp} label={t("whatsapp")} />
             </>
           ) : null}

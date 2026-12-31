@@ -10,17 +10,16 @@ import { addProduct, createOwner, createStore, patchStore, publish, updateUser, 
 
 const design: StoreDesign = {
   name: "Harbour",
-  palette: { background: "#eef1ea", ink: "#14211b", accent: "#2f5d46", highlight: "#b9c94a" },
-  fonts: "wide",
-  header: "line",
-  hero: "poster",
-  cards: "plain",
-  grid: "even",
+  palette: { background: "#eef1ea", ink: "#14211b", accent: "#2f5d46", soft: "#e2e7dd" },
+  fonts: "clean",
+  header: "classic",
+  hero: "editorial",
+  categories: "tiles",
+  cards: "clean",
+  grid: "lead",
+  photoRatio: "portrait",
   corners: "soft",
-  lines: "hair",
   spacing: "normal",
-  texture: "none",
-  photoShape: "plain",
   photoFit: "fill",
   sections: [{ type: "products" }],
 };
@@ -82,11 +81,11 @@ test("a draft cannot be saved without the guide", async () => {
 });
 
 test("a refused design lists everything to fix at once", async () => {
-  const bad = { ...design, hero: "cinema", grid: "rail" };
+  const bad = { ...design, palette: { ...design.palette, ink: "#999999" }, grid: "rail" };
   const reply = await call(token, "save_design_draft", draftArgs({ design: bad, headline: "The best prices" }));
 
   assert.ok(reply.isError);
-  for (const part of [/design\.hero/, /design\.grid/, /headline/]) {
+  for (const part of [/design\.palette\.ink/, /design\.grid/, /headline/]) {
     assert.match(reply.content[0].text, part);
   }
 });
@@ -99,7 +98,7 @@ test("a saved draft has a preview, even unpublished, and leaves the store as it 
   const page = await preview(new URL(saved.preview_url).pathname);
   assert.equal(page.status, 200);
   assert.match(page.text, /Cloth from the harbour/);
-  assert.match(page.text, /data-style="custom"/);
+  assert.match(page.text, /--s-bg:#eef1ea/);
   assert.equal((await readStore()).design, null);
 });
 
@@ -128,7 +127,7 @@ test("applying twice at once keeps one earlier look, and undo brings it back exa
   const before = drafts.filter((draft) => draft.beforeName === "Harbour");
   assert.equal(before.length, 1);
   assert.deepEqual([drafts.length, drafts.find((draft) => draft.id === firstDraft)?.inUse], [2, true]);
-  assert.match((await preview(before[0].previewPath)).text, /data-style="noir"/);
+  assert.match((await preview(before[0].previewPath)).text, /--s-bg:#12100e/);
 
   assert.equal((await apply(before[0].id, owner.cookie)).status, 200);
   const store = await readStore();
@@ -144,7 +143,7 @@ test("a look too close to another published store is refused without naming it",
   const theirs = await connect(other);
   const guide = await succeed(theirs.access_token, "get_design_guide");
   const palette = { ...design.palette, accent: "#8e1537" };
-  const moved = { ...design, palette, fonts: "kufi", header: "bar", grid: "spotlight", cards: "boxed" };
+  const moved = { ...design, palette, fonts: "tech", header: "boxed", grid: "large", cards: "framed" };
   const saved = await succeed(theirs.access_token, "save_design_draft", draftArgs({ guide_code: guide.guide_code, design: moved }));
   assert.equal((await apply(saved.draft_id, other.cookie)).status, 200);
 

@@ -2,14 +2,17 @@ import { z } from "zod";
 import { normalizePhone } from "../../shared/phone";
 import { isSafeImageUrl } from "../../shared/html";
 import type { StoreDesign } from "./design";
+import { storeCategories, type StoreCategory } from "./niches";
 import { pixelsSchema, seoSchema, type StorePixels, type StoreSeo } from "./marketing";
 
-export const storeCategories = ["fashion", "beauty", "other"] as const;
 export const storeCurrencies = ["EGP", "SAR", "AED", "KWD", "USD"] as const;
-export const storeStyles = ["atelier", "pop", "noir"] as const;
+export const storeStyles = [
+  "atelier", "linen", "studio", "noir", "oud", "pearl", "glow", "botanica", "blush", "nordic", "hearth", "market", "cocoa",
+  "roast", "pulse", "circuit", "pop", "bloom", "paper", "paws",
+] as const;
 export const storeLocales = ["en", "ar"] as const;
 
-export type StoreCategory = (typeof storeCategories)[number];
+export { storeCategories, type StoreCategory };
 export type StoreCurrency = (typeof storeCurrencies)[number];
 export type StoreStyle = (typeof storeStyles)[number];
 export type StoreLocale = (typeof storeLocales)[number];

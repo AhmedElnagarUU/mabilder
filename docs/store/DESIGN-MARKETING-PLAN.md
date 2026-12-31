@@ -1,5 +1,9 @@
 # Store design by AI agent, SEO and pixels: plan and contract
 
+> **Changed after the owner's review:** the parts and names below (line, blocks, sticker, highlight, texture, `resolveLook`)
+> were replaced by one calmer, photo-first engine with 20 ready looks. The current truth is `src/features/stores/design.ts`,
+> `docs/flows/storefront.md` and `docs/flows/designs.md`. The rest of this plan (SEO, pixels, agent flow) still holds.
+
 Owner request 2026-12-31: a seller can freely restyle their store through their AI agent, stores must stand out and never
 look like generic AI pages, so the agent must follow our flow. Stores also need SEO and advertising pixels.
 

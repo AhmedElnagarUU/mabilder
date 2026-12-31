@@ -4,12 +4,11 @@ import Link from "next/link";
 import type { PublicProduct } from "../../../products/types";
 import type { PublicStore } from "../../../stores/types";
 import { pageHref } from "../../links";
-import { resolveLook } from "../../look";
-import { cardPartsByName, gridClasses } from "../../styles/parts";
 import { BuyBox } from "../buy-box";
 import { Gallery } from "../gallery";
 import { InfoStrip } from "../info-strip";
 import { Price } from "../price";
+import { ProductCard } from "../product-card";
 
 export async function ProductView({
   store,
@@ -24,8 +23,6 @@ export async function ProductView({
 }) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.product" });
   const preview = await getTranslations({ locale: store.locale, namespace: "storefront.preview" });
-  const look = resolveLook(store);
-  const ProductCard = cardPartsByName[look.cards];
   const others = products.filter((item) => item.id !== product.id).slice(0, 4);
   const price = (
     <Price
@@ -57,7 +54,7 @@ export async function ProductView({
           <div className="flex flex-col gap-6">
             <header className="flex flex-col gap-3">
               <h1 className="s-page-title !mb-0">{product.name}</h1>
-              <div className="text-2xl">{price}</div>
+              <div className="s-product-price">{price}</div>
             </header>
             {base ? (
               <div className="flex flex-col gap-3">
@@ -92,7 +89,7 @@ export async function ProductView({
           <h2 id="more-title" className="s-section-title">
             {t("more")}
           </h2>
-          <ul className={gridClasses[look.grid]}>
+          <ul className={"s-grid s-grid-even"}>
             {others.map((item) => (
               <ProductCard key={item.id} store={store} product={item} base={base} />
             ))}

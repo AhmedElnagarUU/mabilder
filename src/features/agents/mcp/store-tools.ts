@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getUserAccess } from "../../billing/user-access";
 import { countNewOrders } from "../../orders/service";
 import { getOwnerProducts, hasActiveProducts } from "../../products/service";
+import { stylesFor } from "../../stores/niches";
 import { createStore, getOwnerStore, updateStore } from "../../stores/service";
 import { storeUrl } from "../../stores/store-url";
 import { storeCategories, storeCurrencies, storeLocales, storeStyles, type Store } from "../../stores/types";
@@ -56,7 +57,9 @@ export const getStoreTool = defineTool({
   name: "get_store",
   description:
     "Read the seller's store: settings, public address, whether it is published, plan state, " +
-    "and how many products and new orders it has. Call this first. Money is in normal units of the currency.",
+    "and how many products and new orders it has. It also lists the ready styles suited to the category " +
+    "(suited_styles, best first), or to each category when there is no store yet. Call this first. " +
+    "Money is in normal units of the currency.",
   schema: z.object({}).strict(),
   hints: { readOnlyHint: true },
   async run(userId) {
@@ -64,12 +67,14 @@ export const getStoreTool = defineTool({
     const plan = await readPlan(userId);
 
     if (!owned) {
-      return { has_store: false, plan, next_step: "Create a store with create_store." };
+      const suited = Object.fromEntries(storeCategories.map((category) => [category, stylesFor(category)]));
+      return { has_store: false, plan, next_step: "Create a store with create_store.", suited_styles: suited };
     }
 
     return {
       has_store: true,
       store: toStoreOutput(owned.store),
+      suited_styles: stylesFor(owned.store.category),
       plan,
       product_count: owned.products.length,
       new_order_count: await countNewOrders(userId),
@@ -85,11 +90,11 @@ export const createStoreTool = defineTool({
   schema: z
     .object({
       name: z.string().describe("2 to 60 characters"),
-      category: z.enum(storeCategories),
+      category: z.enum(storeCategories).describe("What the shop sells: the closest one, or other"),
       locale: z.enum(storeLocales),
       currency: z.enum(storeCurrencies).describe("Cannot be changed later"),
       whatsapp: z.string().describe("Phone number with country code"),
-      style: z.enum(storeStyles).describe("Look of the store"),
+      style: z.enum(storeStyles).describe("Ready look; take one from get_store's suited_styles for the category"),
     })
     .strict(),
   async run(userId, args) {
@@ -106,9 +111,9 @@ export const updateStoreTool = defineTool({
   schema: z
     .object({
       name: z.string(),
-      category: z.enum(storeCategories),
+      category: z.enum(storeCategories).describe("What the shop sells: the closest one, or other"),
       whatsapp: z.string(),
-      style: z.enum(storeStyles).describe("A ready style; it replaces a custom design if one is in use"),
+      style: z.enum(storeStyles).describe("A ready style (suited_styles of get_store fit the category); it replaces a custom design if one is in use"),
       accent: z.string().nullable().describe("Color such as #aa3355, or null for the default"),
       headline: z.string().describe("Up to 90 characters; empty shows the default"),
       tagline: z.string().describe("Up to 200 characters; empty shows the default"),

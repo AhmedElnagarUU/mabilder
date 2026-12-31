@@ -1,11 +1,11 @@
 // The quality rules a design must pass before the seller sees it. Pure: everything comes in as arguments.
 import type { DesignChoices, StoreDesign } from "../stores/design";
-import { resolveLook } from "../storefront/look";
+import { readyDesigns } from "../stores/ready-designs";
 import { storeStyles } from "../stores/types";
 import { checkInk, checkMachineLook, checkTwoColors, checkVisibleColors } from "./check-colors";
 import { checkOtherStores } from "./check-others";
 import {
-  checkGrid, checkHeadlineLength, checkHero, checkLoudness, checkOwnPhotos, checkOwnWords, checkSections,
+  checkCover, checkGrid, checkHeadlineLength, checkHero, checkOwnWords, checkSections,
   type CheckedProduct,
 } from "./check-parts";
 import { checkClaims, checkDiscounts, checkShouting, checkWornPhrases, pageTexts } from "./check-texts";
@@ -20,18 +20,17 @@ export type CheckInput = {
   otherDesigns: DesignChoices[];
 };
 
-// A ready style in other colours is not a new design.
+// The parts that show on every page. A ready style in other colours is not a new design.
+const lookParts = ["fonts", "header", "hero", "cards", "grid", "photoRatio", "corners"] as const;
+
 function checkRecolouredStyle(design: StoreDesign): Issue[] {
-  const copied = storeStyles.find((style) => {
-    const ready = resolveLook({ style });
-    return (["fonts", "hero", "cards", "grid", "corners"] as const).every((name) => ready[name] === design[name]);
-  });
+  const copied = storeStyles.find((style) => lookParts.every((name) => readyDesigns[style].design[name] === design[name]));
 
   if (!copied) {
     return [];
   }
 
-  const message = `This is the ready style "${copied}" with other colours. Change the hero, the grid or the cards to fit this shop.`;
+  const message = `This is the ready style "${copied}" with other colours. Change the header, the hero, the cards or the type to fit this shop.`;
   return [{ code: "generic_look", path: "design", message }];
 }
 
@@ -47,7 +46,7 @@ export function checkDesign(input: CheckInput): { mustFix: Issue[]; warnings: Is
       ...checkTwoColors(design.palette),
       ...checkMachineLook(design),
       ...checkRecolouredStyle(design),
-      ...checkHero(design, coverUrl, products),
+      ...checkHero(design, products),
       ...checkGrid(design, products),
       ...checkSections(design, products),
       ...checkOwnWords(design),
@@ -57,6 +56,6 @@ export function checkDesign(input: CheckInput): { mustFix: Issue[]; warnings: Is
       ...checkShouting(texts),
       ...checkOtherStores(design, otherDesigns),
     ],
-    warnings: [...checkLoudness(design), ...checkHeadlineLength(headline), ...checkOwnPhotos(design, coverUrl)],
+    warnings: [...checkHeadlineLength(headline), ...checkCover(design, coverUrl)],
   };
 }

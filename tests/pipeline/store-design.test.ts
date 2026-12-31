@@ -2,44 +2,38 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { overlayDraft } from "../../src/features/designs/overlay";
 import { contrastRatio, designColors } from "../../src/features/storefront/colors";
-import { resolveLook } from "../../src/features/storefront/look";
+import { designOf, sectionsOf } from "../../src/features/storefront/look";
 import { storeDesignSchema, type StoreDesign } from "../../src/features/stores/design";
 import { emptySeo, noPixels } from "../../src/features/stores/marketing";
 import type { PublicStore } from "../../src/features/stores/types";
 
 const design: StoreDesign = storeDesignSchema.parse({
   name: "Harbour",
-  palette: { background: "#f4efe2", ink: "#141414", accent: "#d9381e", highlight: "#f2c14e" },
-  fonts: "poster",
-  header: "bar",
-  hero: "poster",
+  palette: { background: "#f4efe2", ink: "#141414", accent: "#d9381e", soft: "#e9e2d0" },
+  fonts: "grotesk",
+  header: "boxed",
+  hero: "card",
+  categories: "arches",
   cards: "overlay",
-  grid: "mosaic",
+  grid: "lead",
+  photoRatio: "square",
   corners: "square",
-  lines: "bold",
   spacing: "compact",
-  texture: "grain",
-  photoShape: "plain",
   sections: [{ type: "statement", text: "Cut by hand." }, { type: "products" }],
 });
 
-test("a store without a design is drawn with the parts of its ready style", () => {
-  const parts = (style: "atelier" | "pop" | "noir") => {
-    const { custom, header, hero, cards, grid, sections } = resolveLook({ style, design: null });
-    return [custom, header, hero, cards, grid, sections.map((section) => section.type).join()];
-  };
+test("a store without a design is drawn with its ready look and the seller's colour", () => {
+  const ready = designOf({ style: "noir", accent: null, design: null });
+  const recoloured = designOf({ style: "noir", accent: "#123456", design: null });
 
-  assert.deepEqual(parts("atelier"), [false, "line", "editorial", "caption", "staggered", "products"]);
-  assert.deepEqual(parts("pop"), [false, "pill", "blocks", "sticker", "color-blocks", "products"]);
-  assert.deepEqual(parts("noir"), [false, "centered", "cinema", "boxed", "spotlight", "products"]);
+  assert.deepEqual([ready.hero, ready.fonts, ready.cards, ready.palette.accent], ["cover", "didone", "centered", "#c8a877"]);
+  assert.equal(recoloured.palette.accent, "#123456");
+  assert.deepEqual(sectionsOf({ style: "noir", design: null }, []).map((section) => section.type), ["products"]);
 });
 
 test("a design replaces every part of the ready style, sections in its order", () => {
-  const look = resolveLook({ style: "noir", design });
-
-  assert.equal(look.custom, true);
-  assert.deepEqual([look.header, look.hero, look.cards, look.grid, look.fonts], ["bar", "poster", "overlay", "mosaic", "poster"]);
-  assert.deepEqual(look.sections.map((section) => section.type), ["statement", "products"]);
+  assert.equal(designOf({ style: "noir", accent: "#123456", design }), design);
+  assert.deepEqual(sectionsOf({ style: "noir", design }, []).map((section) => section.type), ["statement", "products"]);
 });
 
 test("every text colour of a design can be read on its background, whatever the four colours are", () => {
@@ -48,8 +42,8 @@ test("every text colour of a design can be read on its background, whatever the 
   for (const [index, background] of samples.entries()) {
     for (const ink of samples) {
       for (const accent of samples) {
-        const highlight = samples[(index + 3) % samples.length];
-        const colors = designColors({ background, ink, accent, highlight });
+        const soft = samples[(index + 3) % samples.length];
+        const colors = designColors({ background, ink, accent, soft });
         const pairs = [
           [colors.ink, colors.background],
           [colors.ink, colors.surface],
@@ -60,8 +54,9 @@ test("every text colour of a design can be read on its background, whatever the 
           [colors.error, colors.background],
           [colors.error, colors.surface],
           [colors.onAccent, colors.accent],
-          [colors.onHighlight, colors.highlight],
-          ...colors.tints.map((tint) => [tint.text, tint.fill]),
+          [colors.onSoft, colors.soft],
+          [colors.onSoftMuted, colors.soft],
+          [colors.onFoot, colors.foot],
         ];
 
         for (const [text, fill] of pairs) {

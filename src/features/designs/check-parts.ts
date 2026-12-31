@@ -5,33 +5,23 @@ import type { Issue } from "./types";
 
 export type CheckedProduct = Pick<PublicProduct, "id" | "category" | "photos" | "oldPrice">;
 
-const heroesWithCover = ["cinema", "split", "frame"];
+const heroesWithProduct: StoreDesign["hero"][] = ["product", "duo"];
 
-export function checkHero(design: StoreDesign, coverUrl: string | null, products: CheckedProduct[]): Issue[] {
-  const problem = (message: string) => [{ code: "hero_needs_photo", path: "design.hero", message }];
-  const photographed = products.filter((product) => product.photos.length > 0).length;
-
-  if (heroesWithCover.includes(design.hero) && !coverUrl) {
-    return problem(`The ${design.hero} hero needs a cover photo. Ask the seller for one and send it as cover_url, or choose a hero that works without (editorial, blocks, poster, index).`);
-  }
-
-  if (design.hero === "collage" && photographed < 3) {
-    return problem(`The collage hero needs 3 products with photos; this shop has ${photographed}. Choose another hero.`);
-  }
-
-  if (design.hero === "product" && photographed < 1) {
-    return problem("The product hero needs a product with a photo. Choose another hero.");
-  }
-
-  return [];
-}
-
-export function checkGrid(design: StoreDesign, products: CheckedProduct[]): Issue[] {
-  if (!["mosaic", "rail"].includes(design.grid) || products.length >= 4) {
+export function checkHero(design: StoreDesign, products: CheckedProduct[]): Issue[] {
+  if (!heroesWithProduct.includes(design.hero) || products.some((product) => product.photos.length > 0)) {
     return [];
   }
 
-  const message = `The ${design.grid} grid needs at least 4 products; this shop has ${products.length}. Use even, spotlight, staggered, color-blocks or catalog.`;
+  const message = `The ${design.hero} hero needs a product with a photo, and this shop has none. Choose another hero.`;
+  return [{ code: "hero_needs_photo", path: "design.hero", message }];
+}
+
+export function checkGrid(design: StoreDesign, products: CheckedProduct[]): Issue[] {
+  if (design.grid !== "rail" || products.length >= 4) {
+    return [];
+  }
+
+  const message = `The rail grid needs at least 4 products; this shop has ${products.length}. Use even, lead or large.`;
   return [{ code: "grid_needs_products", path: "design.grid", message }];
 }
 
@@ -58,7 +48,7 @@ export function checkSections(design: StoreDesign, products: CheckedProduct[]): 
 
 export function checkOwnWords(design: StoreDesign): Issue[] {
   const ownWords = design.sections.some(
-    (section) => ["story", "statement", "ticker", "questions"].includes(section.type) || ("title" in section && section.title),
+    (section) => ["story", "banner", "statement", "ticker", "questions"].includes(section.type) || ("title" in section && section.title),
   );
 
   if (design.sections.length < 4 || ownWords) {
@@ -69,37 +59,17 @@ export function checkOwnWords(design: StoreDesign): Issue[] {
   return [{ code: "no_own_words", path: "design.sections", message }];
 }
 
-export function checkLoudness(design: StoreDesign): Issue[] {
-  const effects = [
-    design.texture !== "none",
-    design.photoShape !== "plain",
-    design.lines === "bold",
-    design.corners === "round",
-    design.cards === "sticker" || design.cards === "tag",
-  ].filter(Boolean).length;
-
-  if (effects < 3) {
-    return [];
-  }
-
-  const message = `Loud: ${effects} of texture, photo shape, bold lines, round corners and sticker or tag cards at once. Keep the ones the idea needs.`;
-  return [{ code: "loud", path: "design", message }];
-}
-
 export function checkHeadlineLength(headline: string): Issue[] {
-  const message = "The headline is long for huge type. Try 45 characters or fewer.";
+  const message = "The headline is long for the first screen. Try 45 characters or fewer.";
   return headline.length > 45 ? [{ code: "long_headline", path: "headline", message }] : [];
 }
 
-export function checkOwnPhotos(design: StoreDesign, coverUrl: string | null): Issue[] {
-  const hasPhoto = design.sections.some(
-    (section) => section.type === "gallery" || (section.type === "story" && section.photoUrl),
-  );
-
-  if (coverUrl || hasPhoto) {
+// Every hero but the product one shows the cover, and without one a sample photo of the niche.
+export function checkCover(design: StoreDesign, coverUrl: string | null): Issue[] {
+  if (coverUrl || design.hero === "product") {
     return [];
   }
 
-  const message = "The page has no photo besides the products. Ask the seller for a photo of the place, the work or the materials.";
-  return [{ code: "only_product_photos", path: "cover_url", message }];
+  const message = "There is no cover photo of the shop's own, so the first screen shows a sample photo. Ask the seller for a large real photo and send it as cover_url.";
+  return [{ code: "sample_cover", path: "cover_url", message }];
 }

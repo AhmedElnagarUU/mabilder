@@ -11,6 +11,7 @@ import {
   type StoreLocale,
   type StoreStyle,
 } from "@/features/stores/types";
+import { stylesFor } from "@/features/stores/niches";
 import { useRouter } from "@/shared/i18n/navigation";
 import { sendRequest, type ErrorCode } from "../request";
 import { CategoryPicker } from "./category-picker";
@@ -47,7 +48,7 @@ export function CreateStoreForm() {
     whatsapp: "",
     locale: uiLocale === "ar" ? "ar" : "en",
     currency: "EGP",
-    style: "atelier",
+    style: stylesFor("other")[0],
   });
   const [step, setStep] = useState<1 | 2>(1);
   const [invalid, setInvalid] = useState<string[]>([]);
@@ -56,6 +57,10 @@ export function CreateStoreForm() {
 
   function set<Key extends keyof NewStore>(key: Key, value: NewStore[Key]): void {
     setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function pickCategory(category: StoreCategory): void {
+    setDraft((current) => ({ ...current, category, style: stylesFor(category)[0] }));
   }
 
   function fieldError(field: StepOneField): string | undefined {
@@ -121,7 +126,7 @@ export function CreateStoreForm() {
             />
           </FormField>
           <FormField group label={t("category")} error={fieldError("category")}>
-            <CategoryPicker value={draft.category} onChange={(category) => set("category", category)} />
+            <CategoryPicker value={draft.category} onChange={pickCategory} />
           </FormField>
           <FormField label={t("whatsapp")} hint={t("whatsappHint")} error={fieldError("whatsapp")}>
             <input
@@ -166,7 +171,7 @@ export function CreateStoreForm() {
         </>
       ) : (
         <FormField group label={t("pickStyle")}>
-          <StylePicker value={draft.style} storeName={draft.name} onChange={(style) => set("style", style)} />
+          <StylePicker value={draft.style} category={draft.category ?? "other"} storeName={draft.name} onChange={(style) => set("style", style)} />
         </FormField>
       )}
 

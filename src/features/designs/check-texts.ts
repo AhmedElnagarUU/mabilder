@@ -17,6 +17,8 @@ function sectionTexts(section: StoreDesign["sections"][number], path: string): P
     case "story":
     case "statement":
       return [...title, { path: `${path}.text`, text: section.text }];
+    case "banner":
+      return section.text ? [...title, { path: `${path}.text`, text: section.text }] : title;
     case "ticker":
       return section.items.map((text, index) => ({ path: `${path}.items.${index}`, text }));
     case "questions":

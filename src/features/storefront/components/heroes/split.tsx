@@ -1,29 +1,14 @@
-// Half photo, half colour, with the headline crossing from one into the other.
-import { fitText } from "../../fit";
+// Words on the soft colour beside an upright photo.
+import { coverOf } from "../../look";
 import { Photo } from "../photo";
-import { PosterHero } from "./poster";
+import { HeroText } from "./hero-text";
 import type { HeroProps } from "./types";
 
 export function SplitHero(props: HeroProps) {
-  const { store, products, headline, tagline, action } = props;
-  const photo = store.coverUrl ?? products[0]?.photos[0];
-
-  if (!photo) {
-    return <PosterHero {...props} />;
-  }
-
   return (
     <section className="h-split">
-      <Photo src={photo} alt="" eager width={1000} height={1250} className="h-split-photo" />
-      <div className="h-split-side s-textured">
-        <h1 className="h-split-title s-fit" style={fitText(headline)}>
-          <span>{headline}</span>
-        </h1>
-        <p className="h-split-tagline">{tagline}</p>
-        <a href="#products" className="s-button h-split-action">
-          {action}
-        </a>
-      </div>
+      <Photo src={coverOf(props.store)} alt="" eager width={1200} height={1300} className="h-split-photo" />
+      <HeroText {...props} />
     </section>
   );
 }

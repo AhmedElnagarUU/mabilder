@@ -5,6 +5,7 @@ import { guideExamples } from "../../src/features/designs/guide-examples";
 import { overlayDraft } from "../../src/features/designs/overlay";
 import { normalizeText, phraseFinder } from "../../src/features/designs/text-match";
 import { designChoiceNames, storeDesignSchema, type DesignChoices, type StoreDesign } from "../../src/features/stores/design";
+import { readyDesigns } from "../../src/features/stores/ready-designs";
 import type { PublicStore } from "../../src/features/stores/types";
 
 const COVER = "https://example.com/cover.jpg";
@@ -18,17 +19,16 @@ const products = ["a", "b", "c", "d"].map((id, index) => ({
 
 const good: StoreDesign = {
   name: "Harbour",
-  palette: { background: "#eef1ea", ink: "#14211b", accent: "#2f5d46", highlight: "#b9c94a" },
-  fonts: "wide",
-  header: "line",
-  hero: "poster",
-  cards: "plain",
-  grid: "even",
+  palette: { background: "#eef1ea", ink: "#14211b", accent: "#2f5d46", soft: "#e2e7dd" },
+  fonts: "clean",
+  header: "classic",
+  hero: "editorial",
+  categories: "tiles",
+  cards: "clean",
+  grid: "lead",
+  photoRatio: "portrait",
   corners: "soft",
-  lines: "hair",
   spacing: "normal",
-  texture: "none",
-  photoShape: "plain",
   photoFit: "fill",
   sections: [{ type: "products" }],
 };
@@ -64,29 +64,40 @@ test("colours must be readable and different", () => {
   const palette = good.palette;
   refuses("faint_text", { palette: { ...palette, ink: "#777777" } });
   refuses("invisible_color", { palette: { ...palette, accent: "#e4e8e0" } });
-  refuses("invisible_color", { palette: { ...palette, highlight: "#ffffff" } });
-  refuses("same_colors", { palette: { ...palette, highlight: "#31603f" } });
+  refuses("same_colors", { palette: { ...palette, soft: "#31603f" } });
+  // soft is quiet: it may be the page colour itself.
+  assert.deepEqual(codes(run({ palette: { ...palette, soft: palette.background } })), []);
 });
 
+const cream = { background: "#f5efe4", ink: "#211c17", accent: "#b4532a", soft: "#ece4d6" };
+
 test("the well-known machine looks are refused", () => {
-  refuses("generic_look", { palette: { background: "#ffffff", ink: "#111111", accent: "#6d28d9", highlight: "#f2b705" } });
-  refuses("generic_look", { fonts: "luxe", palette: { background: "#f5efe4", ink: "#211c17", accent: "#b4532a", highlight: "#4a6b52" } });
-  refuses("generic_look", { fonts: "bookish", palette: { background: "#0b0b0b", ink: "#f4f1ea", accent: "#c9a96e", highlight: "#3b4a63" } });
-  refuses("generic_look", { fonts: "couture", hero: "editorial", cards: "caption", grid: "staggered", corners: "square" });
+  refuses("generic_look", { palette: { ...good.palette, background: "#ffffff", accent: "#6d28d9" } });
+  refuses("generic_look", { fonts: "didone", palette: cream });
+  refuses("generic_look", { fonts: "literary", palette: { background: "#0b0b0b", ink: "#f4f1ea", accent: "#a6e81c", soft: "#1d1d1d" } });
   // The same cream and terracotta with a type that is not a serif is allowed.
-  assert.deepEqual(codes(run({ fonts: "poster", palette: { background: "#f5efe4", ink: "#211c17", accent: "#b4532a", highlight: "#4a6b52" } })), []);
+  assert.deepEqual(codes(run({ fonts: "clean", palette: cream })), []);
+});
+
+test("no ready look counts as a machine look or has faint text", () => {
+  for (const [name, { design: ready }] of Object.entries(readyDesigns)) {
+    const result = run({ ...ready, sections: good.sections });
+    assert.ok(!result.mustFix.some((issue) => issue.path === "design.palette" || issue.code === "faint_text"), name);
+  }
+});
+
+test("a ready style in other colours is refused", () => {
+  const { fonts, header, hero, cards, grid, photoRatio, corners } = readyDesigns.hearth.design;
+  refuses("generic_look", { fonts, header, hero, cards, grid, photoRatio, corners });
 });
 
 test("parts must fit the photos and products", () => {
-  for (const hero of ["cinema", "split", "frame"] as const) {
-    refuses("hero_needs_photo", { hero }, { coverUrl: null });
-    assert.deepEqual(codes(run({ hero })), []);
+  for (const hero of ["product", "duo"] as const) {
+    refuses("hero_needs_photo", { hero }, { products: [] });
+    assert.deepEqual(codes(run({ hero }, { products: products.slice(0, 1) })), []);
   }
 
-  refuses("hero_needs_photo", { hero: "collage" }, { products: products.slice(0, 2) });
-  refuses("hero_needs_photo", { hero: "product" }, { products: [] });
   refuses("grid_needs_products", { grid: "rail" }, { products: products.slice(0, 3) });
-  refuses("grid_needs_products", { grid: "mosaic" }, { products: [] });
   refuses("few_categories", { sections: [{ type: "products" }, { type: "categories" }] }, { products: products.slice(0, 2) });
   refuses("unknown_product", { sections: [{ type: "products" }, { type: "featured", productId: "zzz" }] });
   refuses("no_own_words", {
@@ -105,6 +116,7 @@ test("worn phrases are refused in English and Arabic, with or without marks and 
   }
 
   refuses("worn_phrase", { sections: [{ type: "products" }, { type: "statement", text: "Timeless elegance" }] });
+  refuses("worn_phrase", { sections: [{ type: "products" }, { type: "banner", title: "New", text: "Timeless elegance", photoUrl: COVER }] });
   assert.equal(normalizeText("أَإِآ  ـمرحباً!"), "ااا مرحبا");
   assert.equal(phraseFinder(["أفضل"])("الافضل"), undefined);
 });
@@ -145,33 +157,29 @@ test("no emoji and at most one exclamation mark", () => {
 });
 
 test("a design too close to another store is refused without naming it", () => {
-  const sameBones = { ...good, palette: { ...good.palette, accent: "#8e1537" }, header: "bar" as const };
+  const sameBones = { ...good, palette: { ...good.palette, accent: "#8e1537" }, corners: "round" as const };
   refuses("too_close", {}, { otherDesigns: [choicesOf(sameBones)] });
 
-  const sixAlike: StoreDesign = { ...good, hero: "index", grid: "catalog" };
-  refuses("too_close", {}, { otherDesigns: [choicesOf(sixAlike)] });
+  const sevenAlike: StoreDesign = { ...good, hero: "split", grid: "even" };
+  refuses("too_close", {}, { otherDesigns: [choicesOf(sevenAlike)] });
 
-  const otherColour = { ...sixAlike, palette: { ...good.palette, accent: "#c0471f" } };
+  const otherColour = { ...sevenAlike, palette: { ...good.palette, accent: "#c0471f" } };
   assert.deepEqual(codes(run({}, { otherDesigns: [choicesOf(otherColour)] })), []);
 });
 
-test("loud, long and photo-less designs only warn", () => {
-  const loud = run(
-    { texture: "dots", photoShape: "cut", lines: "bold" },
-    { headline: "A very long headline about the small shop by the sea wall", coverUrl: null },
-  );
-  assert.deepEqual(loud.mustFix, []);
-  assert.deepEqual(loud.warnings.map((issue) => issue.code).sort(), ["loud", "long_headline", "only_product_photos"].sort());
+test("a long headline and a sample cover only warn", () => {
+  const result = run({}, { headline: "A very long headline about the small shop by the sea wall", coverUrl: null });
+  assert.deepEqual(result.mustFix, []);
+  assert.deepEqual(result.warnings.map((issue) => issue.code), ["long_headline", "sample_cover"]);
+  assert.deepEqual(run({ hero: "product" }, { coverUrl: null }).warnings, []);
 });
 
 const veryDifferent: Partial<StoreDesign>[] = [
-  { fonts: "poster", header: "bar", hero: "poster", cards: "overlay", grid: "mosaic", corners: "square", lines: "none", palette: { background: "#f4ede1", ink: "#14120f", accent: "#d8371f", highlight: "#e0a526" } },
-  { fonts: "bookish", header: "centered", hero: "frame", cards: "boxed", grid: "spotlight", photoShape: "arch", palette: { background: "#2b1620", ink: "#f6e7dc", accent: "#e8a0a0", highlight: "#6e2b45" } },
-  { fonts: "future", header: "masthead", hero: "collage", cards: "sticker", grid: "color-blocks", corners: "round", palette: { background: "#e1e8f2", ink: "#14213d", accent: "#1f4bd1", highlight: "#d97b29" } },
-  { fonts: "archive", header: "masthead", hero: "index", cards: "plain", grid: "catalog", lines: "bold", palette: { background: "#fbfaf7", ink: "#111111", accent: "#0b6b74", highlight: "#e8985e" } },
-  { fonts: "kufi", header: "bar", hero: "split", cards: "boxed", grid: "even", texture: "dots", palette: { background: "#102a43", ink: "#f3ead6", accent: "#e0a526", highlight: "#1f5070" } },
-  { fonts: "friendly", header: "pill", hero: "product", cards: "tag", grid: "rail", palette: { background: "#eaf6ee", ink: "#10291c", accent: "#e4572e", highlight: "#4fbf95" } },
-  { fonts: "deco", header: "centered", hero: "cinema", cards: "caption", grid: "even", spacing: "airy", palette: { background: "#1d2b2a", ink: "#f2efe6", accent: "#d98c74", highlight: "#47706a" } },
+  { fonts: "sport", header: "overlay", hero: "cover", cards: "overlay", grid: "rail", corners: "square" },
+  { fonts: "didone", header: "centered", hero: "split", cards: "centered", grid: "large", palette: { background: "#2b1620", ink: "#f6e7dc", accent: "#e8a0a0", soft: "#3a2230" } },
+  { fonts: "geometric", header: "boxed", hero: "card", cards: "quick", grid: "even", corners: "round" },
+  { fonts: "tech", header: "classic", hero: "product", cards: "framed", grid: "even", palette: { background: "#f7f8fa", ink: "#0f1420", accent: "#0b6b74", soft: "#e7ebf2" } },
+  { fonts: "literary", header: "centered", hero: "duo", cards: "clean", grid: "lead", spacing: "airy" },
 ];
 
 test("very different good designs and the three examples of the guide pass", () => {
@@ -187,7 +195,8 @@ test("very different good designs and the three examples of the guide pass", () 
 
   for (const example of guideExamples) {
     const design = storeDesignSchema.parse(example.design);
-    const input = { design, headline: example.headline, tagline: example.tagline, coverUrl: example.design.hero === "frame" ? COVER : null, products: many, otherDesigns: [] };
+    const coverUrl = example.design.hero === "cover" ? COVER : null;
+    const input = { design, headline: example.headline, tagline: example.tagline, coverUrl, products: many, otherDesigns: [] };
     assert.deepEqual(checkDesign(input).mustFix, [], design.name);
   }
 });

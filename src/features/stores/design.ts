@@ -1,22 +1,18 @@
-// The parts a store look is built from. A store without a design uses its ready style as it is.
+// The parts a store look is built from. A store without a design uses a ready one.
 import { z } from "zod";
 import { isSafeImageUrl } from "../../shared/html";
 
 export const designFonts = [
-  "couture", "playful", "luxe", "poster", "wide", "bookish", "future", "heritage", "friendly", "archive", "deco",
-  "kufi", "retro",
+  "fashion", "didone", "literary", "soft", "clean", "grotesk", "geometric", "tech", "sport", "rounded",
 ] as const;
-export const designHeaders = ["line", "pill", "centered", "masthead", "bar"] as const;
-export const designHeroes = [
-  "editorial", "blocks", "cinema", "poster", "split", "frame", "collage", "product", "index",
-] as const;
-export const designCards = ["caption", "sticker", "boxed", "overlay", "plain", "tag"] as const;
-export const designGrids = ["staggered", "color-blocks", "spotlight", "even", "rail", "mosaic", "catalog"] as const;
+export const designHeaders = ["classic", "centered", "overlay", "boxed"] as const;
+export const designHeroes = ["cover", "split", "card", "editorial", "duo", "wordmark", "product"] as const;
+export const designCategories = ["tiles", "circles", "arches"] as const;
+export const designCards = ["clean", "centered", "framed", "quick", "overlay"] as const;
+export const designGrids = ["even", "lead", "large", "rail"] as const;
+export const designPhotoRatios = ["tall", "portrait", "square"] as const;
 export const designCorners = ["square", "soft", "round"] as const;
-export const designLines = ["none", "hair", "bold"] as const;
 export const designSpacings = ["compact", "normal", "airy"] as const;
-export const designTextures = ["none", "grain", "dots", "stripes", "checks"] as const;
-export const designPhotoShapes = ["plain", "arch", "circle", "cut"] as const;
 export const designPhotoFits = ["fill", "whole", "melt"] as const;
 
 export const MAX_DESIGN_SECTIONS = 8;
@@ -37,6 +33,14 @@ export const designSectionSchema = z.discriminatedUnion("type", [
       title: titleSchema,
       text: z.string().trim().min(1).max(600).describe("A true story in the seller's words"),
       photoUrl: photoSchema.optional().describe("A photo the seller owns"),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("banner"),
+      title: titleSchema,
+      text: z.string().trim().min(1).max(160).optional(),
+      photoUrl: photoSchema.describe("A photo the seller owns"),
     })
     .strict(),
   z.object({ type: z.literal("gallery"), title: sectionTitle, photoUrls: z.array(photoSchema).min(2).max(8) }).strict(),
@@ -63,24 +67,23 @@ export const storeDesignSchema = z
       .object({
         background: colorSchema.describe("Page colour"),
         ink: colorSchema.describe("Text colour, contrast with background at least 7:1"),
-        accent: colorSchema.describe("Buttons, footer and some blocks"),
-        highlight: colorSchema.describe("Second colour: large blocks, badges, tags"),
+        accent: colorSchema.describe("Buttons and links"),
+        soft: colorSchema.describe("Quiet second page colour: photo tiles and full-width bands"),
       })
       .strict(),
     fonts: z.enum(designFonts).describe("Font pair; see the guide"),
     header: z.enum(designHeaders).describe("Top of every page; see the guide"),
     hero: z.enum(designHeroes).describe("First screen of the home page; see the guide"),
+    categories: z.enum(designCategories).describe("Shape of the category links; see the guide"),
     cards: z.enum(designCards).describe("How one product looks in the list; see the guide"),
     grid: z.enum(designGrids).describe("How the products are laid out; see the guide"),
+    photoRatio: z.enum(designPhotoRatios).describe("Shape of product photos; see the guide"),
     corners: z.enum(designCorners).describe("Corners of photos, panels and buttons; see the guide"),
-    lines: z.enum(designLines).describe("Thickness of rules and borders; see the guide"),
     spacing: z.enum(designSpacings).describe("Air between parts; see the guide"),
-    texture: z.enum(designTextures).describe("Faint pattern on flat colour blocks; see the guide"),
-    photoShape: z.enum(designPhotoShapes).describe("Outline of product photos; see the guide"),
     photoFit: z
       .enum(designPhotoFits)
       .default("fill")
-      .describe("fill crops photos to the frame; whole shows all of the product on white; melt blends a white photo background into the store colour"),
+      .describe("fill crops photos to the frame; whole shows all of the product on white; melt blends a white photo background into the soft colour"),
     sections: z
       .array(designSectionSchema)
       .min(1)
@@ -97,7 +100,7 @@ export type StoreDesign = z.infer<typeof storeDesignSchema>;
 // The parts a design picks by name, which is what two designs are compared by.
 // photoFit is left out: it follows from the seller's photos, not from taste.
 export const designChoiceNames = [
-  "fonts", "header", "hero", "cards", "grid", "corners", "lines", "spacing", "texture", "photoShape",
+  "fonts", "header", "hero", "categories", "cards", "grid", "photoRatio", "corners", "spacing",
 ] as const;
 export type DesignChoices = Pick<StoreDesign, (typeof designChoiceNames)[number]> & { accent: string };
 export type DesignPalette = StoreDesign["palette"];

@@ -1,59 +1,39 @@
-// Which parts a store is drawn with: its design, or else the parts of its ready style.
+// The design a store is drawn with: its own, or else its ready look with the seller's colour.
 import type { StoreDesign } from "../stores/design";
-import type { StoreStyle } from "../stores/types";
+import { nichePhoto } from "../stores/niches";
+import { readyDesigns } from "../stores/ready-designs";
+import type { PublicProduct } from "../products/types";
+import type { Store } from "../stores/types";
+import { categoriesOf } from "./categories";
 
-export type Look = Omit<StoreDesign, "name" | "palette"> & {
-  custom: boolean;
-};
-
-const readyLooks: Record<StoreStyle, Omit<Look, "custom" | "sections">> = {
-  atelier: {
-    fonts: "couture",
-    header: "line",
-    hero: "editorial",
-    cards: "caption",
-    grid: "staggered",
-    corners: "square",
-    lines: "hair",
-    spacing: "normal",
-    texture: "none",
-    photoShape: "plain",
-    photoFit: "fill",
-  },
-  pop: {
-    fonts: "playful",
-    header: "pill",
-    hero: "blocks",
-    cards: "sticker",
-    grid: "color-blocks",
-    corners: "round",
-    lines: "bold",
-    spacing: "normal",
-    texture: "none",
-    photoShape: "plain",
-    photoFit: "fill",
-  },
-  noir: {
-    fonts: "luxe",
-    header: "centered",
-    hero: "cinema",
-    cards: "boxed",
-    grid: "spotlight",
-    corners: "square",
-    lines: "hair",
-    spacing: "normal",
-    texture: "none",
-    photoShape: "plain",
-    photoFit: "fill",
-  },
-};
-
-export function resolveLook(store: { style: StoreStyle; design?: StoreDesign | null }): Look {
-  if (!store.design) {
-    return { custom: false, ...readyLooks[store.style], sections: [{ type: "products" }] };
+export function designOf(store: Pick<Store, "style" | "accent" | "design">): StoreDesign {
+  if (store.design) {
+    return store.design;
   }
 
-  const { fonts, header, hero, cards, grid, corners, lines, spacing, texture, photoShape, photoFit, sections } = store.design;
+  const ready = readyDesigns[store.style].design;
+  const palette = store.accent ? { ...ready.palette, accent: store.accent } : ready.palette;
 
-  return { custom: true, fonts, header, hero, cards, grid, corners, lines, spacing, texture, photoShape, photoFit, sections };
+  return { ...ready, palette, name: store.style, sections: [{ type: "products" }] };
+}
+
+// A ready look has no sections of its own: they follow from its flow and from what the store sells.
+export function sectionsOf(store: Pick<Store, "design" | "style">, products: PublicProduct[]): StoreDesign["sections"] {
+  if (store.design) {
+    return store.design.sections;
+  }
+
+  const highlight = products.length > 4 ? products.filter((product) => !product.soldOut).at(-1) : undefined;
+
+  return readyDesigns[store.style].flow.flatMap((type): StoreDesign["sections"] => {
+    if (type === "featured") {
+      return highlight ? [{ type, productId: highlight.id }] : [];
+    }
+
+    return type === "categories" && categoriesOf(products).length < 2 ? [] : [{ type }];
+  });
+}
+
+export function coverOf(store: Pick<Store, "coverUrl" | "category">): string {
+  return store.coverUrl ?? nichePhoto(store.category);
 }

@@ -2,18 +2,34 @@
 import { getTranslations } from "next-intl/server";
 import type { DesignSection } from "../../../stores/design";
 import type { PublicStore } from "../../../stores/types";
-import { fitText } from "../../fit";
 import { Photo } from "../photo";
 
 type Section<Type extends DesignSection["type"]> = Extract<DesignSection, { type: Type }>;
 
 export function StorySection({ section }: { section: Section<"story"> }) {
   return (
-    <section className={`x-story s-textured ${section.photoUrl ? "" : "x-story-words"}`}>
+    <section className={`x-story ${section.photoUrl ? "" : "x-story-words"}`}>
       <div className="s-wrap x-story-inner">
         <h2 className="x-story-title">{section.title}</h2>
         {section.photoUrl ? <Photo src={section.photoUrl} alt="" className="x-story-photo" /> : null}
         <p className="x-story-text">{section.text}</p>
+      </div>
+    </section>
+  );
+}
+
+export function BannerSection({ section, action }: { section: Section<"banner">; action: string }) {
+  return (
+    <section className="s-wrap s-section">
+      <div className="x-banner">
+        <Photo src={section.photoUrl} alt="" width={1600} height={900} className="x-banner-photo" />
+        <div className="x-banner-text">
+          <h2>{section.title}</h2>
+          {section.text ? <p>{section.text}</p> : null}
+          <a href="#products" className="s-button s-button-light">
+            {action}
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -38,11 +54,9 @@ export async function GallerySection({ store, section }: { store: PublicStore; s
 
 export function StatementSection({ section }: { section: Section<"statement"> }) {
   return (
-    <section className="x-statement s-textured">
+    <section className="x-statement">
       <div className="s-wrap">
-        <p className="s-fit" style={fitText(section.text)}>
-          {section.text}
-        </p>
+        <p>{section.text}</p>
       </div>
     </section>
   );

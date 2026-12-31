@@ -1,9 +1,10 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import {
-  designCards, designCorners, designFonts, designGrids, designHeaders, designHeroes, designLines, designPhotoFits, designPhotoShapes,
-  designSectionSchema, designSpacings, designTextures,
+  designCards, designCategories, designCorners, designFonts, designGrids, designHeaders, designHeroes, designPhotoFits,
+  designPhotoRatios, designSectionSchema, designSpacings,
 } from "./design";
-import { storeCategories, storeCurrencies, storeLocales, storeStyles } from "./types";
+import { storeCategories } from "./niches";
+import { storeCurrencies, storeLocales, storeStyles } from "./types";
 
 const choice = (values: readonly string[]) => ({ type: String, enum: values, required: true }) as const;
 const sectionTypes = designSectionSchema.options.map((option) => option.shape.type.value);
@@ -15,18 +16,17 @@ export const designDocumentSchema = new Schema(
       background: { type: String, required: true },
       ink: { type: String, required: true },
       accent: { type: String, required: true },
-      highlight: { type: String, required: true },
+      soft: { type: String, required: true },
     },
     fonts: choice(designFonts),
     header: choice(designHeaders),
     hero: choice(designHeroes),
+    categories: choice(designCategories),
     cards: choice(designCards),
     grid: choice(designGrids),
     corners: choice(designCorners),
-    lines: choice(designLines),
     spacing: choice(designSpacings),
-    texture: choice(designTextures),
-    photoShape: choice(designPhotoShapes),
+    photoRatio: choice(designPhotoRatios),
     photoFit: { type: String, enum: designPhotoFits, default: "fill" },
     // Each kind of section has its own fields, checked by zod before the save.
     sections: {

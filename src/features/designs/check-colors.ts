@@ -1,10 +1,10 @@
-// Can the four colours be read and told apart, and are they one of the well-known machine looks.
+// Can the colours be read and told apart, and are they one of the well-known machine looks.
 import type { DesignPalette, StoreDesign } from "../stores/design";
 import { contrastRatio } from "../storefront/colors";
-import { colorDistance, toHsl, type Hsl } from "./color-traits";
+import { toHsl, type Hsl } from "./color-traits";
 import type { Issue } from "./types";
 
-const serifFonts: StoreDesign["fonts"][] = ["couture", "luxe", "bookish", "heritage", "deco"];
+const serifFonts: StoreDesign["fonts"][] = ["fashion", "didone", "literary", "soft"];
 
 export function checkInk({ ink, background }: DesignPalette): Issue[] {
   if (contrastRatio(ink, background) >= 7) {
@@ -15,23 +15,23 @@ export function checkInk({ ink, background }: DesignPalette): Issue[] {
   return [{ code: "faint_text", path: "design.palette.ink", message }];
 }
 
-export function checkVisibleColors(palette: DesignPalette): Issue[] {
-  return (["accent", "highlight"] as const)
-    .filter((name) => contrastRatio(palette[name], palette.background) < 1.5)
-    .map((name) => ({
-      code: "invisible_color",
-      path: `design.palette.${name}`,
-      message: `The ${name} colour disappears into the background. Make it clearly darker or lighter than the background.`,
-    }));
-}
-
-export function checkTwoColors({ accent, highlight }: DesignPalette): Issue[] {
-  if (colorDistance(accent, highlight) >= 45) {
+// soft is a quiet page colour, so it may be close to the background. Only the accent has to stand out.
+export function checkVisibleColors({ accent, background }: DesignPalette): Issue[] {
+  if (contrastRatio(accent, background) >= 1.5) {
     return [];
   }
 
-  const message = "accent and highlight are almost the same colour. Pick a second colour that is clearly different.";
-  return [{ code: "same_colors", path: "design.palette.highlight", message }];
+  const message = "The accent disappears into the background. Make it clearly darker or lighter: it colours buttons and links.";
+  return [{ code: "invisible_color", path: "design.palette.accent", message }];
+}
+
+export function checkTwoColors({ accent, soft }: DesignPalette): Issue[] {
+  if (contrastRatio(accent, soft) >= 1.5) {
+    return [];
+  }
+
+  const message = "The accent cannot be told from soft (needs 1.5:1). Keep soft quiet and pale and the accent clearly stronger.";
+  return [{ code: "same_colors", path: "design.palette.soft", message }];
 }
 
 function isBetween(value: number, low: number, high: number): boolean {
@@ -47,19 +47,18 @@ function isCream(color: Hsl): boolean {
   return isBetween(color.hue, 25, 62) && color.saturation >= 0.2 && isBetween(color.lightness, 0.85, 0.975);
 }
 
+// Only the bright orange-brown: the dark browns of real goods (leather, chocolate, wood) are fine.
 function isTerracotta(color: Hsl): boolean {
-  return isBetween(color.hue, 5, 38) && isBetween(color.saturation, 0.25, 0.85) && isBetween(color.lightness, 0.18, 0.62);
+  return isBetween(color.hue, 5, 38) && isBetween(color.saturation, 0.45, 0.85) && isBetween(color.lightness, 0.4, 0.62);
 }
 
-function isAcidOrGold(color: Hsl): boolean {
-  const acid = isBetween(color.hue, 65, 115) && color.saturation >= 0.7 && isBetween(color.lightness, 0.4, 0.68);
-  const gold = isBetween(color.hue, 35, 55) && isBetween(color.saturation, 0.3, 0.9) && isBetween(color.lightness, 0.35, 0.72);
-
-  return acid || gold;
+function isAcid(color: Hsl): boolean {
+  return isBetween(color.hue, 65, 115) && color.saturation >= 0.7 && isBetween(color.lightness, 0.4, 0.68);
 }
 
+// None of the ready looks may fall under these rules.
 function machineLook(design: StoreDesign): string | null {
-  const [background, accent, highlight] = [design.palette.background, design.palette.accent, design.palette.highlight].map(toHsl);
+  const [background, accent] = [design.palette.background, design.palette.accent].map(toHsl);
   const serif = serifFonts.includes(design.fonts);
 
   if (isIndigoLook(background, accent)) {
@@ -67,11 +66,11 @@ function machineLook(design: StoreDesign): string | null {
   }
 
   if (serif && isCream(background) && isTerracotta(accent)) {
-    return "a cream page, a serif and a terracotta or brown accent";
+    return "a cream page, a serif and a terracotta accent";
   }
 
-  if (serif && background.lightness <= 0.12 && [accent, highlight].some(isAcidOrGold)) {
-    return "a black page, a serif and gold or acid green";
+  if (serif && background.lightness <= 0.12 && isAcid(accent)) {
+    return "a black page, a serif and acid green";
   }
 
   return null;

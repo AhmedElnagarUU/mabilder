@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { nichePhoto } from "@/features/stores/niches";
 import { Icon } from "@/shared/ui/icon";
 import type { SettingsDraft } from "../settings-draft";
 import { DesignInUse, DesignsLink } from "./design-in-use";
@@ -25,7 +26,7 @@ function ReadyStylePickers({ draft, set, fieldError }: SectionProps) {
   return (
     <>
       <FormField group label={t("style")}>
-        <StylePicker value={draft.style} storeName={draft.name} onChange={(style) => set("style", style)} />
+        <StylePicker value={draft.style} category={draft.category} storeName={draft.name} onChange={(style) => set("style", style)} />
       </FormField>
 
       <FormField group label={t("accent")} error={fieldError("accent")}>
@@ -84,7 +85,12 @@ export function LookSettings({ designName, busy, onLeaveDesign, ...props }: Sect
             </button>
           </>
         ) : (
-          <PhotoInput maxFiles={1} disabled={false} onAdd={(url) => set("coverUrl", url)} />
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={nichePhoto(draft.category)} alt="" className="mb-2 aspect-video w-full rounded-xl object-cover" />
+            <p className="mb-2 text-[15px] text-muted">{t("sampleCover")}</p>
+            <PhotoInput maxFiles={1} disabled={false} onAdd={(url) => set("coverUrl", url)} />
+          </>
         )}
       </FormField>
     </>

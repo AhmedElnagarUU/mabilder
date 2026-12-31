@@ -80,29 +80,33 @@ function lightTile(color: string): string {
 
 export type DesignColors = ReturnType<typeof designColors>;
 
-// Every colour a designed store uses, derived from its four. Each text colour can be read on its background.
+// Every colour a store uses, derived from its four. Each text colour can be read on its background.
 export function designColors(palette: DesignPalette) {
-  const { background, accent, highlight } = palette;
+  const { background, accent, soft } = palette;
   // Away from the text colour, so whatever reads on the background also reads on the surface.
   const away = readableTextColor(background) === "#000000" ? "#ffffff" : "#000000";
-  const surface = mix(background, away, 0.35);
+  const dark = away === "#000000";
+  const surface = dark ? mix(background, "#ffffff", 0.05) : mix(background, away, 0.6);
   const ink = readableOn(palette.ink, [background, surface]);
-  const tints = [highlight, mix(highlight, background, 0.55), mix(accent, background, 0.72), mix(ink, background, 0.88)];
+  const onSoft = readableOn(palette.ink, [soft]);
+  const foot = dark ? mix(background, "#ffffff", 0.05) : palette.ink;
 
   return {
     background,
     surface,
     ink,
-    muted: readableOn(mix(ink, background, 0.35), [background, surface]),
-    line: mix(background, ink, 0.22),
+    muted: readableOn(mix(ink, background, 0.38), [background, surface]),
+    line: mix(background, ink, 0.13),
     accent,
     onAccent: readableTextColor(accent),
-    highlight,
-    onHighlight: readableTextColor(highlight),
+    soft,
+    onSoft,
+    onSoftMuted: readableOn(mix(onSoft, soft, 0.3), [soft]),
+    foot,
+    onFoot: readableOn(dark ? ink : background, [foot]),
     accentText: readableOn(accent, [background, surface]),
-    error: readableOn(away === "#ffffff" ? "#a3120a" : "#ff9d92", [background, surface]),
-    tints: tints.map((tint) => ({ fill: tint, text: readableTextColor(tint) })),
-    tile: lightTile(highlight),
-    dark: away === "#000000",
+    error: readableOn(dark ? "#ff9d92" : "#a3120a", [background, surface]),
+    tile: lightTile(soft),
+    dark,
   };
 }

@@ -1,0 +1,66 @@
+/* Product cards and the grids they stand in. */
+.s-card { position: relative; min-width: 0; }
+.s-card-link { display: flex; height: 100%; flex-direction: column; }
+.s-card-media { position: relative; display: block; overflow: hidden; aspect-ratio: var(--s-ratio); border-radius: var(--s-radius); background: var(--s-tile); }
+.s-card-photo { width: 100%; height: 100%; transition: opacity 0.35s, scale 0.6s; }
+.s-card-second { position: absolute; inset: 0; opacity: 0; }
+.s-card-text { position: relative; display: flex; flex-direction: column; gap: 0.125rem; padding-top: 0.75rem; font-size: 0.95rem; line-height: 1.4; }
+.s-card-text:lang(ar), :lang(ar) .s-card-text { line-height: 1.6; }
+.s-card-name { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (hover: hover) {
+  .s-card-link:hover .s-card-photo:only-of-type { scale: 1.03; }
+  .s-card-link:hover .s-card-second { opacity: 1; }
+}
+
+.c-centered .s-card-text { align-items: center; text-align: center; }
+.c-centered .s-card-name { font-family: var(--s-display); font-size: calc(1.08rem * var(--s-scale)); }
+
+.c-framed .s-card-link { padding: 0.5rem 0.5rem 0.875rem; border-radius: var(--s-radius); background: var(--s-surface); box-shadow: inset 0 0 0 1px var(--s-line); }
+.c-framed .s-card-media { border-radius: max(0px, calc(var(--s-radius) - 0.375rem)); }
+.c-framed .s-card-text { padding-inline: 0.375rem; }
+
+.c-quick .s-card-text { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.5rem; align-items: center; }
+.c-quick .s-card-text > * { grid-column: 1; }
+.c-quick .s-card-name { font-weight: 500; }
+.c-quick .s-card-plus { grid-area: 1 / 2 / 3 / 3; display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: var(--s-button-radius); background: var(--s-accent); color: var(--s-on-accent); }
+.c-quick .s-icon { width: 1.125rem; height: 1.125rem; stroke-width: 2; }
+
+.c-overlay .s-card-text { position: absolute; inset-inline: 0; bottom: 0; padding: 3rem 0.875rem 0.75rem; border-radius: 0 0 var(--s-radius) var(--s-radius); color: #fff; background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.5) 50%, transparent); }
+.c-overlay .s-old-price { color: #f1f1f1; }
+
+/* Every product alike. */
+.s-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(1.75rem * var(--s-space)) 0.75rem; }
+.s-grid > li:only-child { max-width: 26rem; grid-column: 1 / -1; width: 100%; }
+/* The first one large. */
+.s-grid-lead > li:first-child:nth-last-child(odd):not(:only-child) { grid-column: 1 / -1; }
+.s-grid-lead > li:first-child:nth-last-child(odd):not(:only-child) .s-card-media { aspect-ratio: 5 / 4; }
+/* One in a row on a phone. */
+.s-grid-large { grid-template-columns: minmax(0, 1fr); }
+/* A row to swipe. The position keeps hidden labels inside the scroll area. */
+.s-grid-rail {
+  position: relative; display: flex; gap: 0.75rem; overflow-x: auto; margin-inline: -1rem; padding: 0.25rem 1rem 1rem; scroll-padding-inline: 1rem;
+  scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--s-line) transparent;
+}
+.s-grid-rail > li { flex: 0 0 64%; scroll-snap-align: start; }
+
+/* How photos fit. whole: all of the product on white. melt: a white photo background takes the tile's colour. */
+:is([data-fit="whole"], [data-fit="melt"]) :is(.s-card-photo, .x-featured-photo, .h-product-photo) { object-fit: contain; padding: 6%; }
+[data-fit="whole"] :is(.s-card-media, .x-featured-photo, .h-product-photo) { background: #fff; }
+[data-fit="melt"] :is(.s-card-media, .x-featured-shot, .h-product-shot) { isolation: isolate; background: var(--s-tile); }
+[data-fit="melt"] :is(.s-card-photo, .x-featured-photo, .h-product-photo) { mix-blend-mode: multiply; }
+[data-fit="melt"] .s-card-second { display: none; }
+
+@media (min-width: 768px) {
+  .s-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2.5rem * var(--s-space)) 1.25rem; }
+  .s-grid-rail { display: flex; margin-inline: -2.5rem; padding-inline: 2.5rem; scroll-padding-inline: 2.5rem; gap: 1.25rem; }
+  .s-grid-rail > li { flex-basis: 23.5%; min-width: 15rem; }
+  .s-card-text { font-size: 1rem; }
+}
+@media (min-width: 1024px) {
+  .s-grid-even:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .s-grid-lead:has(> :nth-child(5)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .s-grid-lead:has(> :nth-child(5)) > li:first-child:not(:only-child) { grid-column: span 2; grid-row: span 2; }
+  .s-grid-lead:has(> :nth-child(5)) > li:first-child:not(:only-child) .s-card-media { flex: 1; aspect-ratio: auto; }
+  .s-grid-lead:not(:has(> :nth-child(5))) > li:first-child:nth-last-child(odd):not(:only-child) { grid-column: auto; }
+  .s-grid-lead:not(:has(> :nth-child(5))) > li:first-child:nth-last-child(odd):not(:only-child) .s-card-media { aspect-ratio: var(--s-ratio); }
+}

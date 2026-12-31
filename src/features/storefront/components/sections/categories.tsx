@@ -1,8 +1,9 @@
-// The categories as large tiles of different sizes; each one filters the products below.
+// The categories as photo links; each one filters the products.
 import { getTranslations } from "next-intl/server";
 import type { PublicProduct } from "../../../products/types";
 import type { PublicStore } from "../../../stores/types";
 import { categoriesOf } from "../../categories";
+import { designOf } from "../../look";
 import { Photo } from "../photo";
 
 export async function CategoriesSection({
@@ -23,9 +24,9 @@ export async function CategoriesSection({
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.sections" });
 
   return (
-    <section className="s-wrap s-section">
+    <section className="s-wrap s-section x-categories-section">
       <h2 className="s-section-title">{title ?? t("categories")}</h2>
-      <ul className="x-categories">
+      <ul className={`x-categories x-categories-${designOf(store).categories}`}>
         {categories.map((category, index) => (
           <li key={category}>
             <a href={`#cat-${index}`}>

@@ -3,9 +3,9 @@ import type { PublicProduct } from "../../products/types";
 import type { PublicStore } from "../../stores/types";
 import { whatsappUrl } from "../links";
 import { categoriesOf } from "../categories";
-import { resolveLook } from "../look";
-import { cardPartsByName, gridClasses } from "../styles/parts";
+import { designOf } from "../look";
 import { CategoryFilter } from "./category-filter";
+import { ProductCard } from "./product-card";
 
 export async function Catalog({
   store,
@@ -19,18 +19,16 @@ export async function Catalog({
   title?: string;
 }) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.catalog" });
-  const look = resolveLook(store);
-  const ProductCard = cardPartsByName[look.cards];
 
   return (
     <section id="products" aria-labelledby="products-title" className="s-wrap s-section">
-      {look.custom ? categoriesOf(products).map((category, index) => <span key={category} id={`cat-${index}`} />) : null}
+      {categoriesOf(products).map((category, index) => <span key={category} id={`cat-${index}`} className="s-anchor" />)}
       <h2 id="products-title" className="s-section-title">
         {title ?? t("title")}
       </h2>
       {products.length === 0 ? (
         <div className="s-empty">
-          <p className="font-display text-3xl">{t("emptyTitle")}</p>
+          <p className="s-empty-title">{t("emptyTitle")}</p>
           <p className="text-muted">{t("emptyText")}</p>
           <a href={whatsappUrl(store.whatsapp)} target="_blank" rel="noopener noreferrer" className="s-button">
             {t("emptyAction")}
@@ -40,7 +38,7 @@ export async function Catalog({
         <CategoryFilter
           allLabel={t("all")}
           groupLabel={t("categories")}
-          gridClass={gridClasses[look.grid]}
+          gridClass={`s-grid s-grid-${designOf(store).grid}`}
           items={products.map((product, index) => ({
             id: product.id,
             category: product.category,

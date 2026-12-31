@@ -30,7 +30,7 @@ professionally designed. Customers order from the store and pay in cash on deliv
 
 ### 4.1 Create a store [v1]
 1. Store name, what you sell, WhatsApp number, language, currency.
-2. Pick 1 of 3 styles, previewed with the owner's own store name.
+2. Pick a look: 4 that suit the chosen niche come first, 20 in all, previewed with the owner's own store name.
 3. The store opens as a draft. Next step shown: "Add your first product".
 
 Goal: under 2 minutes from sign-up to a draft store.
@@ -46,7 +46,7 @@ screens the same five items move to the side.
 
 ### 4.3 The store [v1]
 - Home (main banner, categories, products), product page, cart, checkout, thank-you message.
-- 3 styles that differ in type, colour, shape, banner and product layout, not only in colour.
+- 20 ready looks that differ in type, colour, shape, banner and product layout, not only in colour.
 - WhatsApp button. Arabic (right-to-left) or English, one language per store.
 - Address: `name.<stores domain>`, or `/store/name` when no stores domain is configured.
 
@@ -76,7 +76,7 @@ online and keeps receiving orders.
 |---|---|---|
 | M0 | Next.js security upgrade | done |
 | M1 | Stores, products, orders: data, rules, API, tests | see `docs/STATUS.md` |
-| M2 | The store: 3 styles, cart, checkout, subdomains, caching | see `docs/STATUS.md` |
+| M2 | The store: 20 looks, 36 niches, cart, checkout, subdomains, caching | see `docs/STATUS.md` |
 | M3 | Mobile-first dashboard with the bottom menu | see `docs/STATUS.md` |
 | M4 | Release: hosting, domain, real uploads, real email (`docs/store/RELEASE-CHECKLIST.md`) | not started |
 | M5 | AI text and photo help | not started |
@@ -87,7 +87,7 @@ online and keeps receiving orders.
 - A new user on a phone creates a draft store in under 2 minutes and publishes it after adding a product.
 - A customer orders from a phone without an account.
 - No order is ever saved with a price or stock level the server did not confirm.
-- The same products in the 3 styles look like 3 different stores.
+- The same products in two looks look like two different stores.
 - Every screen works in Arabic and English without sideways scrolling at 360 px.
 
 ## 8. Open decisions (owner)

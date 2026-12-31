@@ -4,10 +4,9 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { getPreview } from "@/features/designs/service";
+import { StoreHeader } from "@/features/storefront/components/header";
 import { Footer } from "@/features/storefront/components/footer";
 import { storeFrame } from "@/features/storefront/styles/design-theme";
-import { headerParts } from "@/features/storefront/styles/parts";
-import { resolveLook } from "@/features/storefront/look";
 import { getDirection } from "@/shared/i18n/direction";
 import "../../store/[slug]/storefront.css";
 
@@ -22,7 +21,7 @@ export default async function PreviewLayout({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const store = (await getPreview(token))?.store;
+  const { store, products = [] } = (await getPreview(token)) ?? {};
   const locale = store?.locale ?? "en";
 
   setRequestLocale(locale);
@@ -30,20 +29,19 @@ export default async function PreviewLayout({
   const messages = await getMessages({ locale });
   const t = await getTranslations({ locale, namespace: "storefront.preview" });
   const frame = storeFrame(store);
-  const Header = store ? headerParts[resolveLook(store).header] : null;
 
   return (
     <html lang={locale} dir={getDirection(locale)} data-scroll-behavior="smooth" className={frame.className}>
       <body {...frame.body} lang={locale}>
         <NextIntlClientProvider locale={locale} messages={{ storefront: messages.storefront }}>
-          {store && Header ? (
+          {store ? (
             <>
               <p className="s-preview-bar">{t("bar")}</p>
-              <Header store={store} base={`/preview/${token}`} />
+              <StoreHeader store={store} products={products} base={`/preview/${token}`} />
             </>
           ) : null}
           <main>{children}</main>
-          {store ? <Footer store={store} /> : null}
+          {store ? <Footer store={store} products={products} base={`/preview/${token}`} /> : null}
         </NextIntlClientProvider>
       </body>
     </html>

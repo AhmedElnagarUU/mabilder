@@ -27,12 +27,15 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  P[Store page or preview page] --> L[resolveLook store]
-  L -- design is null --> K[Parts of the ready style: atelier, pop or noir]
+  P[Store page or preview page] --> L[designOf store]
+  L -- design is null --> K[One of 20 ready designs, with the owner's accent colour]
   L -- has a design --> D[storeFrame: designColors, fonts, data attributes]
-  D --> H[headerParts, heroParts, cardPartsByName, gridClasses]
-  K --> H
-  H --> V[HomeView sections in order, or ProductView]
+  K --> D
+  D --> H[StoreHeader, heroParts, ProductCard, Footer: one set of parts for every store]
+  H --> W{Own cover photo?}
+  W -- no --> Z[Sample photo of the store's niche]
+  W -- yes --> V
+  Z --> V[HomeView sections in order, or ProductView]
   S[updateStore with style] --> N[design set to null]
   A[setStoreDesign: active plan, zod check] -- invalid --> E[invalid_request]
   A --> C[Save design and words, clearStoreCache]
@@ -44,4 +47,7 @@ flowchart TD
   V --> B[Links stay in the preview, buying is off, noindex]
 ```
 
+- What a store sells (`stores/niches.ts`) decides its suited looks, sample photo and ready texts.
+- Ready looks: `stores/ready-designs.ts`. Styles: `storefront/styles/css/`, one file per page part.
+- Niche photos in `public/niches/` come from Unsplash (free licence).
 - A preview is dynamic. It has no pixels, cart or checkout.

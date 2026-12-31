@@ -11,9 +11,9 @@ function sharedChoices(design: StoreDesign, other: DesignChoices) {
 
 function isTooClose(design: StoreDesign, other: DesignChoices): boolean {
   const shared = sharedChoices(design, other);
-  const sameBones = (["hero", "cards", "grid", "fonts"] as const).every((name) => shared.includes(name));
+  const sameBones = (["hero", "header", "cards", "grid", "fonts"] as const).every((name) => shared.includes(name));
 
-  return sameBones || (shared.length >= 6 && hueDistance(design.palette.accent, other.accent) < 25);
+  return sameBones || (shared.length >= 7 && hueDistance(design.palette.accent, other.accent) < 25);
 }
 
 export function checkOtherStores(design: StoreDesign, others: DesignChoices[]): Issue[] {
@@ -23,6 +23,6 @@ export function checkOtherStores(design: StoreDesign, others: DesignChoices[]): 
     return [];
   }
 
-  const message = `Too close to another store's design: the same ${sharedChoices(design, close).join(", ")}. Change several of these (hero, fonts, grid and cards first) and move the accent to a clearly different colour.`;
+  const message = `Too close to another store's design: the same ${sharedChoices(design, close).join(", ")}. Change several of these (hero, fonts, header and cards first) and move the accent to a clearly different colour.`;
   return [{ code: TOO_CLOSE, path: "design", message }];
 }

@@ -48,7 +48,7 @@ export const loadStorefront = cache(async (slug: string): Promise<Storefront | n
     return null;
   }
 
-  return unstable_cache(() => readStorefront(slug), ["storefront", "v3", slug], {
+  return unstable_cache(() => readStorefront(slug), ["storefront", "v4", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,
   })();

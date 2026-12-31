@@ -1,0 +1,53 @@
+// The top of every store page: true delivery facts, then the menu, the name and the cart.
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import type { PublicProduct } from "../../products/types";
+import type { PublicStore } from "../../stores/types";
+import { categoriesOf } from "../categories";
+import { pageHref, whatsappUrl } from "../links";
+import { HeaderCart } from "./cart-link";
+import { deliveryText } from "./info-strip";
+import { StoreMenu, type MenuLink } from "./store-menu";
+
+const MAX_LINKS = 5;
+
+type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
+
+export async function StoreHeader({ store, products, base }: Props) {
+  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+  const home = pageHref(store.slug, base);
+  const links: MenuLink[] = [
+    { href: `${home}#products`, label: t("nav.all") },
+    ...categoriesOf(products).map((label, index) => ({ href: `${home}#cat-${index}`, label })),
+  ];
+
+  return (
+    <div className="hd">
+      <p className="hd-news">
+        <span>{await deliveryText(store)}</span>
+        <span>{t("info.cod")}</span>
+      </p>
+      <header className="hd-row">
+        <div className="hd-start">
+          <StoreMenu
+            links={links}
+            name={store.name}
+            contact={{ href: whatsappUrl(store.whatsapp), label: t("nav.whatsapp") }}
+            labels={{ open: t("nav.menu"), close: t("nav.close") }}
+          />
+          <nav aria-label={t("nav.menu")} className="hd-links">
+            {links.slice(0, MAX_LINKS).map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <Link href={home} className="hd-name">
+          {store.name}
+        </Link>
+        <HeaderCart slug={store.slug} base={base} className="hd-cart" />
+      </header>
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+/* Buttons, inputs, chips, badges and panels. */
+@layer components {
+  .s-button {
+    display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; padding: 0.625rem 1.75rem;
+    border: 1px solid var(--s-accent); border-radius: var(--s-button-radius); background: var(--s-accent); color: var(--s-on-accent);
+    font-size: 0.95rem; font-weight: 600; text-align: center; cursor: pointer; transition: opacity 0.2s;
+  }
+  .s-button:hover { opacity: 0.86; }
+  .s-button:disabled { cursor: not-allowed; opacity: 0.5; }
+  .s-button-light { border-color: #fff; background: #fff; color: #111; }
+  .s-textlink { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 0.4em; text-decoration-thickness: 1px; }
+
+  .s-label { display: block; margin-bottom: 0.375rem; font-size: 0.9rem; font-weight: 600; }
+  .s-input {
+    width: 100%; min-height: 3rem; padding: 0.625rem 0.875rem; border: 1px solid color-mix(in srgb, var(--s-ink) 45%, var(--s-bg));
+    border-radius: var(--s-control-radius); background: var(--s-bg); color: var(--s-ink); font-size: 1rem; text-align: start;
+  }
+  .s-input[aria-invalid] { border: 2px solid var(--s-error); }
+  /* The number itself is typed left to right but sits on the Arabic start side. */
+  [dir="rtl"] input[type="tel"] { text-align: right; }
+
+  .s-error { color: var(--s-error); font-size: 0.9rem; font-weight: 600; }
+  .s-notice { margin-bottom: 0.75rem; padding: 0.75rem 1rem; border: 1px solid currentColor; border-radius: var(--s-control-radius); }
+
+  .s-chips { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.375rem 1rem; margin: -0.375rem -1rem 1rem; scrollbar-width: none; }
+  .s-chip {
+    flex: none; min-height: 2.75rem; min-width: 2.75rem; padding-inline: 1.125rem; border: 1px solid var(--s-line);
+    border-radius: var(--s-button-radius); font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s;
+  }
+  .s-chip:hover { border-color: var(--s-ink); }
+  .s-chip[aria-pressed="true"] { border-color: var(--s-ink); background: var(--s-ink); color: var(--s-bg); }
+
+  .s-size span {
+    display: flex; min-width: 3rem; min-height: 3rem; align-items: center; justify-content: center; padding-inline: 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--s-ink) 35%, var(--s-bg)); border-radius: var(--s-control-radius); cursor: pointer; font-size: 0.95rem;
+  }
+  .s-size input:checked + span { border-color: var(--s-ink); background: var(--s-ink); color: var(--s-bg); }
+  .s-size input:focus-visible + span { outline: 2px solid var(--s-accent-text); outline-offset: 3px; }
+
+  .s-stepper { display: inline-flex; width: max-content; align-items: center; border: 1px solid var(--s-line); border-radius: var(--s-button-radius); }
+  .s-stepper button { width: 2.75rem; height: 2.75rem; font-size: 1.2rem; cursor: pointer; border-radius: inherit; }
+  .s-stepper button:disabled { opacity: 0.35; cursor: default; }
+  .s-stepper output { min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .s-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .s-old-price { color: var(--s-muted); font-size: 0.9em; font-weight: 400; }
+  .s-badge {
+    position: absolute; top: 0.625rem; inset-inline-start: 0.625rem; padding: 0.125rem 0.5rem; border-radius: min(var(--s-button-radius), 999px);
+    background: var(--s-bg); color: var(--s-ink); font-size: 0.75rem; font-weight: 600; line-height: 1.6;
+  }
+  .s-badge-sold { background: var(--s-ink); color: var(--s-bg); }
+
+  .s-panel { position: relative; padding: 1.25rem; border-radius: var(--s-radius); background: var(--s-surface); border: 1px solid var(--s-line); }
+  .s-summary { display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--s-line); padding-top: 1rem; font-variant-numeric: tabular-nums; }
+  .s-summary > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .s-summary-total { font-size: 1.2rem; font-weight: 600; }
+  .s-cod { display: flex; flex-direction: column; padding: 0.875rem 1rem; border-radius: var(--s-control-radius); background: var(--s-soft); color: var(--s-on-soft); font-size: 0.95rem; }
+
+  .s-whatsapp { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+
+  .s-line { display: flex; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--s-line); }
+  .s-line-photo { width: 5.5rem; height: 6.75rem; flex: none; overflow: hidden; border-radius: min(var(--s-radius), 0.75rem); background: var(--s-tile); }
+  .s-line[data-unavailable] .s-line-photo { opacity: 0.45; }
+}
+
+/* The floating button would cover the order form. */
+body:has(.s-checkout) .s-whatsapp { display: none; }
