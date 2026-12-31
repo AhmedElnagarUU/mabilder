@@ -37,7 +37,7 @@ Each photo is made smaller in the browser, then goes straight to the storage (Cl
 
 ```mermaid
 flowchart TD
-  P["ImageUploadButton: owner picks photos"] --> CK{"checkFile: JPG, PNG or WebP, up to 8 MB?"}
+  P["ImageUploadButton: owner picks photos"] --> CK{"checkFile: JPG, PNG or WebP, up to 25 MB?"}
   CK -- no --> EF["Error under the button, nothing sent"]
   CK -- yes --> SH["shrinkImage, one photo at a time: longest side 1600 px, payment screenshots 2400 px"]
   SH --> WB{"Can the browser write WebP?"}
@@ -48,10 +48,12 @@ flowchart TD
   SH -- "photo cannot be opened" --> OR["Original file"]
   SM -- no --> OR
   SM -- yes --> RQ["POST /api/uploads with type and size"]
+  OR -- "over 8 MB" --> EF
   OR --> RQ
   RQ --> OK{"Store found, access active, storage set up?"}
-  OK -- no --> ER["404 store_not_found, 402 subscription_required or 503 uploads_unavailable"]
+  OK -- no --> ER["404 store_not_found, 402 subscription_required or 503 uploads_unavailable (the server log names the empty S3_ settings)"]
   OK -- yes --> PUT["Browser sends the photo with the presigned PUT"]
+  PUT -- "refused or no connection" --> NS["not_stored: message with try again"]
   PUT --> URL["publicUrl added to the form: S3_PUBLIC_BASE_URL plus key"]
 ```
 

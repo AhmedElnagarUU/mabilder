@@ -117,7 +117,7 @@ this: `EMAIL_FROM="Bochke <hello@mail.example.com>"`.
 | "The service is busy" on every page | The app cannot reach the database: check Network Access in Atlas and the password in `MONGODB_URL`. |
 | Dashboard pages take more than a second | The database is far from the server: choose an Atlas region next to it. |
 | "This store isn't open yet" | The seller has not published the store. |
-| Uploading photos is not available | One of the six `S3_` values is empty. |
+| Uploading photos is not available | An `S3_` value is empty. `docker compose logs app` names it: "Photo uploads are off. Empty in the server settings: …". After changing `.env` run `docker compose up -d --no-build`; a plain restart keeps the old values. |
 | Emails do not arrive | `docker compose logs app`. The domain in `EMAIL_FROM` must be verified in Resend. |
 | Sign-in fails | `NEXT_PUBLIC_APP_URL` must be the exact address in the browser. Build again after a change. |
 | A store shows the app's page | The web server does not pass the `Host` header. |

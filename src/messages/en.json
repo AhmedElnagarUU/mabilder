@@ -307,13 +307,14 @@
     "tooMany": "Only {max} more photos fit. The extra files were skipped.",
     "progressAria": "Upload progress",
     "uploading": "Uploading…",
-    "hint": "JPG, PNG or WebP, up to 8 MB.",
+    "hint": "JPG, PNG or WebP, up to 25 MB. We make large photos smaller for you.",
     "errors": {
       "invalid_type": "Choose a JPG, PNG or WebP image.",
-      "too_large": "This image is larger than 8 MB.",
-      "uploads_unavailable": "Uploading photos is not available right now. You can paste an image link instead.",
+      "too_large": "This photo is too large. Choose one under 25 MB.",
+      "uploads_unavailable": "Photo uploads are not switched on for this website yet. Paste an image link instead, or try again later.",
       "subscription_required": "Your free trial has ended. Subscribe to keep adding photos.",
-      "generic": "The photo could not be uploaded. Please try again."
+      "generic": "The photo could not be uploaded. Please try again.",
+      "not_stored": "The photo was not saved. Check your internet connection, then try again."
     }
   },
   "notifications": {

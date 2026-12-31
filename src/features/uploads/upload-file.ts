@@ -1,5 +1,6 @@
 import { shrinkImage } from "./shrink-image";
 import {
+  MAX_PICKED_BYTES,
   MAX_UPLOAD_BYTES,
   uploadContentTypes,
   type UploadContentType,
@@ -12,6 +13,7 @@ export type UploadFailure =
   | "too_large"
   | "uploads_unavailable"
   | "subscription_required"
+  | "not_stored"
   | "generic";
 
 export type UploadOutcome = { publicUrl: string } | { failure: UploadFailure };
@@ -25,7 +27,7 @@ export function checkFile(file: File): UploadFailure | null {
     return "invalid_type";
   }
 
-  return file.size < 1 || file.size > MAX_UPLOAD_BYTES ? "too_large" : null;
+  return file.size < 1 || file.size > MAX_PICKED_BYTES ? "too_large" : null;
 }
 
 function failureOfStatus(status: number): UploadFailure {
@@ -85,6 +87,12 @@ export async function uploadImage(
   }
 
   const photo = prepared ? file : await shrinkImage(slotId, file);
+
+  // It could not be made smaller, for example because the browser cannot open it.
+  if (photo.size > MAX_UPLOAD_BYTES) {
+    return { failure: "too_large" };
+  }
+
   const grant = await requestGrant(slotId, photo);
 
   if (typeof grant === "string") {
@@ -93,5 +101,5 @@ export async function uploadImage(
 
   return (await putFile(grant.uploadUrl, photo, onProgress))
     ? { publicUrl: grant.publicUrl }
-    : { failure: "generic" };
+    : { failure: "not_stored" };
 }

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createUploadUrl } from "../../src/features/uploads/s3";
+import { createUploadUrl, missingS3Settings, readS3Config } from "../../src/features/uploads/s3";
 import { fitInside } from "../../src/features/uploads/shrink-image";
 import { buildPublicUrl, createUploadGrant } from "../../src/features/uploads/service";
+import { checkFile } from "../../src/features/uploads/upload-file";
 import { MAX_UPLOAD_BYTES, uploadRequestSchema } from "../../src/features/uploads/types";
 
 const validRequest = { slotId: "products", contentType: "image/png", size: 1024 };
@@ -92,4 +93,25 @@ test("U2: photos shrink to the longest side, keep their shape and never grow", (
   assert.deepEqual(fitInside({ width: 3000, height: 4000 }, 1600), { width: 1200, height: 1600 });
   assert.deepEqual(fitInside({ width: 800, height: 600 }, 1600), { width: 800, height: 600 });
   assert.deepEqual(fitInside({ width: 9000, height: 2 }, 1600), { width: 1600, height: 1 });
+});
+
+test("U3: a large phone photo may be picked, because it is made smaller before it is sent", () => {
+  const photo = (size: number, type = "image/jpeg") => ({ size, type }) as File;
+
+  assert.equal(checkFile(photo(12 * 1024 * 1024)), null);
+  assert.equal(checkFile(photo(26 * 1024 * 1024)), "too_large");
+  assert.equal(checkFile(photo(0)), "too_large");
+  assert.equal(checkFile(photo(1000, "image/heic")), "invalid_type");
+});
+
+test("U3: the server can name the empty photo settings", () => {
+  const { S3_BUCKET } = process.env;
+  process.env.S3_BUCKET = "";
+
+  try {
+    assert.deepEqual(missingS3Settings(), ["S3_BUCKET"]);
+    assert.equal(readS3Config(), null);
+  } finally {
+    process.env.S3_BUCKET = S3_BUCKET;
+  }
 });

@@ -14,12 +14,21 @@ export type S3Config = {
 
 export type UploadUrlSigner = (key: string, contentType: string, size: number) => Promise<string>;
 
+const requiredSettings = [
+  "S3_REGION",
+  "S3_BUCKET",
+  "S3_ACCESS_KEY_ID",
+  "S3_SECRET_ACCESS_KEY",
+  "S3_PUBLIC_BASE_URL",
+] as const;
+
+// The names of the settings that are empty. Their values are never shown or logged.
+export function missingS3Settings(): string[] {
+  return requiredSettings.filter((name) => !process.env[name]);
+}
+
 export function readS3Config(): S3Config | null {
-  const region = process.env.S3_REGION;
-  const bucket = process.env.S3_BUCKET;
-  const accessKeyId = process.env.S3_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
-  const publicBaseUrl = process.env.S3_PUBLIC_BASE_URL;
+  const [region, bucket, accessKeyId, secretAccessKey, publicBaseUrl] = requiredSettings.map((name) => process.env[name]);
 
   if (!region || !bucket || !accessKeyId || !secretAccessKey || !publicBaseUrl) {
     return null;

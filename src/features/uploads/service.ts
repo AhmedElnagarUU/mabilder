@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { requireAccess } from "../billing/require-access";
 import { getOwnerStore } from "../stores/service";
-import { createUploadUrl, readS3Config, type UploadUrlSigner } from "./s3";
+import { createUploadUrl, missingS3Settings, readS3Config, type UploadUrlSigner } from "./s3";
 import type { UploadContentType, UploadGrant, UploadRequest, UploadSlotId } from "./types";
 export type UploadResult =
   | ({ ok: true } & UploadGrant)
@@ -73,6 +73,7 @@ export async function requestUpload(ownerId: string, request: UploadRequest): Pr
   const config = readS3Config();
 
   if (!config) {
+    console.error(`Photo uploads are off. Empty in the server settings: ${missingS3Settings().join(", ")}.`);
     return { ok: false, code: "uploads_unavailable" };
   }
 

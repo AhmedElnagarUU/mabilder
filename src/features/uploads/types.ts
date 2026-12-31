@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+// What the owner may pick: large phone photos are made smaller before they are sent.
+export const MAX_PICKED_BYTES = 25 * 1024 * 1024;
 
 export const uploadContentTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 export const uploadSlotIds = ["payments", "products"] as const;

@@ -39,8 +39,6 @@ export function ImageUploadButton({
   const [skipped, setSkipped] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const unavailable = items.some((item) => item.failure === "uploads_unavailable");
-
   function updateItem(index: number, change: Partial<UploadItem>): void {
     setItems((current) =>
       current.map((item, itemIndex) => (itemIndex === index ? { ...item, ...change } : item)),
@@ -108,7 +106,7 @@ export function ImageUploadButton({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        disabled={disabled || busy || unavailable || (multiple && maxFiles < 1)}
+        disabled={disabled || busy || (multiple && maxFiles < 1)}
         className={buttonClass("secondary", "sm", "gap-1.5")}
       >
         <Icon name="image" className="h-3.5 w-3.5" />
