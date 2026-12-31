@@ -58,8 +58,8 @@ another app in the same one could mix its users with ours.
 ## 3. Start, and later update
 
 **With the ready image.** Every push to `main` builds the image and sends it to Docker Hub
-(`.github/workflows/docker.yml`). GitHub needs one repository secret for it: `DOCKER_HUB_TOKEN`
-(or `DOCKER_CLI_ACCESS_TOKEN`), a Docker Hub access token that can read and write. The two public addresses are in that file. The server only
+(`.github/workflows/docker.yml`). GitHub needs one repository secret for it: `DOCKERHUB_TOKEN`,
+a Docker Hub access token that can read and write. The two public addresses are in that file. The server only
 needs `compose.yaml` and `.env` with `APP_IMAGE=ahmedooelnagar/bochke:latest`:
 
 ```bash
