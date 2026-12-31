@@ -201,6 +201,18 @@ const templates: Templates = {
       path: "/dashboard/inbox",
     }),
   },
+  order_received: {
+    en: ({ number, customerName, total }) => ({
+      subject: `New order #${number}`,
+      body: `${customerName} placed an order for ${total}. Open your orders to confirm it.`,
+      path: "/shop/orders",
+    }),
+    ar: ({ number, customerName, total }) => ({
+      subject: `طلب جديد رقم ${number}`,
+      body: `طلب ${customerName} منتجات بقيمة ${total}. افتح الطلبات لتأكيده.`,
+      path: "/shop/orders",
+    }),
+  },
 };
 
 function appUrl(locale: NotificationLocale, path: string): string {

@@ -34,6 +34,10 @@ export async function POST(request: Request) {
       return Response.json({ error: "Site not found.", code: "site_not_found" }, { status: 404 });
     }
 
+    if (result.code === "store_not_found") {
+      return Response.json({ error: "Store not found.", code: "store_not_found" }, { status: 404 });
+    }
+
     return Response.json(
       { error: "Uploads are not available.", code: "uploads_unavailable" },
       { status: 503 },

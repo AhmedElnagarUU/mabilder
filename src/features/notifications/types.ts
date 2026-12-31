@@ -13,6 +13,7 @@ export const NOTIFICATION_TYPES = [
   "feedback_received",
   "feedback_replied",
   "inquiry_received",
+  "order_received",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -45,6 +46,12 @@ export const notificationParamSchemas = {
   feedback_received: z.object({ userName: shortText }),
   feedback_replied: z.object({ reply: z.string().min(1).max(2000) }),
   inquiry_received: z.object({ name: shortText, kind: z.enum(["quote", "visit", "review"]).default("quote") }),
+  order_received: z.object({
+    number: z.number().int().min(1),
+    customerName: shortText,
+    // Already formatted with the store's currency.
+    total: shortText,
+  }),
 } satisfies Record<NotificationType, z.ZodType>;
 
 export type NotificationParams = {

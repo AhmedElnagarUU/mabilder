@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { changedFields } from "../../src/features/shop/changed-fields";
+import { nextStep } from "../../src/features/shop/next-step";
+import { readProductDraft, toProductDraft } from "../../src/features/shop/product-draft";
+import { toErrorCode, toFieldNames } from "../../src/features/shop/request";
+import { readSettingsDraft, toSettingsDraft } from "../../src/features/shop/settings-draft";
+import { countByStatus, filterOrders } from "../../src/features/shop/status-counts";
+import { usedCategories } from "../../src/features/shop/used-categories";
+import type { Store } from "../../src/features/stores/types";
+
+const store: Store = {
+  id: "s1",
+  ownerId: "u1",
+  slug: "nour",
+  name: "Nour",
+  category: "fashion",
+  locale: "en",
+  currency: "EGP",
+  whatsapp: "+201012345678",
+  style: "atelier",
+  accent: null,
+  headline: "",
+  tagline: "",
+  coverUrl: null,
+  deliveryFee: 5000,
+  published: false,
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
+test("the next step follows the store state", () => {
+  assert.equal(nextStep(false, []), "add_product");
+  assert.equal(nextStep(true, []), "add_product");
+  assert.equal(nextStep(false, [{ active: false }]), "show_product");
+  assert.equal(nextStep(false, [{ active: true }]), "publish");
+  assert.equal(nextStep(true, [{ active: true }]), "share");
+});
+
+test("only changed fields are kept", () => {
+  assert.deepEqual(changedFields({ a: 1, b: "x", c: null }, { a: 1, b: "y", c: null }), { b: "y" });
+});
+
+test("settings send only what changed, converted for the API", () => {
+  const draft = toSettingsDraft(store);
+  assert.deepEqual(readSettingsDraft(store, draft), { ok: true, changes: {} });
+  assert.deepEqual(readSettingsDraft(store, { ...draft, deliveryFee: "", headline: "Hi" }), {
+    ok: true,
+    changes: { deliveryFee: 0, headline: "Hi" },
+  });
+  assert.deepEqual(readSettingsDraft(store, { ...draft, deliveryFee: "abc" }), {
+    ok: false,
+    fields: ["deliveryFee"],
+  });
+});
+
+test("a product draft becomes minor units or names the wrong fields", () => {
+  const draft = { ...toProductDraft(null, "EGP"), name: "Dress", price: "١٢٠", photos: ["https://x.test/a.jpg"] };
+  const read = readProductDraft(draft, "EGP");
+  assert.ok(read.ok);
+  assert.equal(read.input.price, 12000);
+  assert.equal(read.input.oldPrice, null);
+
+  const bad = readProductDraft({ ...draft, price: "", oldPrice: "no", photos: [] }, "EGP");
+  assert.ok(!bad.ok);
+  assert.deepEqual([...bad.fields].sort(), ["oldPrice", "photos", "price"]);
+});
+
+test("orders are counted and filtered by status", () => {
+  const orders = [{ status: "new" }, { status: "new" }, { status: "cancelled" }] as const;
+  const counts = countByStatus([...orders]);
+  assert.equal(counts.all, 3);
+  assert.equal(counts.new, 2);
+  assert.equal(counts.shipped, 0);
+  assert.equal(filterOrders([...orders], "cancelled").length, 1);
+});
+
+test("API errors are reduced to known codes and field names", () => {
+  assert.equal(toErrorCode("slug_taken"), "slug_taken");
+  assert.equal(toErrorCode("boom"), "default");
+  assert.deepEqual(toFieldNames([{ path: "photos.0" }, { path: "name" }]), ["photos", "name"]);
+});
+
+test("used categories are listed once", () => {
+  assert.deepEqual(usedCategories([{ category: "a" }, { category: "" }, { category: "a" }]), ["a"]);
+});

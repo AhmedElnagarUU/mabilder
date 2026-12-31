@@ -1,0 +1,160 @@
+import { requireAccess } from "../billing/require-access";
+import { clearStoreCache } from "../stores/cache";
+import { getOwnerStore, invalidFromZod, type InvalidResult } from "../stores/service";
+import type { Store } from "../stores/types";
+import {
+  decrementStock,
+  deleteProductRecord,
+  existsActiveProduct,
+  findActiveProductsById,
+  findProduct,
+  findProducts,
+  incrementStock,
+  insertProduct,
+  updateProductRecord,
+} from "./repository";
+import { productInputSchema, stockBeforeSchema, type Product, type PublicProduct } from "./types";
+
+export type ProductResult<Value> =
+  | { ok: true; value: Value }
+  | { ok: false; code: "store_not_found" | "product_not_found" }
+  | InvalidResult;
+
+const storeNotFound = { ok: false, code: "store_not_found" } as const;
+const productNotFound = { ok: false, code: "product_not_found" } as const;
+
+export async function getOwnerProducts(
+  ownerId: string,
+): Promise<{ store: Store; products: Product[] } | null> {
+  const store = await getOwnerStore(ownerId);
+  return store ? { store, products: await findProducts(store.id) } : null;
+}
+
+export async function getOwnerProduct(ownerId: string, productId: string): Promise<Product | null> {
+  const store = await getOwnerStore(ownerId);
+  return store ? findProduct(store.id, productId) : null;
+}
+
+export async function createProduct(ownerId: string, body: unknown): Promise<ProductResult<Product>> {
+  await requireAccess(ownerId);
+
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return storeNotFound;
+  }
+
+  const parsed = productInputSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  const product = await insertProduct(store.id, parsed.data);
+  clearStoreCache(store.slug);
+
+  return { ok: true, value: product };
+}
+
+function splitStockBefore(body: unknown): { stockBefore: unknown; fields: unknown } {
+  if (typeof body !== "object" || body === null) {
+    return { stockBefore: undefined, fields: body };
+  }
+
+  const { stockBefore, ...fields } = body as Record<string, unknown>;
+  return { stockBefore, fields };
+}
+
+export async function updateProduct(
+  ownerId: string,
+  productId: string,
+  body: unknown,
+): Promise<ProductResult<Product>> {
+  await requireAccess(ownerId);
+
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return productNotFound;
+  }
+
+  const { stockBefore, fields } = splitStockBefore(body);
+  const parsed = productInputSchema.safeParse(fields);
+  const before = stockBeforeSchema.safeParse(stockBefore);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  if (!before.success) {
+    return invalidFromZod(before.error);
+  }
+
+  const product = await updateProductRecord(store.id, productId, parsed.data, before.data);
+
+  if (!product) {
+    return productNotFound;
+  }
+
+  clearStoreCache(store.slug);
+
+  return { ok: true, value: product };
+}
+
+export async function deleteProduct(ownerId: string, productId: string): Promise<ProductResult<true>> {
+  await requireAccess(ownerId);
+
+  const store = await getOwnerStore(ownerId);
+
+  if (!store || !(await deleteProductRecord(store.id, productId))) {
+    return productNotFound;
+  }
+
+  clearStoreCache(store.slug);
+
+  return { ok: true, value: true };
+}
+
+export function hasActiveProducts(storeId: string): Promise<boolean> {
+  return existsActiveProduct(storeId);
+}
+
+// Fields are listed one by one so a new product field is never published by accident.
+function toPublicProduct(product: Product): PublicProduct {
+  return {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    price: product.price,
+    oldPrice: product.oldPrice,
+    sizes: product.sizes,
+    category: product.category,
+    photos: product.photos,
+    soldOut: product.stock === 0,
+  };
+}
+
+export async function listPublicProducts(storeId: string): Promise<PublicProduct[]> {
+  const products = await findProducts(storeId, { active: true });
+  return products.map(toPublicProduct);
+}
+
+export function findOrderableProducts(storeId: string, ids: string[]): Promise<Product[]> {
+  return findActiveProductsById(storeId, ids);
+}
+
+export function reserveStock(
+  storeId: string,
+  productId: string,
+  quantity: number,
+): Promise<{ remaining: number } | null> {
+  return decrementStock(storeId, productId, quantity);
+}
+
+export function returnStock(
+  storeId: string,
+  productId: string,
+  quantity: number,
+): Promise<{ remaining: number } | null> {
+  return incrementStock(storeId, productId, quantity);
+}

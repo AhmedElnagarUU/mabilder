@@ -36,7 +36,16 @@ export type IconName =
   | "alert"
   | "bell"
   | "upgrade"
-  | "inbox";
+  | "inbox"
+  | "bag"
+  | "tag"
+  | "store"
+  | "truck"
+  | "whatsapp"
+  | "share"
+  | "copy"
+  | "camera"
+  | "receipt";
 
 const paths: Record<IconName, ReactNode> = {
   spark: (
@@ -215,6 +224,64 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M22 12h-6l-2 3h-4l-2-3H2" />
       <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M5 8h14l1 12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
+      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" />
+      <circle cx="8" cy="8" r="1.4" />
+    </>
+  ),
+  store: (
+    <>
+      <path d="M4 10v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10" />
+      <path d="M3 8l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" />
+      <path d="M10 21v-6h4v6" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2 6h12v10H2zM14 10h4l4 3v3h-8" />
+      <circle cx="6" cy="18" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </>
+  ),
+  whatsapp: (
+    <>
+      <path d="M3 21l1.6-4.7A9 9 0 1 1 8 19.5Z" />
+      <path d="M9 8.5c-.5 3 3.5 7 6.5 6.500l.5-1.800-2.300-1-1 1c-1.200-.5-2.200-1.500-2.700-2.700l1-1-1-2.300Z" />
+    </>
+  ),
+  share: (
+    <>
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.600 10.500 6.800-4M8.600 13.500l6.800 4" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M3 8a1 1 0 0 1 1-1h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+      <circle cx="12" cy="13" r="3.500" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M5 3h14v18l-2.300-1.500L14.300 21 12 19.500 9.700 21l-2.400-1.500L5 21Z" />
+      <path d="M9 8h6M9 12h6M9 16h3" />
     </>
   ),
 };

@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Website Studio",
+    "appName": "BOCHKE",
     "appDescription": "Describe a business, generate six pages with AI, then edit every word and image visually.",
     "language": "العربية",
     "switchLanguage": "Switch to Arabic",
@@ -12,8 +12,8 @@
   },
   "landing": {
     "meta": {
-      "title": "Website Studio — Websites for firms that build",
-      "description": "Website Studio builds complete websites for architecture, interior design and construction firms — written by AI from your real projects, in English, Arabic, or both."
+      "title": "BOCHKE — Websites for firms that build",
+      "description": "BOCHKE builds complete websites for architecture, interior design and construction firms — written by AI from your real projects, in English, Arabic, or both."
     },
     "nav": {
       "main": "Main navigation",
@@ -69,7 +69,7 @@
       "contracting": "Contracting"
     },
     "orbit": {
-      "aria": "What Website Studio is",
+      "aria": "What BOCHKE is",
       "copy": "One short brief becomes a complete website — written by AI, built around your real projects, in English, Arabic, or both.",
       "aiWritten": "AI-written",
       "factsOnly": "Your facts only",
@@ -80,7 +80,7 @@
       "titleLine2": "that build things —",
       "titleLine3": "architecture, interiors",
       "titleAccent": "and construction.",
-      "body": "Tell us about your business and add what you already have: projects, services, years of experience. Website Studio writes the words, picks the sections that fit, and leaves out anything you didn't give it. No empty pages. No invented numbers.",
+      "body": "Tell us about your business and add what you already have: projects, services, years of experience. BOCHKE writes the words, picks the sections that fit, and leaves out anything you didn't give it. No empty pages. No invented numbers.",
       "link": "See how it works"
     },
     "how": {
@@ -197,7 +197,7 @@
       }
     },
     "stats": {
-      "aria": "Website Studio in numbers",
+      "aria": "BOCHKE in numbers",
       "trial": "15 days",
       "trialLabel": "Free trial, no card",
       "languages": "2",
@@ -234,7 +234,7 @@
       "templates": "Templates",
       "dashboard": "Dashboard",
       "startTrial": "Start free trial",
-      "copyright": "© 2026 Website Studio",
+      "copyright": "© 2026 BOCHKE",
       "legalAria": "Language"
     }
   },
@@ -571,6 +571,10 @@
       "inquiry_received": {
         "title": "{kind, select, visit {New site visit request} review {New review waiting for your approval} other {New request from your website}}",
         "body": "{kind, select, visit {{name} asked for a site visit. Open your inbox to call them back.} review {{name} left a review on your website. Approve it in your inbox to show it.} other {{name} sent you a request. Open your inbox to call them back.}}"
+      },
+      "order_received": {
+        "title": "New order #{number}",
+        "body": "{customerName} placed an order for {total}."
       }
     }
   },
@@ -1463,6 +1467,383 @@
       "invalid": "This template cannot be applied. Please try another one.",
       "subscriptionRequired": "Your trial has ended. Subscribe to keep editing your website.",
       "failed": "We could not change the template. Please try again."
+    }
+  },
+  "shop": {
+    "meta": {
+      "description": "Manage your store from your phone.",
+      "home": "Home",
+      "create": "Create your store",
+      "products": "Products",
+      "productNew": "Add a product",
+      "productEdit": "Edit product",
+      "orders": "Orders",
+      "settings": "My store"
+    },
+    "nav": {
+      "label": "Main menu",
+      "home": "Home",
+      "orders": "Orders",
+      "add": "Add",
+      "products": "Products",
+      "store": "My store",
+      "newOrders": "{count, plural, one {# new order} other {# new orders}}"
+    },
+    "common": {
+      "loadFailed": "We could not load this page. Please try again.",
+      "loading": "Loading…",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "cancel": "Cancel",
+      "back": "Back"
+    },
+    "errors": {
+      "store_exists": "You already have a store.",
+      "store_not_found": "We could not find your store.",
+      "slug_taken": "This store address is already used. Try another.",
+      "slug_reserved": "This store address is not allowed. Try another.",
+      "no_products": "Add a product that customers can see before publishing.",
+      "product_not_found": "This product no longer exists.",
+      "order_not_found": "This order no longer exists.",
+      "invalid_status": "This order was already changed. We updated the list.",
+      "subscription_required": "Your free trial has ended. Subscribe to keep editing.",
+      "invalid_request": "Please check the information and try again.",
+      "database_unavailable": "The service is busy right now. Try again in a minute.",
+      "unauthorized": "Please sign in again.",
+      "default": "Something went wrong. Please try again.",
+      "goToPlan": "See plans"
+    },
+    "fieldErrors": {
+      "name": "Write a name (at least 2 letters for a store).",
+      "category": "Choose one.",
+      "whatsapp": "Write a correct phone number, with the country code outside Egypt.",
+      "photos": "Add at least one photo (8 at most).",
+      "price": "Write a price above zero.",
+      "stock": "Write how many you have (0 or more).",
+      "oldPrice": "The old price must be higher than the price.",
+      "sizes": "Check the sizes (15 at most, each once).",
+      "description": "The description is too long.",
+      "active": "Choose whether to show the product.",
+      "style": "Choose a look.",
+      "accent": "Choose a colour.",
+      "headline": "The title is too long.",
+      "tagline": "The text is too long.",
+      "coverUrl": "Use a correct image link.",
+      "deliveryFee": "Write the delivery price as a number.",
+      "slug": "Use 3 to 40 English letters, numbers or dashes."
+    },
+    "categories": {
+      "fashion": "Fashion",
+      "beauty": "Beauty",
+      "other": "Other"
+    },
+    "currencies": {
+      "EGP": "EGP",
+      "SAR": "SAR",
+      "AED": "AED",
+      "KWD": "KWD",
+      "USD": "USD"
+    },
+    "styles": {
+      "label": "Store look",
+      "atelier": {
+        "name": "Atelier",
+        "description": "Warm, calm and elegant."
+      },
+      "pop": {
+        "name": "Pop",
+        "description": "Bright, bold and fun."
+      },
+      "noir": {
+        "name": "Noir",
+        "description": "Dark and luxurious."
+      }
+    },
+    "create": {
+      "title": "Create your store",
+      "step": "Step {step} of 2",
+      "name": "Store name",
+      "namePlaceholder": "For example: Nour Boutique",
+      "category": "What do you sell?",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "Customers will message you here.",
+      "language": "Store language",
+      "languages": {
+        "en": "English",
+        "ar": "العربية"
+      },
+      "currency": "Currency",
+      "pickStyle": "Pick a look for your store",
+      "next": "Next",
+      "create": "Create my store",
+      "creating": "Creating…"
+    },
+    "home": {
+      "title": "Home",
+      "greeting": "Hello, {name}",
+      "publishing": "Publishing…",
+      "newOrders": "New orders",
+      "productsLive": "Products shown",
+      "soldOut": "Sold out",
+      "latestOrders": "Latest orders",
+      "seeAll": "See all",
+      "noOrders": "No orders yet. They will show up here.",
+      "steps": {
+        "add_product": {
+          "title": "Add your first product",
+          "body": "A photo and a price are enough to start.",
+          "action": "Add a product"
+        },
+        "show_product": {
+          "title": "Show a product",
+          "body": "All your products are hidden. Show one to publish your store.",
+          "action": "My products"
+        },
+        "publish": {
+          "title": "Publish your store",
+          "body": "Your products are ready. Let customers see them.",
+          "action": "Publish now"
+        },
+        "share": {
+          "title": "Share your store link",
+          "body": "Put it on Instagram and WhatsApp to get orders."
+        }
+      }
+    },
+    "share": {
+      "copy": "Copy link",
+      "copied": "Copied",
+      "share": "Share",
+      "copyFailed": "Could not copy. Press and hold the link to copy it."
+    },
+    "products": {
+      "title": "Products",
+      "empty": "No products yet. Take a photo of your first one.",
+      "addFirst": "Add a product",
+      "hidden": "Hidden",
+      "soldOut": "Sold out",
+      "stock": "{count} in stock"
+    },
+    "form": {
+      "titleNew": "Add a product",
+      "titleEdit": "Edit product",
+      "photos": "Photos",
+      "name": "Product name",
+      "price": "Price ({currency})",
+      "stock": "How many",
+      "moreDetails": "More details",
+      "oldPrice": "Price before discount",
+      "oldPriceHint": "Leave empty if there is no discount.",
+      "sizes": "Sizes",
+      "otherSize": "Another size",
+      "addSize": "Add",
+      "category": "Group",
+      "categoryPlaceholder": "For example: Dresses",
+      "description": "Description",
+      "visible": "Show in my store",
+      "visibleHint": "Turn off to hide it from customers.",
+      "save": "Save product",
+      "delete": "Delete product",
+      "deleteTitle": "Delete this product?",
+      "deleteBody": "This cannot be undone."
+    },
+    "photos": {
+      "linkPlaceholder": "Or paste an image link",
+      "linkLabel": "Image link",
+      "add": "Add",
+      "main": "Main",
+      "moveEarlier": "Move earlier",
+      "moveLater": "Move later",
+      "remove": "Remove photo",
+      "full": "You added {max} photos, the most allowed."
+    },
+    "orders": {
+      "title": "Orders",
+      "filterLabel": "Show orders by status",
+      "empty": "No orders yet. Share your store link to get your first one.",
+      "emptyFilter": "No orders here.",
+      "size": "Size {size}",
+      "quantity": "Quantity {count}",
+      "address": "Address and details",
+      "note": "Note: {note}",
+      "delivery": "Delivery: {amount}",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "cancelTitle": "Cancel order #{number}?",
+      "cancelBody": "The items go back to your stock. This cannot be undone.",
+      "status": {
+        "all": "All",
+        "new": "New",
+        "confirmed": "Confirmed",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "move": {
+        "confirmed": "Confirm order",
+        "shipped": "Mark as shipped",
+        "delivered": "Mark as delivered",
+        "cancelled": "Cancel order"
+      }
+    },
+    "settings": {
+      "title": "My store",
+      "published": "Store is published",
+      "publishedOn": "Customers can see it and order.",
+      "publishedOff": "Only you know about it. Customers cannot open it yet.",
+      "look": "Look",
+      "style": "Store look",
+      "accent": "Main colour",
+      "noAccent": "None",
+      "headline": "Big title",
+      "headlineHint": "Leave empty to use a ready text.",
+      "tagline": "Short text under the title",
+      "cover": "Main photo",
+      "removeCover": "Remove photo",
+      "details": "Store details",
+      "name": "Store name",
+      "category": "What do you sell?",
+      "whatsapp": "WhatsApp number",
+      "deliveryFee": "Delivery price ({currency})",
+      "deliveryFeeHint": "Write 0 for free delivery.",
+      "address": "Store address",
+      "addressHint": "This is part of your store link. Old links stop working if you change it.",
+      "account": "Account",
+      "plan": "Plan and payment",
+      "accents": {
+        "0": "Terracotta",
+        "1": "Rose",
+        "2": "Purple",
+        "3": "Blue",
+        "4": "Green",
+        "5": "Gold"
+      }
+    }
+  },
+  "storefront": {
+    "nav": {
+      "cartCount": "Cart, {count, plural, =0 {empty} one {# item} other {# items}}",
+      "whatsapp": "Message us on WhatsApp"
+    },
+    "fallback": {
+      "fashion": {
+        "headline": "Wear what feels like you",
+        "tagline": "Browse the collection and order in a few taps."
+      },
+      "beauty": {
+        "headline": "A little care, every day",
+        "tagline": "Choose your favourites and order in a few taps."
+      },
+      "other": {
+        "headline": "Find something you love",
+        "tagline": "Browse our products and order in a few taps."
+      }
+    },
+    "banner": {
+      "shop": "Shop now"
+    },
+    "catalog": {
+      "title": "Products",
+      "all": "All",
+      "categories": "Categories",
+      "emptyTitle": "Nothing here yet",
+      "emptyText": "Message us to ask what is available.",
+      "emptyAction": "Ask on WhatsApp"
+    },
+    "product": {
+      "soldOut": "Sold out",
+      "off": "{percent}% off",
+      "oldPrice": "Old price:",
+      "size": "Size",
+      "chooseSize": "Choose a size first.",
+      "quantity": "Quantity",
+      "increase": "One more",
+      "decrease": "One less",
+      "add": "Add to cart",
+      "added": "Added to your cart",
+      "viewCart": "View cart",
+      "cartFull": "Your cart is full. Order these first.",
+      "back": "All products",
+      "gallery": "Product photos",
+      "photo": "{name}, photo {number} of {total}",
+      "description": "Details",
+      "more": "More to see"
+    },
+    "info": {
+      "label": "Ordering",
+      "delivery": "Delivery",
+      "deliveryFee": "{fee} per order",
+      "freeDelivery": "Free delivery",
+      "cod": "Cash on delivery",
+      "codText": "Pay when your order arrives.",
+      "questions": "Questions?",
+      "questionsAction": "Chat with us on WhatsApp"
+    },
+    "footer": {
+      "madeWith": "Made with BOCHKE"
+    },
+    "cart": {
+      "title": "Your cart",
+      "loading": "Loading your cart…",
+      "emptyTitle": "Your cart is empty",
+      "emptyText": "Add something you like and it will wait for you here.",
+      "browse": "Browse products",
+      "dropped": "Some items are no longer available, so we removed them from your cart.",
+      "size": "Size: {size}",
+      "remove": "Remove",
+      "removeItem": "Remove {name}",
+      "soldOut": "Sold out. Remove it to continue.",
+      "notEnough": "Not enough left. Lower the quantity or remove it.",
+      "removeSoldOut": "Remove the sold-out items to order.",
+      "subtotal": "Subtotal",
+      "delivery": "Delivery",
+      "free": "Free",
+      "total": "Total"
+    },
+    "checkout": {
+      "title": "Delivery details",
+      "name": "Full name",
+      "phone": "Phone number",
+      "city": "City",
+      "address": "Address",
+      "note": "Note (optional)",
+      "cod": "Cash on delivery",
+      "codText": "You pay when your order arrives.",
+      "submit": "Place order",
+      "sending": "Sending your order…",
+      "fieldErrors": {
+        "name": "Enter your name.",
+        "phone": "Enter a valid phone number.",
+        "city": "Enter your city.",
+        "address": "Enter your full address.",
+        "note": "Keep the note shorter."
+      },
+      "errors": {
+        "price_changed": "Some prices changed. Check the new total, then place your order again.",
+        "out_of_stock": "Some items ran out. Check the marked items, then try again.",
+        "rate_limited": "Too many orders in a short time. Please try again later.",
+        "invalid_request": "Please check your details and try again.",
+        "store_not_found": "This store is not taking orders right now.",
+        "network": "We could not reach the store. Check your connection and try again.",
+        "failed": "Something went wrong. Please try again."
+      }
+    },
+    "thanks": {
+      "title": "Thank you!",
+      "number": "Your order number is {number}",
+      "text": "The store will contact you to confirm delivery.",
+      "whatsapp": "Message us about your order",
+      "message": "Hello, I just placed order number {number}.",
+      "continue": "Continue shopping"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "This store or page is not available. Check the link and try again."
+    },
+    "meta": {
+      "description": "Shop {name} online. Cash on delivery.",
+      "cartTitle": "Cart · {name}"
     }
   }
 }

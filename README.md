@@ -1,4 +1,4 @@
-# nextbuilder
+# BOCHKE
 
 A website builder for architecture, interior design, decoration, and construction businesses.
 The customer describes their business, adds what they have (logo, projects, team, …), and gets

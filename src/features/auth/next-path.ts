@@ -1,6 +1,6 @@
-export const DEFAULT_NEXT_PATH = "/dashboard";
+export const DEFAULT_NEXT_PATH = "/shop";
 
-// Only same-site, locale-less paths ("/dashboard"), never "//host" or full URLs.
+// Only same-site, locale-less paths ("/shop"), never "//host" or full URLs.
 export function safeNextPath(value: unknown): string {
   if (
     typeof value !== "string" ||

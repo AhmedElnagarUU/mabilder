@@ -1,0 +1,157 @@
+import { randomUUID } from "node:crypto";
+import type { z } from "zod";
+import { isUserInactive } from "../auth/inactive";
+import { requireAccess } from "../billing/require-access";
+import { clearStoreCache } from "./cache";
+import {
+  findStoreByOwner,
+  findStoreBySlug,
+  incrementOrderCount,
+  insertStore,
+  updateStoreRecord,
+} from "./repository";
+import { isReservedSlug } from "./store-url";
+import { createStoreSchema, updateStoreSchema, type Store } from "./types";
+
+const MAX_SLUG_LENGTH = 40;
+const SUFFIX_LENGTH = 6;
+const SLUG_ATTEMPTS = 5;
+
+export type StoreIssue = { path: string; message: string };
+
+export type InvalidResult = { ok: false; code: "invalid_request"; errors: StoreIssue[] };
+
+export type StoreResult<Value> =
+  | { ok: true; value: Value }
+  | { ok: false; code: "store_not_found" | "store_exists" | "slug_taken" | "slug_reserved" | "no_products" }
+  | InvalidResult;
+
+export function toInvalid(errors: StoreIssue[]): InvalidResult {
+  return { ok: false, code: "invalid_request", errors };
+}
+
+export function invalidFromZod(error: z.ZodError): InvalidResult {
+  return toInvalid(
+    error.issues.map((issue) => ({ path: issue.path.join(".") || "request", message: issue.message })),
+  );
+}
+
+function toSlugBase(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function withSuffix(base: string): string {
+  const stem = base.slice(0, MAX_SLUG_LENGTH - SUFFIX_LENGTH).replace(/-+$/, "") || "store";
+  return `${stem}-${randomUUID().slice(0, SUFFIX_LENGTH - 1)}`;
+}
+
+function slugCandidate(name: string, attempt: number): string {
+  const base = toSlugBase(name);
+  const slug = base.slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
+  const hasOtherScript = /(?!\p{Script=Latin})\p{L}/u.test(name);
+  const usable = attempt === 0 && !hasOtherScript && slug.length >= 3 && !isReservedSlug(slug);
+
+  return usable ? slug : withSuffix(base);
+}
+
+export function getOwnerStore(ownerId: string): Promise<Store | null> {
+  return findStoreByOwner(ownerId);
+}
+
+// A missing, unpublished or deactivated owner's store does not exist for customers.
+export async function getPublishedStore(slug: string): Promise<Store | null> {
+  const store = await findStoreBySlug(slug);
+
+  if (!store?.published || (await isUserInactive(store.ownerId))) {
+    return null;
+  }
+
+  return store;
+}
+
+export async function createStore(ownerId: string, body: unknown): Promise<StoreResult<Store>> {
+  await requireAccess(ownerId);
+
+  if (await findStoreByOwner(ownerId)) {
+    return { ok: false, code: "store_exists" };
+  }
+
+  const parsed = createStoreSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt += 1) {
+    const created = await insertStore(ownerId, slugCandidate(parsed.data.name, attempt), parsed.data);
+
+    if (created === "store_exists") {
+      return { ok: false, code: "store_exists" };
+    }
+
+    if (created !== "slug_taken") {
+      // A "not found" page may already be cached for this address.
+      clearStoreCache(created.slug);
+      return { ok: true, value: created };
+    }
+  }
+
+  return { ok: false, code: "slug_taken" };
+}
+
+export async function updateStore(
+  ownerId: string,
+  body: unknown,
+  hasActiveProducts: (storeId: string) => Promise<boolean>,
+): Promise<StoreResult<Store>> {
+  await requireAccess(ownerId);
+
+  const store = await findStoreByOwner(ownerId);
+
+  if (!store) {
+    return { ok: false, code: "store_not_found" };
+  }
+
+  const parsed = updateStoreSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  const { slug, published } = parsed.data;
+
+  if (slug !== undefined && slug !== store.slug && isReservedSlug(slug)) {
+    return { ok: false, code: "slug_reserved" };
+  }
+
+  if (published && !store.published && !(await hasActiveProducts(store.id))) {
+    return { ok: false, code: "no_products" };
+  }
+
+  const updated = await updateStoreRecord(ownerId, parsed.data);
+
+  if (updated === "slug_taken") {
+    return { ok: false, code: "slug_taken" };
+  }
+
+  if (!updated) {
+    return { ok: false, code: "store_not_found" };
+  }
+
+  clearStoreCache(store.slug);
+
+  if (updated.slug !== store.slug) {
+    clearStoreCache(updated.slug);
+  }
+
+  return { ok: true, value: updated };
+}
+
+export function takeOrderNumber(storeId: string): Promise<number> {
+  return incrementOrderCount(storeId);
+}

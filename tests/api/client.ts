@@ -5,6 +5,7 @@ type RequestOptions = {
   method?: string;
   cookie?: string;
   body?: unknown;
+  headers?: Record<string, string>;
 };
 
 function getBaseUrl(): string {
@@ -19,7 +20,7 @@ function getBaseUrl(): string {
 
 function send(path: string, options: RequestOptions): Promise<Response> {
   const baseUrl = getBaseUrl();
-  const headers: Record<string, string> = { origin: baseUrl };
+  const headers: Record<string, string> = { origin: baseUrl, ...options.headers };
 
   if (options.cookie) {
     headers.cookie = options.cookie;
@@ -49,14 +50,21 @@ export function request(path: string, options: RequestOptions = {}): Promise<Res
 const RATE_LIMIT_RETRY_MS = 3_000;
 const RATE_LIMIT_ATTEMPTS = 6;
 
-// better-auth rate-limits sign-ups per IP and test files run in parallel, so wait and retry on 429.
+// better-auth rate-limits sign-ups per IP and test files run in parallel, so every test user gets an
+// address of its own. The retry stays for an unlucky repeat.
+function randomIp(): string {
+  const part = () => 1 + Math.floor(Math.random() * 250);
+  return `10.${part()}.${part()}.${part()}`;
+}
+
 async function sendSignUp(name: string): Promise<Response> {
   const body = { name, email: `q1-${randomUUID()}@test.local`, password: "q1-test-password" };
-  let response = await request("/api/auth/sign-up/email", { method: "POST", body });
+  const options = { method: "POST", body, headers: { "x-forwarded-for": randomIp() } };
+  let response = await request("/api/auth/sign-up/email", options);
 
   for (let attempt = 1; attempt < RATE_LIMIT_ATTEMPTS && response.status === 429; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_MS));
-    response = await request("/api/auth/sign-up/email", { method: "POST", body });
+    response = await request("/api/auth/sign-up/email", options);
   }
 
   return response;
