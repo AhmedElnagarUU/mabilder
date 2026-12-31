@@ -823,5 +823,173 @@
       "description": "Shop {name} online. Cash on delivery.",
       "cartTitle": "Cart · {name}"
     }
+  },
+  "agents": {
+    "meta": {
+      "connect": "Connect an AI agent",
+      "list": "AI agents",
+      "guide": "Run your store with an AI agent",
+      "description": "Connect Claude, ChatGPT or another AI agent to your BOCHKE store."
+    },
+    "links": {
+      "account": "AI agents",
+      "guide": "Use an AI agent"
+    },
+    "copy": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "failed": "Could not copy. Select the text and copy it yourself."
+    },
+    "connect": {
+      "eyebrow": "AI agent",
+      "title": "Allow this agent?",
+      "intro": "An app is asking to work on your store for you.",
+      "app": "App (name given by the app itself)",
+      "returnsTo": "After your answer you go to",
+      "account": "Signed in as",
+      "canTitle": "It can",
+      "canStore": "See and change your store and products",
+      "canOrders": "See orders, with customer names, phones and addresses",
+      "canStatus": "Change the status of orders",
+      "cannotTitle": "It cannot",
+      "cannotPayments": "Touch your plan or payments",
+      "cannotPassword": "See or change your password",
+      "cannotStores": "Reach other sellers’ stores",
+      "trust": "Allow only an app you know and started yourself.",
+      "allow": "Allow",
+      "deny": "Don't allow",
+      "failed": "Something went wrong. Start connecting again from your agent.",
+      "allowed": "Allowed. Go back to your agent. You can close this page.",
+      "denied": "Not allowed. Nothing was connected. You can close this page.",
+      "invalidTitle": "This link does not work",
+      "invalidIntro": "Nothing was connected.",
+      "invalidBody": "The connection request is not valid or is too old. Go back to your agent and connect again.",
+      "guide": "How to connect an agent"
+    },
+    "list": {
+      "title": "AI agents",
+      "subtitle": "Run your store by talking to your AI agent.",
+      "address": "Your agent address",
+      "step1": "Copy the address.",
+      "step2": "Add it in your AI agent as a connector (MCP).",
+      "step3": "Sign in to BOCHKE and press Allow.",
+      "guide": "Read the step-by-step guide",
+      "connected": "Connected agents",
+      "empty": "No agent is connected yet.",
+      "created": "Connected:",
+      "lastUsed": "Last used:",
+      "neverUsed": "Not used yet",
+      "remove": "Remove",
+      "removeTitle": "Remove this agent?",
+      "removeBody": "“{name}” will no longer reach your store. You can connect it again later.",
+      "cancel": "Cancel",
+      "removeFailed": "Could not remove the agent. Try again."
+    },
+    "guide": {
+      "back": "Back to the home page",
+      "title": "Run your store with an AI agent",
+      "what": {
+        "title": "What this is",
+        "body": "You can connect an AI agent, such as Claude or ChatGPT, to your store. Then you write what you want, and the agent does it. The connection uses a standard called MCP."
+      },
+      "before": {
+        "title": "Before you start",
+        "account": "You need a BOCHKE account.",
+        "address": "You need this address. Your agent asks for it."
+      },
+      "claude": {
+        "title": "Connect Claude",
+        "open": "In Claude, open Customize, then Connectors.",
+        "add": "Choose “Add custom connector”.",
+        "paste": "Paste the address and press Add.",
+        "connect": "Press Connect and sign in to BOCHKE.",
+        "allow": "Press Allow.",
+        "free": "The free Claude plan allows one custom connector."
+      },
+      "chatgpt": {
+        "title": "Connect ChatGPT",
+        "mode": "In ChatGPT settings, turn on developer mode (custom MCP apps).",
+        "add": "Add a new app and paste the address.",
+        "allow": "Sign in to BOCHKE and press Allow.",
+        "changes": "Only some ChatGPT plans have this, and menu names change. Check OpenAI’s help page.",
+        "help": "Open OpenAI’s help page (in English)"
+      },
+      "claudeCode": {
+        "title": "Connect Claude Code",
+        "intro": "Run this command in your terminal:",
+        "after": "Then type /mcp in Claude Code and sign in."
+      },
+      "cursor": {
+        "title": "Connect Cursor",
+        "intro": "Put this in the file .cursor/mcp.json:",
+        "after": "Then open Cursor settings and sign in when asked."
+      },
+      "vscode": {
+        "title": "Connect VS Code",
+        "intro": "Put this in the file .vscode/mcp.json:",
+        "after": "Then start the server in VS Code and sign in when asked."
+      },
+      "other": {
+        "title": "Any other agent",
+        "body": "It must support remote MCP over Streamable HTTP with OAuth sign-in. Add the address above, then sign in."
+      },
+      "examples": {
+        "title": "Things you can say",
+        "look": "“Show me my store.”",
+        "create": "“Create a store for my clothes. Ask me what you need.”",
+        "add": "“Add this dress. The price is 450 and I have 5.”",
+        "price": "“Change the price of the black bag to 300.”",
+        "orders": "“What new orders do I have?”",
+        "confirm": "“Confirm the order from Sara.”",
+        "fee": "“Set the delivery fee to 50.”",
+        "publish": "“Publish my store.”"
+      },
+      "can": {
+        "title": "What the agent can do",
+        "getStore": "See your store, your plan status and how many new orders you have.",
+        "createStore": "Create your store, if you have none.",
+        "updateStore": "Change store settings and delivery fee, publish or unpublish.",
+        "listProducts": "See your products, prices and stock.",
+        "addProduct": "Add a product.",
+        "updateProduct": "Change a product, or hide it.",
+        "deleteProduct": "Delete a product for good.",
+        "listOrders": "See your orders and customer details.",
+        "updateOrder": "Change an order status. Cancelling returns the stock.",
+        "photoLink": "Get a short-lived link to upload a photo."
+      },
+      "cannot": {
+        "title": "What it cannot do",
+        "payments": "It cannot touch your plan or payments.",
+        "password": "It cannot see or change your password.",
+        "stores": "It cannot reach other sellers’ stores.",
+        "deleteStore": "It cannot delete your store or your account."
+      },
+      "safety": {
+        "title": "Stay safe",
+        "trust": "Connect only agents you trust.",
+        "data": "The agent sees customer names, phones and addresses.",
+        "check": "Check before you publish or delete.",
+        "remove": "You can remove an agent at any time: open My store, then AI agents."
+      },
+      "problems": {
+        "title": "Problems and answers",
+        "signIn": {
+          "question": "The sign-in page opens again.",
+          "answer": "The connection ended or was removed. Sign in and press Allow again."
+        },
+        "trial": {
+          "question": "The agent can look but cannot change my store or products.",
+          "answer": "Your free trial has ended. Choose a plan, then try again."
+        },
+        "photos": {
+          "question": "A photo is not added.",
+          "answer": "The photo needs a public web address, or the agent must upload it with an upload link. Not every agent can upload files. You can also add the photo yourself in My store."
+        },
+        "address": {
+          "question": "The agent cannot reach the address.",
+          "answer": "The address must start with https and be online. A localhost address works only for agents on the same computer."
+        }
+      }
+    }
   }
 }

@@ -12,6 +12,7 @@ const productLinks = [
 
 export async function LandingFooter() {
   const t = await getTranslations("landing.footer");
+  const agents = await getTranslations("agents.links");
 
   return (
     <footer className="pb-[26px]">
@@ -57,6 +58,12 @@ export async function LandingFooter() {
                 className="text-[10.5px] text-[#96969d] transition-colors hover:text-[#f0f0ed]"
               >
                 {t("startTrial")}
+              </Link>
+              <Link
+                href="/help/ai-agents"
+                className="text-[10.5px] text-[#96969d] transition-colors hover:text-[#f0f0ed]"
+              >
+                {agents("guide")}
               </Link>
             </div>
           </div>

@@ -29,7 +29,8 @@ export function LocaleSwitcher({ className = "", beforeSwitch }: LocaleSwitcherP
     }
 
     startTransition(() => {
-      router.replace(pathname, { locale: nextLocale });
+      // The query is kept: the consent and sign-in pages depend on it.
+      router.replace(`${pathname}${window.location.search}`, { locale: nextLocale });
     });
   }
 

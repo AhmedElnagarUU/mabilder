@@ -1,0 +1,42 @@
+import type { StoreIssue } from "../../stores/service";
+import { appUrl } from "../urls";
+import { describeIssues, ToolRefusal } from "./tool";
+
+const failureSentence = {
+  store_not_found: "There is no store yet. Create one with create_store first.",
+  store_exists: "This account already has a store. Use get_store and update_store.",
+  slug_taken: "This store address is taken. Try another slug.",
+  slug_reserved: "This store address is reserved. Try another slug.",
+  no_products: "The store has no visible product. Add one with add_product, then publish.",
+  product_not_found: "Product not found. Call list_products to get the right id.",
+  order_not_found: "Order not found. Call list_orders to get the right id.",
+  invalid_status:
+    "The order cannot move to this status. Check its current status with list_orders: " +
+    "new > confirmed > shipped > delivered; cancel is possible until delivery.",
+  uploads_unavailable: "Photo uploads are not available. Ask the seller for a public photo address.",
+} as const;
+
+export function subscriptionSentence(): string {
+  return `The free trial has ended. Ask the seller to subscribe at ${appUrl()}/en/billing, then try again.`;
+}
+
+type Result<Value> =
+  | { ok: true; value: Value }
+  | { ok: false; code: keyof typeof failureSentence }
+  | { ok: false; code: "invalid_request"; errors: StoreIssue[] };
+
+export function refuse(code: keyof typeof failureSentence): never {
+  throw new ToolRefusal(failureSentence[code]);
+}
+
+export function unwrap<Value>(result: Result<Value>): Value {
+  if (result.ok) {
+    return result.value;
+  }
+
+  if (result.code === "invalid_request") {
+    throw new ToolRefusal(describeIssues(result.errors));
+  }
+
+  return refuse(result.code);
+}

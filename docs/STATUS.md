@@ -17,6 +17,8 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M3 | Mobile dashboard at `/shop` | done |
 | M4 | Hosting, stores domain, S3, email | needs the owner's accounts |
 | M5 | AI text and photos for stores | not started |
+| M7 | Sellers connect their own AI agent (MCP), with a guide page: `docs/store/MCP-PLAN.md` | done; not tried from the real Claude or ChatGPT apps |
+| M8 | Store design by AI agent, SEO, pixels: `docs/store/DESIGN-MARKETING-PLAN.md` | in progress |
 | M6 | Remove the website builder | done; the website parts of the admin area wait for the owner's permission |
 
 What is tested and what is not: `docs/store/TEST-PLAN.md`.

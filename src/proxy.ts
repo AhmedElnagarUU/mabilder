@@ -7,7 +7,7 @@ import { routing } from "./shared/i18n/routing";
 const intlMiddleware = createMiddleware(routing);
 
 const PROTECTED_PATH = new RegExp(
-  `^/(${routing.locales.join("|")})(/(?:billing|shop)(?:/.*)?)$`,
+  `^/(${routing.locales.join("|")})(/(?:billing|connect|shop)(?:/.*)?)$`,
 );
 
 function signInRedirect(request: NextRequest): NextResponse | null {

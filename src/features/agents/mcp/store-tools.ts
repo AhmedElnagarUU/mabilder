@@ -1,0 +1,125 @@
+import { z } from "zod";
+import { getUserAccess } from "../../billing/user-access";
+import { countNewOrders } from "../../orders/service";
+import { getOwnerProducts, hasActiveProducts } from "../../products/service";
+import { createStore, getOwnerStore, updateStore } from "../../stores/service";
+import { storeUrl } from "../../stores/store-url";
+import { storeCategories, storeCurrencies, storeLocales, storeStyles, type Store } from "../../stores/types";
+import { appUrl } from "../urls";
+import { renameKeys, toCamelCase, toMoney } from "./convert";
+import { refuse, unwrap } from "./failures";
+import { defineTool, readPrice } from "./tool";
+
+function toPublicAddress(slug: string): string {
+  const url = storeUrl(slug);
+  return url.startsWith("/") ? `${appUrl()}${url}` : url;
+}
+
+function toStoreOutput(store: Store) {
+  return {
+    name: store.name,
+    category: store.category,
+    locale: store.locale,
+    currency: store.currency,
+    whatsapp: store.whatsapp,
+    style: store.style,
+    accent: store.accent,
+    headline: store.headline,
+    tagline: store.tagline,
+    cover_url: store.coverUrl,
+    delivery_fee: toMoney(store.deliveryFee, store.currency),
+    slug: store.slug,
+    url: toPublicAddress(store.slug),
+    published: store.published,
+  };
+}
+
+async function readPlan(userId: string) {
+  const access = await getUserAccess(userId);
+
+  return {
+    state: access.state,
+    ...(access.state === "trial" && { trial_ends_at: access.trialEndsAt?.toISOString() }),
+    ...(access.state === "active" && { renews_at: access.renewsAt?.toISOString(), canceled: access.canceled }),
+  };
+}
+
+export const getStoreTool = defineTool({
+  name: "get_store",
+  description:
+    "Read the seller's store: settings, public address, whether it is published, plan state, " +
+    "and how many products and new orders it has. Call this first. Money is in normal units of the currency.",
+  schema: z.object({}).strict(),
+  hints: { readOnlyHint: true },
+  async run(userId) {
+    const owned = await getOwnerProducts(userId);
+    const plan = await readPlan(userId);
+
+    if (!owned) {
+      return { has_store: false, plan, next_step: "Create a store with create_store." };
+    }
+
+    return {
+      has_store: true,
+      store: toStoreOutput(owned.store),
+      plan,
+      product_count: owned.products.length,
+      new_order_count: await countNewOrders(userId),
+    };
+  },
+});
+
+export const createStoreTool = defineTool({
+  name: "create_store",
+  description:
+    "Create the seller's store (one per account). Ask the seller for every value: do not guess them. " +
+    "locale is the language of the store pages; whatsapp is the number customers can message.",
+  schema: z
+    .object({
+      name: z.string().describe("2 to 60 characters"),
+      category: z.enum(storeCategories),
+      locale: z.enum(storeLocales),
+      currency: z.enum(storeCurrencies).describe("Cannot be changed later"),
+      whatsapp: z.string().describe("Phone number with country code"),
+      style: z.enum(storeStyles).describe("Look of the store"),
+    })
+    .strict(),
+  async run(userId, args) {
+    return { store: toStoreOutput(unwrap(await createStore(userId, args))) };
+  },
+});
+
+export const updateStoreTool = defineTool({
+  name: "update_store",
+  description:
+    "Change store settings; send only what changes. published: true puts the store online (ask the seller first; " +
+    "it needs a visible product), false takes it offline. delivery_fee is in normal money (50 means 50 of the " +
+    "currency). Changing slug changes the store address and breaks links already shared.",
+  schema: z
+    .object({
+      name: z.string(),
+      category: z.enum(storeCategories),
+      whatsapp: z.string(),
+      style: z.enum(storeStyles),
+      accent: z.string().nullable().describe("Color such as #aa3355, or null for the default"),
+      headline: z.string().describe("Up to 90 characters; empty shows the default"),
+      tagline: z.string().describe("Up to 200 characters; empty shows the default"),
+      cover_url: z.string().nullable().describe("Public http(s) image address"),
+      delivery_fee: z.number().min(0),
+      slug: z.string(),
+      published: z.boolean(),
+    })
+    .partial()
+    .strict(),
+  hints: { idempotentHint: true },
+  async run(userId, { delivery_fee, ...changes }) {
+    const store = (await getOwnerStore(userId)) ?? refuse("store_not_found");
+    const body = renameKeys(changes, toCamelCase);
+
+    if (delivery_fee !== undefined) {
+      body.deliveryFee = readPrice(delivery_fee, store.currency, "delivery_fee");
+    }
+
+    return { store: toStoreOutput(unwrap(await updateStore(userId, body, hasActiveProducts))) };
+  },
+});

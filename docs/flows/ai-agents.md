@@ -1,0 +1,54 @@
+# AI agents (MCP)
+
+A seller connects their own AI agent to their store, then runs the store by talking to it.
+
+## Connecting
+
+```mermaid
+flowchart TD
+  A[Seller pastes mcpUrl into the agent] --> B[POST /api/mcp without token]
+  B --> C[401 with resource_metadata]
+  C --> D[GET /.well-known/oauth-protected-resource and oauth-authorization-server]
+  D --> E[POST /api/oauth/register]
+  E -->|bad redirect address| E1[400 invalid_redirect_uri]
+  E --> F[(agent_clients)]
+  F --> G[GET /connect: ConnectPage]
+  G -->|signed out| H[/sign-in, then back with the whole query/]
+  H --> G
+  G --> I{checkAuthorizeRequest}
+  I -->|not ok| I1[Error on the page, no redirect]
+  I -->|ok| J[ConnectForm: Allow or Don't allow]
+  J --> K[POST /api/agents/approve]
+  K -->|not allowed| K1[redirectTo with error=access_denied]
+  K -->|allowed| L[(agent_codes: code, 5 minutes)]
+  L --> M[redirectTo with code, state, iss]
+  M --> N[POST /api/oauth/token with PKCE]
+  N -->|code used, expired or wrong| N1[400 invalid_grant]
+  N --> O[(agent_connections: access and refresh tokens)]
+```
+
+## Using
+
+```mermaid
+flowchart TD
+  A[Seller asks the agent] --> B[POST /api/mcp with Bearer token]
+  B -->|foreign Origin| B1[403]
+  B --> C{Find user by token}
+  C -->|missing, expired, removed or deactivated| C1[401 invalid_token]
+  C1 --> C2[POST /api/oauth/token: refresh_token]
+  C2 --> B
+  C --> D[mcp/protocol: read JSON-RPC]
+  D -->|bad message or headers| D1[400 error]
+  D --> E[mcp/tools: check arguments with zod]
+  E -->|unknown tool| E1[error -32602]
+  E -->|bad arguments| E2[Result with isError]
+  E --> F[Store, product, order or upload service]
+  F -->|trial ended or action refused| F1[Result with isError]
+  F --> G[(MongoDB)]
+  F --> H[(S3: upload link)]
+  G --> I[Result: content and structuredContent]
+  H --> I
+  I --> A
+```
+
+The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE /api/agents/{id}` → `removeConnection`.

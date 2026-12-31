@@ -1,0 +1,58 @@
+import { SubscriptionRequiredError } from "../../billing/require-access";
+import { subscriptionSentence } from "./failures";
+import { listOrdersTool, updateOrderStatusTool } from "./order-tools";
+import { addProductTool, deleteProductTool, listProductsTool, updateProductTool } from "./product-tools";
+import type { McpServer, ToolResult } from "./protocol";
+import { createStoreTool, getStoreTool, updateStoreTool } from "./store-tools";
+import { refusal, ToolRefusal, type Tool } from "./tool";
+import { photoUploadTool } from "./upload-tools";
+
+const tools: Tool[] = [
+  getStoreTool,
+  createStoreTool,
+  updateStoreTool,
+  listProductsTool,
+  addProductTool,
+  updateProductTool,
+  deleteProductTool,
+  listOrdersTool,
+  updateOrderStatusTool,
+  photoUploadTool,
+];
+
+const instructions =
+  "You manage a seller's online store on BOCHKE. Call get_store first. Never invent facts such as prices, " +
+  "stock, discounts or reviews. Ask the seller before deleting, cancelling or publishing.";
+
+function toRefusal(error: unknown): ToolResult {
+  if (error instanceof ToolRefusal) {
+    return refusal(error.message);
+  }
+
+  if (error instanceof SubscriptionRequiredError) {
+    return refusal(subscriptionSentence());
+  }
+
+  console.error(error);
+  return refusal("Something went wrong. Try again in a moment.");
+}
+
+async function runTool(tool: Tool, userId: string, args: unknown): Promise<ToolResult> {
+  try {
+    return await tool.run(userId, args);
+  } catch (error) {
+    return toRefusal(error);
+  }
+}
+
+export function storeServer(userId: string): McpServer {
+  return {
+    info: { name: "bochke", title: "BOCHKE", version: "1.0.0" },
+    instructions,
+    tools: tools.map((tool) => tool.definition),
+    async callTool(name, args) {
+      const tool = tools.find((candidate) => candidate.definition.name === name);
+      return tool ? runTool(tool, userId, args) : null;
+    },
+  };
+}

@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   reactCompiler: true,
+  // The consent page must not load inside another site's frame.
+  async headers() {
+    const noFrame = [
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      { key: "X-Frame-Options", value: "DENY" },
+    ];
+
+    return [
+      { source: "/connect", headers: noFrame },
+      { source: "/:locale/connect", headers: noFrame },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

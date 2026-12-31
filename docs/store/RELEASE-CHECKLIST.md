@@ -37,7 +37,7 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 | `MONGO_USERNAME` | MongoDB user | No, not read by the code; put it in the URL |
 | `MONGO_PASSWORD` | MongoDB password | No, not read by the code; put it in the URL |
 | `BETTER_AUTH_SECRET` | Login secret | Yes |
-| `BETTER_AUTH_URL` | Login site address | Yes |
+| `BETTER_AUTH_URL` | Login site address; also the address AI agents connect to and the one shown in the guide | Yes, at build time too |
 | `NEXT_PUBLIC_APP_URL` | App address; also used for the S3 CORS origin | Yes, at build time |
 | `NEXT_PUBLIC_STORES_DOMAIN` | Stores domain, used at build time | For subdomains; at build time. Empty means `/store/name` |
 | `S3_ENDPOINT` | Cloudflare R2: `https://<account id>.r2.cloudflarestorage.com`. Amazon S3: empty | For R2 |
@@ -116,3 +116,9 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 - [ ] May the website parts of the admin area be removed or replaced with store numbers?
 - [ ] After the trial, should an unpaid store stay online? (v1 keeps it online.)
 - [ ] Hosting (Vercel or VPS) and the stores domain.
+
+## AI agents (MCP)
+
+- [ ] The app is online with https on the normal port. Claude and ChatGPT connect from their own servers.
+- [ ] Connect from the real Claude app and the real ChatGPT app: sign in, Allow, read the store, change a product, remove the agent.
+- [ ] The hosting or CDN limits requests to `/api/oauth/register` (anyone can call it; unused entries are deleted after 7 days).
