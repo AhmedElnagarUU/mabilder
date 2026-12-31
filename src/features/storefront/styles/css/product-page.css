@@ -27,7 +27,7 @@
   /* The first photo is never taller than the window, so the photo, the price and the button show together. */
   .s-product {
     --s-photo-height: clamp(20rem, 100svh - 13rem, 40rem);
-    grid-template-columns: minmax(0, calc(var(--s-photo-height) * 0.8)) minmax(0, 30rem); justify-content: center;
+    grid-template-columns: minmax(0, calc(var(--s-photo-height) * 0.8)) minmax(0, 30rem); justify-content: start;
     gap: clamp(2rem, 5vw, 4.5rem); padding-block: 0.5rem 3rem;
   }
   .s-product > :first-child { min-width: 0; }
