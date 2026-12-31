@@ -110,6 +110,7 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 
 ## Owner decisions still open (PRD section 8)
 
-- [ ] Are there real customers using the website builder today? (M6 waits for this.)
+- [x] Are there real customers using the website builder today? No (2026-12-31), so it was removed.
+- [ ] May the website parts of the admin area be removed or replaced with store numbers?
 - [ ] After the trial, should an unpaid store stay online? (v1 keeps it online.)
 - [ ] Hosting (Vercel or VPS) and the stores domain.

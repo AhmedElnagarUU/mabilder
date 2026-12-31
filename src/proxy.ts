@@ -7,7 +7,7 @@ import { routing } from "./shared/i18n/routing";
 const intlMiddleware = createMiddleware(routing);
 
 const PROTECTED_PATH = new RegExp(
-  `^/(${routing.locales.join("|")})(/(?:dashboard|edit|billing|shop)(?:/.*)?)$`,
+  `^/(${routing.locales.join("|")})(/(?:billing|shop)(?:/.*)?)$`,
 );
 
 function signInRedirect(request: NextRequest): NextResponse | null {
@@ -67,5 +67,5 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/((?!api|preview|_next|_vercel|.*\\..*).*)",
+  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
 };

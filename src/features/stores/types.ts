@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { normalizePhone } from "../inquiries/phone";
-import { isSafeImageUrl } from "../static-site-generator/content/html";
+import { normalizePhone } from "../../shared/phone";
+import { isSafeImageUrl } from "../../shared/html";
 
 export const storeCategories = ["fashion", "beauty", "other"] as const;
 export const storeCurrencies = ["EGP", "SAR", "AED", "KWD", "USD"] as const;

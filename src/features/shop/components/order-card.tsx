@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { normalizePhone } from "@/features/inquiries/phone";
+import { normalizePhone } from "@/shared/phone";
 import { nextStatuses, type Order, type OrderStatus } from "@/features/orders/types";
 import { formatMoney } from "@/features/stores/money";
 import type { StoreLocale } from "@/features/stores/types";

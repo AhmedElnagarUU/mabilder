@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isSafeImageUrl } from "../static-site-generator/content/html";
+import { isSafeImageUrl } from "../../shared/html";
 import { MAX_MONEY } from "../stores/types";
 
 export const MAX_PRODUCT_PHOTOS = 8;

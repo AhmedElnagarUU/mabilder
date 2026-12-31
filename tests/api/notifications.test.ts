@@ -62,13 +62,13 @@ function createSpyProvider(): { provider: EmailProvider; calls: EmailMessage[] }
   };
 }
 
-function queueEmail(to: string, businessName = "Spy Studio") {
+function queueEmail(to: string, userName = "Spy Studio") {
   return EmailOutboxModel.create({
     notificationId: `test-${to}`,
     to,
     locale: "en",
-    type: "site_ready",
-    params: { businessName },
+    type: "feedback_received",
+    params: { userName },
     nextAttemptAt: FAR_FUTURE,
   });
 }
@@ -90,9 +90,9 @@ after(async () => {
 });
 
 test("notify stores an in-app notification and queues one email for the user", async () => {
-  await notify(userA.id, "site_ready", { businessName: "Alice Studio" });
+  await notify(userA.id, "feedback_received", { userName: "Alice Studio" });
 
-  const notification = await NotificationModel.findOne({ userId: userA.id, type: "site_ready" });
+  const notification = await NotificationModel.findOne({ userId: userA.id, type: "feedback_received" });
   assert.ok(notification);
   assert.equal(notification.readAt, undefined);
 
@@ -100,7 +100,7 @@ test("notify stores an in-app notification and queues one email for the user", a
   assert.equal(outbox.length, 1);
   assert.equal(outbox[0].to, userA.email);
   assert.equal(outbox[0].locale, "en");
-  assert.equal(outbox[0].type, "site_ready");
+  assert.equal(outbox[0].type, "feedback_received");
 });
 
 test("notify never throws, even for an unknown user or invalid params", async () => {
@@ -229,11 +229,23 @@ test("GET /api/notifications returns only the signed-in user's items", async () 
   const listB = await readNotifications(userB);
   const idsA = new Set(listA.items.map((item: NotificationItem) => item.id));
 
-  assert.ok(listA.items.some((item) => item.type === "site_ready"));
+  assert.ok(listA.items.some((item) => item.type === "feedback_received"));
   assert.ok(listB.items.every((item) => !idsA.has(item.id)));
   assert.ok(listB.items.every((item) => item.type === "welcome"));
   assert.ok(listA.unreadCount >= 2);
   assert.equal(listB.unreadCount, 1);
+});
+
+test("a stored type from the removed website builder is neither listed nor counted", async () => {
+  const before = await readNotifications(userB);
+  await NotificationModel.collection.insertOne({
+    userId: userB.id,
+    type: "site_ready",
+    params: { businessName: "Old Site" },
+    createdAt: new Date(),
+  });
+
+  assert.deepEqual(await readNotifications(userB), before);
 });
 
 test("signing up creates a welcome notification with the user's name", async () => {

@@ -171,7 +171,7 @@ test("logout clears the admin cookie", async () => {
 
 test("deactivate signs the user out, refuses sign-in and is logged; activate restores", async () => {
   const user = await createCustomer("X3 Deactivate");
-  assert.equal((await request("/api/sites", { cookie: user.cookie })).status, 200);
+  assert.equal((await request("/api/notifications", { cookie: user.cookie })).status, 200);
 
   const deactivated = await request(`/api/admin/users/${user.id}/deactivate`, {
     method: "POST",
@@ -179,7 +179,7 @@ test("deactivate signs the user out, refuses sign-in and is logged; activate res
   });
   assert.equal(deactivated.status, 200);
 
-  assert.equal((await request("/api/sites", { cookie: user.cookie })).status, 401);
+  assert.equal((await request("/api/notifications", { cookie: user.cookie })).status, 401);
 
   const refused = await signInCustomer(user.email);
   assert.equal(refused.status, 403);
@@ -201,27 +201,32 @@ test("deactivate signs the user out, refuses sign-in and is logged; activate res
   const signedIn = await signInCustomer(user.email);
   assert.equal(signedIn.status, 200);
   const newCookie = signedIn.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
-  assert.equal((await request("/api/sites", { cookie: newCookie })).status, 200);
+  assert.equal((await request("/api/notifications", { cookie: newCookie })).status, 200);
 
   const activatedEvent = await ActivityEventModel.findOne({ userId: user.id, type: "account_activated" });
   assert.equal(activatedEvent?.actorId, "admin");
 });
 
-test("a session that still exists for an inactive user gets 403 account_inactive on site APIs", async () => {
+test("a session that still exists for an inactive user gets 403 account_inactive on customer APIs", async () => {
   const user = await createCustomer("X3 Inactive Session");
   const mongo = await connectToDatabase();
   const filter = { _id: new mongo.Types.ObjectId(user.id) };
   await mongo.connection.collection("user").updateOne(filter, { $set: { inactive: true } });
 
-  const sites = await request("/api/sites", { cookie: user.cookie });
-  assert.equal(sites.status, 403);
-  assert.equal(((await sites.json()) as { code: string }).code, "account_inactive");
+  const answer = await request("/api/notifications", { cookie: user.cookie });
+  assert.equal(answer.status, 403);
+  assert.equal(((await answer.json()) as { code: string }).code, "account_inactive");
 
-  const page = await request("/en/dashboard", { cookie: user.cookie });
-  assert.ok(page.headers.get("location")?.includes("/en/sign-in"));
+  const billing = await request("/en/billing", { cookie: user.cookie });
+  assert.ok(billing.headers.get("location")?.includes("/en/sign-in"));
+
+  // Shop pages stream a loading screen first, so their redirect is in the body and nothing else may be.
+  const shop = await (await request("/en/shop", { cookie: user.cookie })).text();
+  assert.ok(shop.includes("url=/en/sign-in"));
+  assert.ok(!shop.includes("X3 Inactive Session"));
 
   await mongo.connection.collection("user").updateOne(filter, { $set: { inactive: false } });
-  assert.equal((await request("/api/sites", { cookie: user.cookie })).status, 200);
+  assert.equal((await request("/api/notifications", { cookie: user.cookie })).status, 200);
 });
 
 test("the admin routes answer 404 for unknown users and a missing preview", async () => {

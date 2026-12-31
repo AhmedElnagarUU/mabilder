@@ -15,8 +15,6 @@
   --color-accent-strong: #0d9488;
   --color-accent-soft: rgba(94, 234, 212, 0.1);
   --color-gold: #d4af37;
-  --color-lavender: #9b8bd6;
-  --color-stage: #0b0f11;
   --color-warn: #e7c47c;
   --color-warn-soft: rgba(231, 196, 124, 0.1);
   --color-danger: #f09084;
@@ -191,13 +189,6 @@ optgroup {
   backdrop-filter: blur(24px) saturate(1.1);
 }
 
-.editor-dots {
-  background-color: var(--color-stage);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 20px 20px;
-  scrollbar-width: none;
-}
-
 .mono-label {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -262,21 +253,6 @@ optgroup {
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 68px 68px;
   mask-image: radial-gradient(70% 80% at 50% 10%, #000, transparent 78%);
-}
-
-.editor-stage {
-  background:
-    radial-gradient(
-      1000px 700px at 72% -10%,
-      rgba(255, 255, 255, 0.06),
-      transparent 66%
-    ),
-    radial-gradient(
-      820px 620px at 0% 100%,
-      rgba(94, 234, 212, 0.04),
-      transparent 62%
-    ),
-    linear-gradient(180deg, #0b0b0e, #060607);
 }
 }
 

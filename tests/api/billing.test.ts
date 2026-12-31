@@ -6,11 +6,11 @@ import { DAY_MS, TRIAL_DAYS } from "../../src/features/billing/plans";
 import { NotificationModel } from "../../src/features/notifications/model";
 import { connectToDatabase, disconnectFromDatabase } from "../../src/shared/db/mongoose";
 import { request, signUp } from "./client";
+import { productBody, storeBody } from "./store-fixtures";
 
 // Tests never call Polar: webhooks are signed locally with the secret the test runner sets.
 const webhookSecret = process.env.POLAR_WEBHOOK_SECRET ?? "";
 const WEBHOOK_PATH = "/api/billing/webhook";
-const MISSING_SITE_ID = "000000000000000000000000";
 
 type TestUser = { id: string; cookie: string };
 
@@ -69,16 +69,9 @@ function postWebhook(
   });
 }
 
-function put(path: string, user: TestUser, body: unknown): Promise<Response> {
-  return request(path, { method: "PUT", cookie: user.cookie, body });
-}
-
-// Generate is called with fetch because the access check answers before any AI call.
-function generate(user: TestUser): Promise<Response> {
-  return fetch(`${process.env.API_BASE_URL}/api/sites/${MISSING_SITE_ID}/generate`, {
-    method: "POST",
-    headers: { cookie: user.cookie, origin: process.env.API_BASE_URL ?? "" },
-  });
+// The access check runs before anything else, so an empty change is enough to see it.
+async function saveStatus(user: TestUser): Promise<number> {
+  return (await request("/api/store", { method: "PATCH", cookie: user.cookie, body: {} })).status;
 }
 
 async function countPlanNotifications(userId: string): Promise<number> {
@@ -141,28 +134,24 @@ test("a bad signature returns 403 and changes nothing", async () => {
   assert.equal(await SubscriptionModel.countDocuments({ userId: expired.id }), 0);
 });
 
-test("an expired user gets 402 subscription_required on create, save and generate", async () => {
-  const created = await request("/api/sites", {
-    method: "POST",
-    cookie: expired.cookie,
-    body: { businessName: "Late Studio", industry: "Design", description: "A studio." },
-  });
-  assert.equal(created.status, 402);
-  assert.equal(((await created.json()) as { code: string }).code, "subscription_required");
+test("an expired user gets 402 subscription_required on store and product writes", async () => {
+  const writes = [
+    { path: "/api/store", method: "POST", body: storeBody() },
+    { path: "/api/store", method: "PATCH", body: { name: "Late Shop" } },
+    { path: "/api/products", method: "POST", body: productBody() },
+  ];
 
-  const saved = await put(`/api/sites/${MISSING_SITE_ID}/content`, expired, {});
-  assert.equal(saved.status, 402);
-  assert.equal(((await saved.json()) as { code: string }).code, "subscription_required");
-
-  const generated = await generate(expired);
-  assert.equal(generated.status, 402);
-  assert.equal(((await generated.json()) as { code: string }).code, "subscription_required");
+  for (const { path, method, body } of writes) {
+    const response = await request(path, { method, cookie: expired.cookie, body });
+    assert.equal(response.status, 402, `${method} ${path}`);
+    assert.equal(((await response.json()) as { code: string }).code, "subscription_required");
+  }
 });
 
 test("a user in trial or with an active subscription is not blocked", async () => {
-  const saved = await put(`/api/sites/${MISSING_SITE_ID}/content`, active, {});
+  const created = await request("/api/store", { method: "POST", cookie: active.cookie, body: storeBody() });
 
-  assert.notEqual(saved.status, 402);
+  assert.equal(created.status, 201);
 });
 
 test("a subscription event makes an expired user active and lets them save again", async () => {
@@ -170,8 +159,8 @@ test("a subscription event makes an expired user active and lets them save again
 
   assert.equal((await postWebhook(body)).status, 200);
 
-  const saved = await put(`/api/sites/${MISSING_SITE_ID}/content`, expired, {});
-  assert.notEqual(saved.status, 402);
+  const created = await request("/api/store", { method: "POST", cookie: expired.cookie, body: storeBody() });
+  assert.equal(created.status, 201);
   assert.equal(await countPlanNotifications(expired.id), 1);
 });
 
@@ -183,14 +172,14 @@ test("a canceled subscription keeps access until the period end; a revoked one e
     periodEnd,
   });
   assert.equal((await postWebhook(canceled)).status, 200);
-  assert.notEqual((await put(`/api/sites/${MISSING_SITE_ID}/content`, expired, {})).status, 402);
+  assert.notEqual(await saveStatus(expired), 402);
 
   const revoked = subscriptionEvent("subscription.revoked", expired.id, "sub_b1_expired", {
     status: "canceled",
     periodEnd,
   });
   assert.equal((await postWebhook(revoked)).status, 200);
-  assert.equal((await put(`/api/sites/${MISSING_SITE_ID}/content`, expired, {})).status, 402);
+  assert.equal(await saveStatus(expired), 402);
 });
 
 test("billing routes need a session, and the webhook ignores unknown customers", async () => {

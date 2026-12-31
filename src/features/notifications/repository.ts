@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
 import { EmailOutboxModel, NotificationModel } from "./model";
 import {
+  NOTIFICATION_TYPES,
   toNotificationLocale,
   type NotificationItem,
   type NotificationRecipient,
@@ -31,6 +32,9 @@ type UserContact = {
   email?: string;
   locale?: string;
 };
+
+// Older accounts can hold types from the removed website builder, which have no text any more.
+const knownTypes = { $in: [...NOTIFICATION_TYPES] };
 
 function toRecipient(user: UserContact): NotificationRecipient | null {
   if (!user.email) {
@@ -126,7 +130,7 @@ export async function findNotifications(
 ): Promise<NotificationItem[]> {
   await connectToDatabase();
 
-  const notifications = (await NotificationModel.find({ userId })
+  const notifications = (await NotificationModel.find({ userId, type: knownTypes })
     .sort({ createdAt: -1 })
     .limit(limit)
     .lean()) as unknown as LeanNotification[];
@@ -142,7 +146,7 @@ export async function findNotifications(
 
 export async function countUnread(userId: string): Promise<number> {
   await connectToDatabase();
-  return NotificationModel.countDocuments({ userId, readAt: { $exists: false } });
+  return NotificationModel.countDocuments({ userId, type: knownTypes, readAt: { $exists: false } });
 }
 
 // Only the owner's unread items match, so ids of other users' items are ignored.

@@ -79,7 +79,7 @@ test("a signed-in user's feedback appears in the admin inbox with a feedback_sen
   const message = `Feedback ${randomUUID()}`;
   const newBefore = (await getOverview()).newFeedback;
 
-  const sent = await sendFeedback({ message, rating: 4, page: "/en/dashboard" }, customer.cookie);
+  const sent = await sendFeedback({ message, rating: 4, page: "/en/shop" }, customer.cookie);
   assert.equal(sent.status, 200);
 
   assert.equal((await getOverview()).newFeedback - newBefore, 1);

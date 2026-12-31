@@ -14,24 +14,6 @@ export async function insertActivity(event: ActivityEvent): Promise<void> {
   await ActivityEventModel.create(event);
 }
 
-export async function hasActivitySince(
-  userId: string,
-  siteId: string,
-  type: ActivityType,
-  since: Date,
-): Promise<boolean> {
-  await connectToDatabase();
-
-  const found = await ActivityEventModel.exists({
-    userId,
-    siteId,
-    type,
-    createdAt: { $gte: since },
-  });
-
-  return found !== null;
-}
-
 export async function findRecentActivity(
   userId: string,
   limit: number,

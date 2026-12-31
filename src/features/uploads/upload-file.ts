@@ -36,7 +36,6 @@ function failureOfStatus(status: number): UploadFailure {
 }
 
 async function requestGrant(
-  siteId: string | undefined,
   slotId: UploadSlotId,
   file: File,
 ): Promise<UploadGrant | UploadFailure> {
@@ -44,7 +43,7 @@ async function requestGrant(
     const response = await fetch("/api/uploads", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ siteId, slotId, contentType: file.type, size: file.size }),
+      body: JSON.stringify({ slotId, contentType: file.type, size: file.size }),
     });
 
     return response.ok ? ((await response.json()) as UploadGrant) : failureOfStatus(response.status);
@@ -72,7 +71,6 @@ function putFile(uploadUrl: string, file: File, onProgress: (percent: number) =>
 }
 
 export async function uploadImage(
-  siteId: string | undefined,
   slotId: UploadSlotId,
   file: File,
   onProgress: (percent: number) => void,
@@ -83,7 +81,7 @@ export async function uploadImage(
     return { failure: invalid };
   }
 
-  const grant = await requestGrant(siteId, slotId, file);
+  const grant = await requestGrant(slotId, file);
 
   if (typeof grant === "string") {
     return { failure: grant };

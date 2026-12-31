@@ -7,7 +7,7 @@ const baseUrl = `http://localhost:${port}`;
 const startTimeoutMs = 60_000;
 const testCronSecret = "test-cron-secret";
 const testWebhookSecret = `whsec_${Buffer.from("test-polar-webhook-secret").toString("base64")}`;
-const testFiles =".generator-build/tests/api/*.test.js";
+const testFiles = ".generator-build/tests/api/*.test.js";
 const testAdminEnv = {
   ADMIN_EMAIL: "admin@test.local",
   ADMIN_PASSWORD: "test-admin-password",
@@ -50,14 +50,13 @@ async function dropTestDatabase(name: string): Promise<void> {
 
 async function isServerAnswering(): Promise<boolean> {
   try {
-    await fetch(`${baseUrl}/api/sites`);
+    await fetch(`${baseUrl}/api/store`);
     return true;
   } catch {
     return false;
   }
 }
 
-// OPENROUTER_API_KEY is empty so any AI call fails fast instead of costing money.
 function startServer(databaseName: string): ChildProcess {
   return spawn(
     process.execPath,
@@ -67,7 +66,6 @@ function startServer(databaseName: string): ChildProcess {
         ...process.env,
         MONGODB_DB_NAME: databaseName,
         BETTER_AUTH_URL: baseUrl,
-        OPENROUTER_API_KEY: "",
         EMAIL_PROVIDER: "none",
         CRON_SECRET: testCronSecret,
         ...testAdminEnv,

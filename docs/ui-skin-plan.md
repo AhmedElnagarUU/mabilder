@@ -1,5 +1,8 @@
 # UI Skin Plan: Lunova look for the app
 
+> Written for the website builder, which was removed on 2026-12-31. The look (colours, type, panels) part still applies; read "site" as
+> "store" and ignore the parts about websites, the wizard and the editor.
+
 Reference: `docs/app-ui-reference/lunova/` (`landing.html`, `dashboard.html`, `styles.css`).
 
 ## Goal

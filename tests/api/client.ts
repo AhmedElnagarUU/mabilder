@@ -18,7 +18,7 @@ function getBaseUrl(): string {
   return baseUrl;
 }
 
-function send(path: string, options: RequestOptions): Promise<Response> {
+export function request(path: string, options: RequestOptions = {}): Promise<Response> {
   const baseUrl = getBaseUrl();
   const headers: Record<string, string> = { origin: baseUrl, ...options.headers };
 
@@ -36,15 +36,6 @@ function send(path: string, options: RequestOptions): Promise<Response> {
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     redirect: "manual",
   });
-}
-
-// Generate calls the AI, and tests never call the AI.
-export function request(path: string, options: RequestOptions = {}): Promise<Response> {
-  if (path.endsWith("/generate")) {
-    throw new Error("API tests must never call the generate route.");
-  }
-
-  return send(path, options);
 }
 
 const RATE_LIMIT_RETRY_MS = 3_000;
@@ -82,13 +73,4 @@ export async function signUp(name: string): Promise<string> {
 
   assert.ok(cookie, "sign-up returned no session cookie");
   return cookie;
-}
-
-export async function deleteAllSites(cookie: string): Promise<void> {
-  const response = await request("/api/sites", { cookie });
-  const { sites } = (await response.json()) as { sites: { id: string }[] };
-
-  for (const site of sites) {
-    await request(`/api/sites/${site.id}`, { method: "DELETE", cookie });
-  }
 }

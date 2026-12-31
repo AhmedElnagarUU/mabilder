@@ -1,7 +1,7 @@
 # Product Requirements: BOCHKE store builder
 
-Owner decision 2026-12-31: the product is now a **store builder**. The website builder is described in
-`docs/PRD-websites-v1.md` and stays running until milestone M6 replaces it.
+Owner decision 2026-12-31: the product is a **store builder**. The website builder had no real customers and
+was removed (M6).
 Technical spec: `docs/store/SRS.md` · Tests: `docs/store/TEST-PLAN.md` · Release: `docs/store/RELEASE-CHECKLIST.md`
 
 Status legend: **[v1]** = first release · **[later]** = planned, not started
@@ -66,7 +66,6 @@ online and keeps receiving orders.
 |---|---|
 | AI writes the store text and product descriptions from photos | M5 |
 | Better photos: crop, clean background | M5 |
-| Old website builder removed | M6, needs the owner's answer on existing customers |
 | Stock per size, colours, discount codes, delivery fee per city | later |
 | Online card payment (each seller connects their own account) | later |
 | Owner's own domain (Pro), two languages in one store | later |
@@ -81,7 +80,7 @@ online and keeps receiving orders.
 | M3 | Mobile-first dashboard with the bottom menu | see `docs/STATUS.md` |
 | M4 | Release: hosting, domain, real uploads, real email (`docs/store/RELEASE-CHECKLIST.md`) | not started |
 | M5 | AI text and photo help | not started |
-| M6 | Remove the website builder | not started |
+| M6 | Remove the website builder | done, except the website parts of the admin area (needs the owner's permission) |
 
 ## 7. Success criteria for v1
 
@@ -93,6 +92,6 @@ online and keeps receiving orders.
 
 ## 8. Open decisions (owner)
 
-1. Are there real customers using the website builder today? M6 waits for this answer.
+1. May the website parts of the admin area be removed or replaced with store numbers?
 2. After the trial, should an unpaid store stay online? v1 keeps it online.
 3. Hosting (Vercel or VPS) and the stores domain.

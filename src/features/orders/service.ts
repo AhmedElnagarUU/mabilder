@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { normalizePhone } from "../inquiries/phone";
+import { normalizePhone } from "../../shared/phone";
 import { notify } from "../notifications/service";
 import { findOrderableProducts, reserveStock, returnStock } from "../products/service";
 import type { Product } from "../products/types";

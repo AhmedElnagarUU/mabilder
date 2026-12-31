@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImageUploadButton } from "@/features/uploads/components/image-upload-button";
-import { isSafeImageUrl } from "@/features/static-site-generator/content/html";
+import { isSafeImageUrl } from "@/shared/html";
 import { secondaryButton, shopInput } from "./styles";
 
 function isImageLink(value: string): boolean {

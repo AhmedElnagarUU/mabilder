@@ -1,37 +1,24 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
-import { deleteAllSites, request, signUp } from "./client";
+import { before, test } from "node:test";
+import { request } from "./client";
+import { createOwner, createStore, type Owner } from "./store-fixtures";
 
-const brief = {
-  businessName: "U1 Uploads Studio",
-  industry: "Interior design",
-  description: "A small interior design studio.",
-};
+let owner: Owner;
+let other: Owner;
+let storeId = "";
 
-let cookie = "";
-let otherCookie = "";
-let siteId = "";
-
-function postUpload(body: unknown, withCookie = cookie): Promise<Response> {
+function postUpload(body: unknown, withCookie = owner.cookie): Promise<Response> {
   return request("/api/uploads", { method: "POST", cookie: withCookie, body });
 }
 
 function validBody(): Record<string, unknown> {
-  return { siteId, slotId: "projects", contentType: "image/png", size: 2048 };
+  return { slotId: "products", contentType: "image/png", size: 2048 };
 }
 
 before(async () => {
-  cookie = await signUp("U1 Uploads Owner");
-  otherCookie = await signUp("U1 Uploads Other");
-
-  const created = await request("/api/sites", { method: "POST", cookie, body: brief });
-  assert.equal(created.status, 201, await created.clone().text());
-  siteId = ((await created.json()) as { site: { id: string } }).site.id;
-});
-
-after(async () => {
-  await deleteAllSites(cookie);
-  await deleteAllSites(otherCookie);
+  owner = await createOwner("U1 Uploads Owner");
+  other = await createOwner("U1 Uploads Other");
+  storeId = (await createStore(owner)).id;
 });
 
 test("signed-out upload request returns 401", async () => {
@@ -39,8 +26,8 @@ test("signed-out upload request returns 401", async () => {
   assert.equal(response.status, 401);
 });
 
-test("another user's site returns 404", async () => {
-  assert.equal((await postUpload(validBody(), otherCookie)).status, 404);
+test("a product photo without a store returns 404", async () => {
+  assert.equal((await postUpload(validBody(), other.cookie)).status, 404);
 });
 
 test("invalid type, size, slot or body returns 400 invalid_request", async () => {
@@ -48,7 +35,8 @@ test("invalid type, size, slot or body returns 400 invalid_request", async () =>
     { ...validBody(), contentType: "image/gif" },
     { ...validBody(), size: 8 * 1024 * 1024 + 1 },
     { ...validBody(), slotId: "avatars" },
-    { siteId },
+    { ...validBody(), slotId: "editor" },
+    {},
   ];
 
   for (const body of invalidBodies) {
@@ -58,20 +46,16 @@ test("invalid type, size, slot or body returns 400 invalid_request", async () =>
   }
 });
 
-test("the payments slot works without a site and keys the file under the user", async () => {
-  const userId = (
-    (await (await request("/api/auth/get-session", { cookie: otherCookie })).json()) as { user: { id: string } }
-  ).user.id;
-
+test("the payments slot works without a store and keys the file under the user", async () => {
   const response = await postUpload(
     { slotId: "payments", contentType: "image/png", size: 2048 },
-    otherCookie,
+    other.cookie,
   );
   assert.equal(response.status, 200, await response.clone().text());
 
   const body = (await response.json()) as { publicUrl: string };
   const key = new URL(body.publicUrl).pathname.slice(1);
-  assert.match(key, new RegExp(`^users/${userId}/payments/[0-9a-f-]{36}\\.png$`));
+  assert.match(key, new RegExp(`^users/${other.id}/payments/[0-9a-f-]{36}\\.png$`));
 
   const withoutSlot = await postUpload({ contentType: "image/png", size: 2048 });
   assert.equal(withoutSlot.status, 400);
@@ -84,7 +68,7 @@ test("owner gets a presigned upload URL and the public URL for the key", async (
   const body = (await response.json()) as { uploadUrl: string; publicUrl: string };
   const key = new URL(body.publicUrl).pathname.slice(1);
 
-  assert.match(key, new RegExp(`^sites/${siteId}/projects/[0-9a-f-]{36}\\.png$`));
+  assert.match(key, new RegExp(`^stores/${storeId}/products/[0-9a-f-]{36}\\.png$`));
   assert.ok(new URL(body.uploadUrl).pathname.endsWith(`/${key}`));
   assert.equal(new URL(body.uploadUrl).searchParams.get("X-Amz-Expires"), "300");
 });

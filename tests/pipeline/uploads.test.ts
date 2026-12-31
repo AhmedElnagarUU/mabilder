@@ -4,7 +4,7 @@ import { createUploadUrl } from "../../src/features/uploads/s3";
 import { buildPublicUrl, createUploadGrant } from "../../src/features/uploads/service";
 import { MAX_UPLOAD_BYTES, uploadRequestSchema } from "../../src/features/uploads/types";
 
-const validRequest = { siteId: "site-1", slotId: "projects", contentType: "image/png", size: 1024 };
+const validRequest = { slotId: "products", contentType: "image/png", size: 1024 };
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 test("U1: only jpeg, png and webp are accepted", () => {
@@ -21,11 +21,12 @@ test("U1: sizes outside 1 byte to 8 MB are rejected", () => {
 });
 
 test("U1: only the fixed slots are accepted", () => {
-  assert.ok(uploadRequestSchema.safeParse({ ...validRequest, slotId: "editor" }).success);
+  assert.ok(uploadRequestSchema.safeParse({ ...validRequest, slotId: "payments" }).success);
+  assert.ok(!uploadRequestSchema.safeParse({ ...validRequest, slotId: "editor" }).success);
   assert.ok(!uploadRequestSchema.safeParse({ ...validRequest, slotId: "../other" }).success);
 });
 
-test("CODE_RULES §7: key is sites/{siteId}/{slotId}/{uuid}.{ext} and the public URL is base + key", async () => {
+test("CODE_RULES §7: key is stores/{storeId}/{slotId}/{uuid}.{ext} and the public URL is base + key", async () => {
   const signed: string[] = [];
   const grant = await createUploadGrant(
     uploadRequestSchema.parse({ ...validRequest, contentType: "image/jpeg" }),
@@ -34,14 +35,16 @@ test("CODE_RULES §7: key is sites/{siteId}/{slotId}/{uuid}.{ext} and the public
       signed.push(`${key}|${contentType}|${size}`);
       return "https://signed.example.com/put";
     },
+    "user-1",
+    "store-1",
   );
 
-  const publicUrlPattern = new RegExp(`^https://cdn\\.example\\.com/sites/site-1/projects/${uuid}\\.jpg$`);
+  const publicUrlPattern = new RegExp(`^https://cdn\\.example\\.com/stores/store-1/products/${uuid}\\.jpg$`);
   assert.match(grant.publicUrl, publicUrlPattern);
   assert.equal(grant.uploadUrl, "https://signed.example.com/put");
   assert.equal(signed.length, 1);
   assert.equal(signed[0], `${grant.publicUrl.replace("https://cdn.example.com/", "")}|image/jpeg|1024`);
-  assert.equal(buildPublicUrl("https://cdn.example.com", "sites/a/b.png"), "https://cdn.example.com/sites/a/b.png");
+  assert.equal(buildPublicUrl("https://cdn.example.com", "stores/a/b.png"), "https://cdn.example.com/stores/a/b.png");
 });
 
 test("U1: the presigned URL expires in 5 minutes and signs the content type and size", async () => {
@@ -53,11 +56,11 @@ test("U1: the presigned URL expires in 5 minutes and signs the content type and 
     S3_PUBLIC_BASE_URL: "https://cdn.example.com",
   });
 
-  const url = new URL(await createUploadUrl("sites/site-1/editor/a.png", "image/png", 1024));
+  const url = new URL(await createUploadUrl("stores/store-1/products/a.png", "image/png", 1024));
   const signedHeaders = (url.searchParams.get("X-Amz-SignedHeaders") ?? "").split(";");
 
   assert.equal(url.searchParams.get("X-Amz-Expires"), "300");
   assert.ok(signedHeaders.includes("content-type"), "content-type is not signed");
   assert.ok(signedHeaders.includes("content-length"), "content-length is not signed");
-  assert.ok(url.pathname.endsWith("/sites/site-1/editor/a.png"));
+  assert.ok(url.pathname.endsWith("/stores/store-1/products/a.png"));
 });

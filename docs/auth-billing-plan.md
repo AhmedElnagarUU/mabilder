@@ -1,5 +1,8 @@
 # Auth and Billing Plan: better-auth + Polar
 
+> Written for the website builder, which was removed on 2026-12-31. The accounts and billing part still applies; read "site" as
+> "store" and ignore the parts about websites and AI credits.
+
 Product view: `docs/PRD.md` §11. Rules: `CODE_RULES.md` §7.
 
 ## 1. Authentication (better-auth)

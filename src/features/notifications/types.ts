@@ -2,8 +2,6 @@ import { z } from "zod";
 
 export const NOTIFICATION_TYPES = [
   "welcome",
-  "site_ready",
-  "site_failed",
   "trial_ending",
   "trial_ended",
   "payment_received",
@@ -12,7 +10,6 @@ export const NOTIFICATION_TYPES = [
   "plan_changed",
   "feedback_received",
   "feedback_replied",
-  "inquiry_received",
   "order_received",
 ] as const;
 
@@ -31,8 +28,6 @@ const shortText = z.string().min(1).max(200);
 // Flat values only: never secrets, passwords or payment details.
 export const notificationParamSchemas = {
   welcome: z.object({ name: shortText }),
-  site_ready: z.object({ businessName: shortText }),
-  site_failed: z.object({ businessName: shortText }),
   trial_ending: z.object({ daysLeft: z.number().int().min(0).max(15) }),
   trial_ended: z.object({}),
   payment_received: z.object({
@@ -45,7 +40,6 @@ export const notificationParamSchemas = {
   plan_changed: z.object({ plan: z.enum(["trial", "pro", "expired"]) }),
   feedback_received: z.object({ userName: shortText }),
   feedback_replied: z.object({ reply: z.string().min(1).max(2000) }),
-  inquiry_received: z.object({ name: shortText, kind: z.enum(["quote", "visit", "review"]).default("quote") }),
   order_received: z.object({
     number: z.number().int().min(1),
     customerName: shortText,

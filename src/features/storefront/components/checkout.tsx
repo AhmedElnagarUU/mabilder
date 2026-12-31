@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { normalizePhone } from "../../inquiries/phone";
+import { normalizePhone } from "../../../shared/phone";
 import type { PlacedOrder, PlaceOrderInput } from "../../orders/types";
 import { formatMoney } from "../../stores/money";
 import type { PublicStore } from "../../stores/types";

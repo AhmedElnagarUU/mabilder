@@ -16,7 +16,6 @@ type UploadItem = {
 // `onUploaded` is called once per uploaded file, in the order the files were picked.
 // With `multiple`, one pick can hold up to `maxFiles` files and each file shows its own progress.
 export function ImageUploadButton({
-  siteId,
   slotId,
   onUploaded,
   multiple = false,
@@ -24,7 +23,6 @@ export function ImageUploadButton({
   disabled = false,
   className = "",
 }: {
-  siteId?: string;
   slotId: UploadSlotId;
   onUploaded: (publicUrl: string) => void;
   multiple?: boolean;
@@ -62,7 +60,7 @@ export function ImageUploadButton({
 
     const outcomes = await Promise.all(
       files.map(async (file, index) => {
-        const outcome = await uploadImage(siteId, slotId, file, (progress) =>
+        const outcome = await uploadImage(slotId, file, (progress) =>
           updateItem(index, { progress }),
         );
 

@@ -4,10 +4,6 @@ export type IconName =
   | "spark"
   | "arrow"
   | "arrow-up"
-  | "pen"
-  | "layout"
-  | "monitor"
-  | "tablet"
   | "phone"
   | "plus"
   | "chevron"
@@ -15,7 +11,6 @@ export type IconName =
   | "clock"
   | "shield"
   | "home"
-  | "pages"
   | "text"
   | "image"
   | "grid"
@@ -23,20 +18,14 @@ export type IconName =
   | "trash"
   | "menu"
   | "globe"
-  | "eye"
   | "eye-off"
   | "layers"
   | "chart"
-  | "compass"
   | "sofa"
   | "brush"
-  | "beam"
-  | "hardhat"
-  | "crane"
   | "alert"
   | "bell"
   | "upgrade"
-  | "inbox"
   | "bag"
   | "tag"
   | "store"
@@ -56,30 +45,6 @@ const paths: Record<IconName, ReactNode> = {
   ),
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   "arrow-up": <path d="M7 17 17 7M8 7h9v9" />,
-  pen: (
-    <>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </>
-  ),
-  layout: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M3 10h18M9 10v10" />
-    </>
-  ),
-  monitor: (
-    <>
-      <rect x="2" y="4" width="20" height="13" rx="2" />
-      <path d="M8 21h8M12 17v4" />
-    </>
-  ),
-  tablet: (
-    <>
-      <rect x="4" y="2" width="16" height="20" rx="2" />
-      <path d="M11 18h2" />
-    </>
-  ),
   phone: (
     <>
       <rect x="7" y="2" width="10" height="20" rx="2" />
@@ -105,13 +70,6 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
       <path d="M9 21v-7h6v7" />
-    </>
-  ),
-  pages: (
-    <>
-      <rect x="4" y="3" width="12" height="16" rx="2" />
-      <path d="M8 7h4M8 11h4" />
-      <path d="M20 7v12a2 2 0 0 1-2 2H8" />
     </>
   ),
   text: <path d="M5 6h14M5 12h10M5 18h6" />,
@@ -149,12 +107,6 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" />
     </>
   ),
-  eye: (
-    <>
-      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
-      <circle cx="12" cy="12" r="2.5" />
-    </>
-  ),
   "eye-off": (
     <path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s3.6 6 10 6a9.7 9.7 0 0 0 5.4-1.6" />
   ),
@@ -170,12 +122,6 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M12 3v9l6.4 6.4" />
     </>
   ),
-  compass: (
-    <>
-      <circle cx="12" cy="5" r="2" />
-      <path d="m11 7-6 14M13 7l6 14M7.5 15h9" />
-    </>
-  ),
   sofa: (
     <>
       <path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3" />
@@ -186,20 +132,6 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M14 4h6v6l-9 9-6-6 9-9Z" />
       <path d="m5 13-2 6 6-2" />
-    </>
-  ),
-  beam: <path d="M3 6h18M3 18h18M7 6l10 12M17 6 7 18" />,
-  hardhat: (
-    <>
-      <path d="M4 17a8 8 0 0 1 16 0" />
-      <path d="M2 17h20v3H2zM10 9V5h4v4" />
-    </>
-  ),
-  crane: (
-    <>
-      <path d="M6 21V3l14 4H6M6 7l-3 2M17 7v6" />
-      <rect x="15" y="13" width="4" height="3" />
-      <path d="M3 21h8" />
     </>
   ),
   alert: (
@@ -218,12 +150,6 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7Z" />
       <path d="M5 20h14" />
-    </>
-  ),
-  inbox: (
-    <>
-      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
-      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z" />
     </>
   ),
   bag: (

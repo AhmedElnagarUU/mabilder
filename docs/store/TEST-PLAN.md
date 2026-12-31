@@ -13,10 +13,10 @@ Out of scope for v1: real payment, real email delivery, real uploads on producti
 | Level | What it covers | Command |
 |---|---|---|
 | Static checks | Lint and types | `npm run lint`, `npx tsc --noEmit`, `npx tsc -p tsconfig.generator.json --noEmit` |
-| Content checks | Blocks, messages, theme, composition | `npm run check:blocks`, `npm run check:messages`, `npm run check:theme`, `npm run check:composition` |
+| Content checks | English and Arabic texts match | `npm run check:messages` |
 | Build | Production build | `npm run build` |
 | Unit | Pure rules (zod schemas, pricing, slug, status moves) | `npm test` |
-| API | Route behaviour and status codes (after build; uses port 3100 and a `_test` database; never calls AI) | `npm run test:api` |
+| API | Route behaviour and status codes (after build; uses port 3100 and a `_test` database) | `npm run test:api` |
 | Browser | Pages at 360 px and 1440 px, Arabic and English, forms, cart and checkout | Manual checklist in section 4 |
 
 `npm run test:api` needs MongoDB and a finished build. Fix every failure before release.

@@ -1,5 +1,8 @@
 # Owner System Plan: activity, notifications, admin dashboard, payments
 
+> Written for the website builder, which was removed on 2026-12-31. The activity, notifications, admin and payments part still applies; read "site" as
+> "store" and ignore the parts about websites.
+
 Owner request (2026-10-29). Rules: `CODE_RULES.md`. Billing base: `docs/auth-billing-plan.md` (B1);
 where this file disagrees with it, **this file wins**.
 
@@ -120,7 +123,7 @@ src/features/admin/auth/       env credentials check, signed 5-hour session cook
 | X4 | Feedback: customer dialog, admin inbox, reply → notification | simple model | Feedback appears in admin inbox; reply notifies the user; non-admin can't read others' feedback |
 | later | Real email provider (Resend / SES / SMTP; needs dependency approval), Paymob gateway for automatic wallet payments | — | — |
 
-Order: **F1 → X1 → X2 → X3 → B1 → B2 → X4**, then back to `docs/features-v2-plan.md` (P1, U1, S1, C1, T1, G1).
+Order: **F1 → X1 → X2 → X3 → B1 → B2 → X4**, all done.
 X1 and X2 come first because the admin dashboard, payments and feedback all write activity and send notifications.
 
 ## Open questions (owner, not blocking X1–X3)

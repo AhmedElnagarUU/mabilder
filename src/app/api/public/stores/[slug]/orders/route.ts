@@ -1,4 +1,4 @@
-import { readSubmissionBody, visitorIp } from "@/features/inquiries/request";
+import { readSubmissionBody, visitorIp } from "@/features/orders/request";
 import { orderResultResponse } from "@/features/orders/responses";
 import { placeOrder } from "@/features/orders/service";
 import { storeErrorResponse } from "@/features/stores/responses";
