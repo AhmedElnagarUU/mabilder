@@ -179,3 +179,20 @@ test("PR-1: product photos are uploaded under the owner's own store", async () =
   const { publicUrl } = (await granted.json()) as { publicUrl: string };
   assert.match(new URL(publicUrl).pathname, new RegExp(`^/stores/${store.id}/products/[0-9a-f-]{36}\\.png$`));
 });
+
+test("the WhatsApp icon is on at first, and the owner can take it off the store pages", async () => {
+  const merchant = await createOwner("Whatsapp Icon");
+  const { slug } = await createStore(merchant);
+  await addProduct(merchant);
+  await publish(merchant);
+
+  const showsIcon = async () => (await (await request(`/store/${slug}`)).text()).includes('class="s-whatsapp');
+  assert.equal(await showsIcon(), true);
+
+  assert.equal((await patchStore(merchant, { showWhatsapp: false })).status, 200);
+  assert.equal(await showsIcon(), false);
+
+  assert.equal((await patchStore(merchant, { showWhatsapp: true })).status, 200);
+  assert.equal(await showsIcon(), true);
+  assert.equal((await patchStore(merchant, { showWhatsapp: "no" })).status, 400);
+});

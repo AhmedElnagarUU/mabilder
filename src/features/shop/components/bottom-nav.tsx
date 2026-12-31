@@ -82,7 +82,7 @@ export function BottomNav({ newOrders }: { newOrders: number }) {
       aria-label={inStore ? t("store") : t("label")}
       className="glass-strong fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className={`mx-auto grid h-[4.5rem] max-w-lg ${inStore ? "grid-cols-4" : "grid-cols-5"}`}>
+      <ul className="mx-auto grid h-[4.5rem] max-w-lg grid-cols-5">
         {inStore ? <StoreItems pathname={pathname} /> : <MainItems pathname={pathname} newOrders={newOrders} />}
       </ul>
     </nav>

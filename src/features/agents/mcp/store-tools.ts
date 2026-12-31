@@ -33,6 +33,7 @@ export function toStoreOutput(store: Store) {
     slug: store.slug,
     url: toPublicAddress(store.slug),
     published: store.published,
+    show_whatsapp: store.showWhatsapp,
     seo: {
       title: store.seo.title,
       description: store.seo.description,
@@ -121,6 +122,7 @@ export const updateStoreTool = defineTool({
       delivery_fee: z.number().min(0),
       slug: z.string(),
       published: z.boolean(),
+      show_whatsapp: z.boolean().describe("The round WhatsApp icon on every store page"),
     })
     .partial()
     .strict(),

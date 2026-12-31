@@ -19,6 +19,7 @@ const store: Store = {
   locale: "en",
   currency: "EGP",
   whatsapp: "+201012345678",
+  showWhatsapp: true,
   style: "atelier",
   accent: null,
   headline: "",

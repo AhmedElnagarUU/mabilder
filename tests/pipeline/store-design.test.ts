@@ -76,6 +76,7 @@ test("a preview lays the draft's look and words over the store and changes nothi
     locale: "en",
     currency: "EGP",
     whatsapp: "+201012345678",
+  showWhatsapp: true,
     style: "atelier",
     accent: null,
     headline: "Old",

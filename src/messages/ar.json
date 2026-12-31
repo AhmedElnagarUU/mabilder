@@ -487,7 +487,8 @@
       "back": "رجوع",
       "general": "عام",
       "seo": "جوجل (SEO)",
-      "pixels": "البكسل"
+      "pixels": "البكسل",
+      "features": "المزايا"
     },
     "common": {
       "loadFailed": "لم نتمكن من فتح الصفحة. حاول مرة أخرى.",
@@ -496,7 +497,8 @@
       "saving": "جاري الحفظ…",
       "saved": "تم الحفظ",
       "cancel": "إلغاء",
-      "back": "رجوع"
+      "back": "رجوع",
+      "close": "إغلاق"
     },
     "errors": {
       "store_exists": "عندك متجر بالفعل.",
@@ -867,26 +869,30 @@
       "removeImage": "إزالة الصورة",
       "verification": "رمز التحقق من Google",
       "verificationHint": "من Google Search Console بطريقة «علامة HTML». يمكنك لصق العلامة كاملة.",
-      "ads": "الإعلانات وأعداد الزوار",
-      "adsHint": "أضف المعرّف لتعرف الزيارات والطلبات القادمة من إعلاناتك. يمكنك لصق الكود كاملًا كما تعطيه لك المنصة.",
+      "adsHint": "اختر منصة لتعرف الزيارات والطلبات القادمة من إعلاناتك.",
       "pixels": {
         "meta": {
+          "name": "Meta (فيسبوك وإنستغرام)",
           "label": "معرّف بكسل Meta (فيسبوك وإنستغرام)",
           "hint": "من مدير الأحداث في Meta، مصدر بياناتك. مثل {example}"
         },
         "tiktok": {
+          "name": "TikTok",
           "label": "معرّف بكسل TikTok",
           "hint": "من مدير إعلانات TikTok، قسم الأحداث. مثل {example}"
         },
         "snapchat": {
+          "name": "Snapchat",
           "label": "معرّف بكسل Snapchat",
           "hint": "من مدير إعلانات Snapchat، مدير الأحداث. مثل {example}"
         },
         "ga4": {
+          "name": "Google Analytics",
           "label": "معرّف القياس في Google Analytics",
           "hint": "من Google Analytics: المشرف ثم مصادر البيانات. مثل {example}"
         },
         "clarity": {
+          "name": "Microsoft Clarity",
           "label": "معرّف مشروع Microsoft Clarity",
           "hint": "من Clarity: الإعدادات ثم النظرة العامة. مثل {example}"
         }
@@ -901,7 +907,11 @@
         "snapchat": "هذا ليس معرّف بكسل Snapchat واحدًا.",
         "ga4": "هذا ليس معرّف Google Analytics واحدًا.",
         "clarity": "هذا ليس معرّف مشروع Clarity واحدًا."
-      }
+      },
+      "pixelHelp": "الصق المعرّف، أو الكود كاملًا كما تعطيه لك المنصة.",
+      "pixelOn": "متصل · <id></id>",
+      "pixelOff": "غير متصل",
+      "removePixel": "إلغاء الربط"
     },
     "designs": {
       "pageTitle": "التصاميم",
@@ -1081,6 +1091,12 @@
           "airy": "كبيرة"
         }
       }
+    },
+    "features": {
+      "subtitle": "شغّل الإضافات أو أوقفها. يرى العملاء التغيير فورًا.",
+      "whatsapp": "أيقونة واتساب",
+      "whatsappOn": "تعمل. تبقى ظاهرة في صفحات متجرك وتفتح محادثة مع {phone}.",
+      "whatsappOff": "متوقفة. يبقى رقمك ظاهرًا في القائمة وفي آخر الصفحة."
     }
   },
   "storefront": {

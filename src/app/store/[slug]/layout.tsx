@@ -52,7 +52,7 @@ export default async function StoreLayout({
           {store ? (
             <>
               <Footer store={store} products={products} />
-              <WhatsappButton phone={store.whatsapp} label={t("whatsapp")} />
+              {store.showWhatsapp ? <WhatsappButton phone={store.whatsapp} label={t("whatsapp")} /> : null}
             </>
           ) : null}
         </NextIntlClientProvider>

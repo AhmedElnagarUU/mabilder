@@ -69,6 +69,7 @@ export const updateStoreSchema = z
     deliveryFee: z.number().int().min(0).max(MAX_MONEY),
     slug: slugSchema,
     published: z.boolean(),
+    showWhatsapp: z.boolean(),
     seo: seoSchema,
     pixels: pixelsSchema,
   })
@@ -95,6 +96,8 @@ export type Store = {
   coverUrl: string | null;
   deliveryFee: number;
   published: boolean;
+  // The round WhatsApp icon that stays on every store page.
+  showWhatsapp: boolean;
   seo: StoreSeo;
   pixels: StorePixels;
   // null: the store uses its ready style.

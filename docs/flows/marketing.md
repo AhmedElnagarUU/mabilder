@@ -1,6 +1,7 @@
 # Search and ads (SEO and pixels)
 
-Two pages inside My store, each with its own save button: `/shop/settings/seo` and `/shop/settings/pixels`.
+Two pages inside My store: `/shop/settings/seo`, and `/shop/settings/pixels`, where each platform opens in a side panel and
+is saved on its own.
 On wide screens they are listed under My store in the side menu. On phones the bottom menu becomes the store's own menu,
 with a way back.
 
@@ -9,13 +10,15 @@ The seller sets how the store shows in search engines and which advertising plat
 ```mermaid
 flowchart TD
     T[My store menu: SidebarNav, BottomNav] --> A[/shop/settings/seo: SeoForm]
-    T --> A1[/shop/settings/pixels: PixelsForm]
+    T --> A1[/shop/settings/pixels: PixelList]
     A --> B[readSeoDraft: seoSchema]
-    A1 --> B2[readPixelsDraft: readPixelId]
+    A1 -- press a platform --> A3[SidePanel: PixelSettings]
+    A3 -- disconnect --> C
+    A3 --> B2[readPixelId]
     B -- bad value --> B1[Field error, nothing sent]
     B2 -- bad value --> B1
     B -- changed seo fields --> C[useStoreSave: PATCH /api/store]
-    B2 -- changed pixels --> C
+    B2 -- one id --> C
     A2[AI agent: update_seo, update_pixels] --> D
     C --> D[updateStore: requireAccess, updateStoreSchema]
     D -- invalid id --> D1[400 invalid_request]

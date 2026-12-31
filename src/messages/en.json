@@ -487,7 +487,8 @@
       "back": "Back",
       "general": "General",
       "seo": "Google (SEO)",
-      "pixels": "Pixels"
+      "pixels": "Pixels",
+      "features": "Features"
     },
     "common": {
       "loadFailed": "We could not load this page. Please try again.",
@@ -496,7 +497,8 @@
       "saving": "Saving…",
       "saved": "Saved",
       "cancel": "Cancel",
-      "back": "Back"
+      "back": "Back",
+      "close": "Close"
     },
     "errors": {
       "store_exists": "You already have a store.",
@@ -867,26 +869,30 @@
       "removeImage": "Remove photo",
       "verification": "Google verification code",
       "verificationHint": "From Google Search Console, the “HTML tag” method. You can paste the whole tag.",
-      "ads": "Ads and visitor numbers",
-      "adsHint": "Add an ID to count visits and orders from your ads. You can paste the whole code the platform gives you.",
+      "adsHint": "Choose a platform to count visits and orders from your ads.",
       "pixels": {
         "meta": {
+          "name": "Meta (Facebook and Instagram)",
           "label": "Meta (Facebook and Instagram) pixel ID",
           "hint": "Meta Events Manager, your data source. Looks like {example}"
         },
         "tiktok": {
+          "name": "TikTok",
           "label": "TikTok pixel ID",
           "hint": "TikTok Ads Manager, Events. Looks like {example}"
         },
         "snapchat": {
+          "name": "Snapchat",
           "label": "Snapchat pixel ID",
           "hint": "Snapchat Ads Manager, Events Manager. Looks like {example}"
         },
         "ga4": {
+          "name": "Google Analytics",
           "label": "Google Analytics measurement ID",
           "hint": "Google Analytics, Admin, Data streams. Looks like {example}"
         },
         "clarity": {
+          "name": "Microsoft Clarity",
           "label": "Microsoft Clarity project ID",
           "hint": "Clarity, Settings, Overview. Looks like {example}"
         }
@@ -901,7 +907,11 @@
         "snapchat": "This is not one Snapchat pixel ID.",
         "ga4": "This is not one Google Analytics ID.",
         "clarity": "This is not one Clarity project ID."
-      }
+      },
+      "pixelHelp": "Paste the ID, or the whole code the platform gives you.",
+      "pixelOn": "On · <id></id>",
+      "pixelOff": "Not connected",
+      "removePixel": "Disconnect"
     },
     "designs": {
       "pageTitle": "Designs",
@@ -1081,6 +1091,12 @@
           "airy": "Large"
         }
       }
+    },
+    "features": {
+      "subtitle": "Turn extras on or off. Customers see the change at once.",
+      "whatsapp": "WhatsApp icon",
+      "whatsappOn": "On. It stays on your store pages and opens a chat with {phone}.",
+      "whatsappOff": "Off. Your number still shows in the menu and at the end of the page."
     }
   },
   "storefront": {

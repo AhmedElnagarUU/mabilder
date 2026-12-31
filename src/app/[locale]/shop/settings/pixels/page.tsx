@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LoadFailed } from "@/features/shop/components/load-failed";
-import { PixelsForm } from "@/features/shop/components/pixels-form";
+import { PixelList } from "@/features/shop/components/pixel-list";
 import { ShopShell } from "@/features/shop/components/shop-shell";
 import { tryLoad } from "@/features/shop/load";
 import { requireShopUser } from "@/features/shop/page-user";
@@ -31,7 +31,7 @@ export default async function ShopPixelsPage({ params }: PageProps<"/[locale]/sh
 
   return (
     <ShopShell user={user} title={t("nav.pixels")}>
-      {loaded?.data ? <PixelsForm pixels={loaded.data.pixels} /> : <LoadFailed />}
+      {loaded?.data ? <PixelList pixels={loaded.data.pixels} /> : <LoadFailed />}
     </ShopShell>
   );
 }

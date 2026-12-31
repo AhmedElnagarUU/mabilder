@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readPixelsDraft, readSeoDraft, toPixelsDraft, toSeoDraft } from "../../src/features/shop/marketing-draft";
 import { readPixelId, readVerification } from "../../src/features/shop/pixel-id";
+import { readSeoDraft, toSeoDraft } from "../../src/features/shop/seo-draft";
 import { platformCalls } from "../../src/features/storefront/pixels/events";
 import { pixelSnippets } from "../../src/features/storefront/pixels/snippets";
 import { productJsonLd, storeJsonLd, toJsonLdText } from "../../src/features/storefront/seo/json-ld";
@@ -53,17 +53,6 @@ test("the search form sends only what changed and names bad fields", () => {
   assert.deepEqual(readSeoDraft(emptySeo, draft), { ok: true, changes: {} });
   assert.deepEqual(readSeoDraft(emptySeo, { ...draft, title: " Linen " }), { ok: true, changes: { title: "Linen" } });
   assert.deepEqual(readSeoDraft(emptySeo, { ...draft, googleVerification: "short" }), { ok: false, fields: ["googleVerification"] });
-});
-
-test("the pixels form sends only what changed, takes an id away, and names bad fields", () => {
-  const saved = { ...noPixels, meta: "123456789012345" };
-  const draft = toPixelsDraft(saved);
-  assert.deepEqual(readPixelsDraft(saved, draft), { ok: true, changes: {} });
-  assert.deepEqual(readPixelsDraft(saved, { ...draft, meta: "", ga4: "G-ABC1234567" }), {
-    ok: true,
-    changes: { meta: null, ga4: "G-ABC1234567" },
-  });
-  assert.deepEqual(readPixelsDraft(saved, { ...draft, meta: "abc" }), { ok: false, fields: ["meta"] });
 });
 
 test("snippets are built only for valid ids", () => {

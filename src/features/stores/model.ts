@@ -54,6 +54,7 @@ const storeSchema = new Schema(
     coverUrl: { type: String, default: null },
     deliveryFee: { type: Number, min: 0, default: 0 },
     published: { type: Boolean, default: false },
+    showWhatsapp: { type: Boolean, default: true },
     orderCount: { type: Number, default: 0 },
     design: { type: designDocumentSchema, default: null },
     seo: {

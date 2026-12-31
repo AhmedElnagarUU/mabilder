@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { storeUrl } from "@/features/stores/store-url";
 import type { Store } from "@/features/stores/types";
-import { readSeoDraft, toSeoDraft, type SeoDraft } from "../marketing-draft";
+import { readSeoDraft, toSeoDraft, type SeoDraft } from "../seo-draft";
 import { useStoreSave } from "../use-store-save";
 import { FormField } from "./form-field";
 import { PhotoInput } from "./photo-input";

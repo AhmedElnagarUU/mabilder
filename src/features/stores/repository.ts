@@ -61,6 +61,7 @@ function toStore(document: LeanStore): Store {
     coverUrl: document.coverUrl ?? null,
     deliveryFee: document.deliveryFee,
     published: document.published,
+    showWhatsapp: document.showWhatsapp ?? true,
     seo: toSeo(document.seo),
     pixels: toPixels(document.pixels),
     design: toDesign(document.design),

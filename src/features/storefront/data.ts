@@ -19,6 +19,7 @@ export function toPublicStore(store: Store): PublicStore {
     locale: store.locale,
     currency: store.currency,
     whatsapp: store.whatsapp,
+    showWhatsapp: store.showWhatsapp,
     style: store.style,
     accent: store.accent,
     headline: store.headline,
@@ -62,7 +63,7 @@ export const loadStorefront = cache(async (slug: string): Promise<Storefront | n
     return null;
   }
 
-  return unstable_cache(() => readStorefront(slug), ["storefront", "v4", slug], {
+  return unstable_cache(() => readStorefront(slug), ["storefront", "v5", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,
   })();
