@@ -13,9 +13,9 @@ const arabic = El_Messiri({ subsets: ["arabic"], variable: "--f-noir-arabic", pr
 
 function Header({ store }: HeaderProps) {
   return (
-    <header className="s-wrap grid grid-cols-[3.5rem_1fr_3.5rem] items-center border-b border-line py-3">
+    <header className="s-wrap grid grid-cols-[3.5rem_minmax(0,1fr)_3.5rem] items-center border-b border-line py-3">
       <span />
-      <Link href={storeHref(store.slug)} className="flex min-h-11 min-w-0 items-center justify-center text-center font-display text-xl tracking-[0.22em] break-words uppercase md:text-2xl">
+      <Link href={storeHref(store.slug)} className="flex min-h-11 min-w-0 items-center justify-center ps-[0.14em] text-center font-display text-lg tracking-[0.14em] break-words uppercase md:ps-[0.22em] md:text-2xl md:tracking-[0.22em]">
         {store.name}
       </Link>
       <CartLink slug={store.slug} className="flex min-h-11 items-center justify-end gap-1.5 text-accent-text" />

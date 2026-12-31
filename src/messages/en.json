@@ -1,7 +1,7 @@
 {
   "common": {
     "appName": "BOCHKE",
-    "appDescription": "Describe a business, generate six pages with AI, then edit every word and image visually.",
+    "appDescription": "Make an online store for your fashion or beauty business from your phone.",
     "language": "العربية",
     "switchLanguage": "Switch to Arabic",
     "notFound": {
@@ -12,230 +12,77 @@
   },
   "landing": {
     "meta": {
-      "title": "BOCHKE — Websites for firms that build",
-      "description": "BOCHKE builds complete websites for architecture, interior design and construction firms — written by AI from your real projects, in English, Arabic, or both."
+      "title": "BOCHKE — Your online store, from your phone",
+      "description": "Make an online store for your fashion or beauty business from your phone. Cash on delivery, 3 looks, Arabic or English. 15-day free trial, no card needed."
     },
     "nav": {
       "main": "Main navigation",
-      "home": "Home",
-      "howItWorks": "How it works",
-      "capabilities": "Capabilities",
-      "languages": "Languages",
-      "principle": "Principle",
-      "templates": "Templates",
-      "startTrial": "Start free trial",
-      "dashboard": "Dashboard",
       "signIn": "Sign in",
-      "openMenu": "Open menu",
-      "closeMenu": "Close menu"
+      "start": "Start free",
+      "myStore": "My store"
     },
     "hero": {
-      "badgeTitle": "AI website builder",
-      "badgeMeta": "· architecture · interiors · construction",
-      "titleLine1": "Your projects deserve",
-      "titleLine2": "a website that shows them",
-      "primaryCta": "Start free trial",
-      "note": "15-day free trial · No card needed · English & Arabic",
-      "sheet": {
-        "url": "atelier-nour / index",
-        "langEn": "EN",
-        "langAr": "ع",
-        "brand": "Atelier Nour",
-        "nav": {
-          "projects": "Projects",
-          "services": "Services",
-          "about": "About",
-          "contact": "Contact"
-        },
-        "kicker": "Interior design · Riyadh",
-        "headlineLine1": "Calm interiors for",
-        "headlineLine2": "homes built to last.",
-        "projectOneName": "Al Malqa Villa",
-        "projectOneMeta": "Residential · 2025",
-        "projectTwoName": "Hittin Offices",
-        "projectTwoMeta": "Workplace · 2024",
-        "projectThreeName": "Diriyah Café",
-        "projectThreeMeta": "Hospitality · 2024"
+      "title": "Turn your Instagram and WhatsApp selling into an online store.",
+      "body": "Made for fashion and beauty sellers. Set it up from your phone and share one link.",
+      "cta": "Start your free trial",
+      "goToStore": "Go to my store",
+      "note": "15-day free trial · No card needed",
+      "preview": {
+        "label": "The three store looks",
+        "storeName": "Your store",
+        "headline": "New in",
+        "button": "Shop now"
       }
     },
-    "industries": {
-      "aria": "Made for",
-      "label": "Made for firms in",
-      "architecture": "Architecture",
-      "interior": "Interior design",
-      "decoration": "Decoration",
-      "engineering": "Engineering",
-      "construction": "Construction",
-      "contracting": "Contracting"
-    },
-    "orbit": {
-      "aria": "What BOCHKE is",
-      "copy": "One short brief becomes a complete website — written by AI, built around your real projects, in English, Arabic, or both.",
-      "aiWritten": "AI-written",
-      "factsOnly": "Your facts only",
-      "languages": "English · عربي"
-    },
-    "about": {
-      "titleLine1": "Built for firms",
-      "titleLine2": "that build things —",
-      "titleLine3": "architecture, interiors",
-      "titleAccent": "and construction.",
-      "body": "Tell us about your business and add what you already have: projects, services, years of experience. BOCHKE writes the words, picks the sections that fit, and leaves out anything you didn't give it. No empty pages. No invented numbers.",
-      "link": "See how it works"
-    },
     "how": {
-      "num": "01",
-      "label": "How it works",
-      "aside": "Four steps",
-      "titleLine1": "From a short brief",
-      "titleAccent": "to a finished website.",
-      "intro": "No page builder to learn. You answer a few questions, AI does the first draft, and you shape the rest.",
+      "title": "How it works",
       "steps": {
-        "brief": {
-          "num": "01",
-          "title": "Tell us about your firm",
-          "body": "Name, industry and what you do. About two minutes.",
-          "note": "The brief"
+        "name": {
+          "title": "Tell us your store name",
+          "body": "Add what you sell and your WhatsApp number."
         },
-        "facts": {
-          "num": "02",
-          "title": "Add your projects and facts",
-          "body": "Projects, services, clients, awards — whatever you have. Nothing is required beyond the basics.",
-          "note": "Your facts"
-        },
-        "build": {
-          "num": "03",
-          "title": "AI builds the website",
-          "body": "It writes the copy, chooses the sections your content supports, and adds photos where you have none.",
-          "note": "The draft"
+        "look": {
+          "title": "Pick a look",
+          "body": "Choose one of 3 styles and see it with your store name."
         },
         "share": {
-          "num": "04",
-          "title": "Arrange and share",
-          "body": "Reorder or hide sections, edit any word or image, then share your preview link.",
-          "note": "Your website"
+          "title": "Add products and share the link",
+          "body": "Publish your store, then send the link to your customers."
         }
       }
     },
-    "capabilities": {
-      "num": "02",
-      "label": "Capabilities",
-      "aside": "Made for your industry",
-      "titleLine1": "Everything a firm needs.",
-      "titleAccent": "Nothing it doesn't.",
-      "intro": "One calm tool for the words, the projects, the languages and the layout — so the website reads like your firm, not like a template.",
-      "writing": {
-        "tag": "AI writing",
-        "index": "01 / 05",
-        "title": "It writes like your firm — and never invents a fact.",
-        "body": "AI writes every heading and paragraph from your brief. Numbers, clients, awards and names only appear if you gave them.",
-        "briefLabel": "From your brief",
-        "chipOne": "Interior design",
-        "chipTwo": "Riyadh",
-        "chipThree": "12 years",
-        "chipFour": "64 projects",
-        "pageLabel": "On your website",
-        "pageTitle": "Calm interiors for homes built to last.",
-        "pageBody": "For twelve years, Atelier Nour has designed homes and workplaces across Riyadh…",
-        "statValue": "64",
-        "statLabel": "projects delivered",
-        "insightStrong": "Only your facts",
-        "insightText": "— empty fields stay empty. The AI writes descriptions, not claims."
-      },
-      "projects": {
-        "tag": "Projects first",
-        "index": "02 / 05",
-        "title": "Your work leads every page.",
-        "body": "Add projects with photos and they become the heart of the site. No photos yet? We place fitting ones until you upload yours.",
-        "projectName": "Al Malqa Villa",
-        "projectMeta": "Residential · Riyadh · 2025",
-        "featured": "Featured",
-        "pageLabel": "Projects page",
-        "pageNote": "Shown when you add projects"
-      },
-      "languages": {
-        "tag": "Languages",
-        "index": "03 / 05",
-        "title": "English, Arabic, or both.",
-        "tagEn": "EN",
-        "tagAr": "ع",
-        "home": "Home",
-        "ltr": "Left to right",
-        "homeAr": "الرئيسية",
-        "rtl": "Right to left",
-        "switch": "⇄",
-        "switchTitle": "Language link",
-        "switchNote": "Same page, other language",
-        "everyPage": "every page",
-        "indexFile": "index.html",
-        "arabicFile": "ar/index.html",
-        "foot": "One layout · two languages",
-        "ready": "RTL ready"
-      },
-      "sections": {
-        "tag": "Sections",
-        "index": "04 / 05",
-        "title": "Arrange it your way.",
-        "introduction": "Introduction",
-        "projects": "Projects",
-        "team": "Team — hidden by you",
-        "contact": "Contact",
-        "controls": "Move up · Move down · Hide · Restore"
-      },
-      "neverEmpty": {
-        "tag": "Never empty",
-        "index": "05 / 05",
-        "title": "No empty sections. Ever.",
-        "value": "9",
-        "unit": "sections shown",
-        "withContent": "With your content",
-        "withContentValue": "9",
-        "skipped": "Skipped — no data",
-        "skippedValue": "3",
-        "invented": "Invented",
-        "inventedValue": "0"
+    "features": {
+      "title": "What you get",
+      "items": {
+        "orders": {
+          "title": "Orders in one place",
+          "body": "See new orders and update their status."
+        },
+        "cod": {
+          "title": "Cash on delivery",
+          "body": "Customers pay when the order arrives."
+        },
+        "whatsapp": {
+          "title": "WhatsApp button",
+          "body": "Customers message you straight from your store."
+        },
+        "languages": {
+          "title": "Arabic and English",
+          "body": "Choose the language of your store."
+        },
+        "phone": {
+          "title": "Works on the phone",
+          "body": "Run your store and take orders from any phone."
+        }
       }
     },
-    "stats": {
-      "aria": "BOCHKE in numbers",
-      "trial": "15 days",
-      "trialLabel": "Free trial, no card",
-      "languages": "2",
-      "languagesLabel": "Languages · English & Arabic",
-      "sections": "18",
-      "sectionsLabel": "Ready-made sections",
-      "invented": "0",
-      "inventedLabel": "Invented facts"
-    },
-    "principle": {
-      "mark": "The principle",
-      "quote": "“Your firm already has the story. <em>The website should tell it in your words, around your projects.</em>”",
-      "label": "Design principle",
-      "avatar": "WS"
-    },
     "cta": {
-      "label": "Start today",
-      "aside": "15-day free trial",
-      "titleLine1": "Show your projects",
-      "titleAccent": "the way they deserve.",
-      "body": "Answer a short brief, add your projects, and get a complete website in English, Arabic, or both.",
-      "button": "Start free trial",
-      "secondary": "See how it works",
-      "note": "No card needed · One website per business · Cancel anytime"
+      "title": "Open your store today.",
+      "body": "Try it free for 15 days. No card needed."
     },
     "footer": {
-      "tagline": "The website builder for architecture, interior design and construction firms.",
-      "product": "Product",
-      "account": "Account",
-      "howItWorks": "How it works",
-      "capabilities": "Capabilities",
-      "languages": "Languages",
-      "principle": "Principle",
-      "templates": "Templates",
-      "dashboard": "Dashboard",
-      "startTrial": "Start free trial",
-      "copyright": "© 2026 BOCHKE",
-      "legalAria": "Language"
+      "tagline": "Online stores for fashion and beauty sellers.",
+      "copyright": "© 2026 BOCHKE"
     }
   },
   "auth": {
@@ -252,8 +99,8 @@
     "signIn": {
       "metaTitle": "Sign in",
       "eyebrow": "Welcome back",
-      "title": "Sign in to your studio.",
-      "intro": "Pick up where you left off with your website.",
+      "title": "Sign in to your store.",
+      "intro": "Pick up where you left off with your store.",
       "submit": "Sign in",
       "busy": "Signing in...",
       "switchPrompt": "New here?",
@@ -263,7 +110,7 @@
       "metaTitle": "Create an account",
       "eyebrow": "Get started",
       "title": "Create your account.",
-      "intro": "One account, one website for your business.",
+      "intro": "One account, one store for your business.",
       "submit": "Create account",
       "busy": "Creating account...",
       "switchPrompt": "Already have an account?",
@@ -526,7 +373,7 @@
     "types": {
       "welcome": {
         "title": "Welcome aboard",
-        "body": "Hi {name}, your account is ready."
+        "body": "Hi {name}, your account is ready. Create your store to start taking orders."
       },
       "site_ready": {
         "title": "Your website draft is ready",
@@ -1773,7 +1620,7 @@
     "info": {
       "label": "Ordering",
       "delivery": "Delivery",
-      "deliveryFee": "{fee} per order",
+      "deliveryFee": "{fee} delivery per order",
       "freeDelivery": "Free delivery",
       "cod": "Cash on delivery",
       "codText": "Pay when your order arrives.",

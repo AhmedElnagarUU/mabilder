@@ -38,6 +38,8 @@ Zod schemas and types: `types.ts` in each feature.
 ### Products
 - **PR-1** Only the owner reads and changes their products. Anyone else gets 404; no session gets 401.
 - **PR-2** Name, price above 0, stock 0 or more, and 1–8 photos are required. `oldPrice`, if set, is above `price`.
+- **PR-1b** A product save may carry `stockBefore`, the stock the owner saw. The server then changes stock by the
+  difference, so items sold while the form was open are not put back.
 - **PR-3** A hidden product is not in the store and cannot be ordered.
 
 ### Orders
@@ -77,7 +79,7 @@ Zod schemas and types: `types.ts` in each feature.
 | `POST /api/store` | owner | create, 201 |
 | `PATCH /api/store` | owner | any subset of settings, `slug`, `published` |
 | `GET, POST /api/products` | owner | list, create (201) |
-| `PUT, DELETE /api/products/[productId]` | owner | 404 `product_not_found` |
+| `PUT, DELETE /api/products/[productId]` | owner | 404 `product_not_found`; PUT takes optional `stockBefore` |
 | `GET /api/orders` | owner | newest first, max 200 |
 | `PATCH /api/orders/[orderId]` | owner | `{ status }` |
 | `POST /api/public/stores/[slug]/orders` | customer | 201 `{ order: { number, total, currency } }` |

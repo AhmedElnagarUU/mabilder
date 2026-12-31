@@ -514,6 +514,12 @@
   .pop-shape-sun {
     border-radius: 999px;
     background: #ffd84d;
+    color: #1d1330;
+    font-family: var(--s-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
   }
 
   .pop-shape-note {
@@ -613,6 +619,10 @@
     padding: 3rem 1rem 6rem;
     text-align: center;
     overflow-wrap: anywhere;
+  }
+
+  [data-style="pop"] .s-footer {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
 
   [data-style="atelier"] .s-footer {
@@ -747,13 +757,33 @@
   }
 }
 
+/* The floating button would cover the order form. */
+body:has(.s-checkout) .s-whatsapp {
+  display: none;
+}
+
 @media (max-width: 767px) {
+  /* Keeps the size picker on the first screen. */
+  .s-gallery-item {
+    max-height: 46svh;
+  }
+
   body:has(.s-buybar) {
     padding-bottom: 8rem;
   }
 
+  /* It would cover the product name; the page has its own WhatsApp link below. */
   body:has(.s-buybar) .s-whatsapp {
-    bottom: 9.5rem;
+    display: none;
+  }
+
+  .s-buybar button {
+    white-space: nowrap;
+  }
+
+  .s-buybar del,
+  .s-buybar s {
+    display: none;
   }
 
   .s-grid-pop > li:last-child:nth-child(odd):not(:only-child) {

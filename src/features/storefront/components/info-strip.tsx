@@ -3,12 +3,17 @@ import { formatMoney } from "../../stores/money";
 import type { PublicStore } from "../../stores/types";
 import { whatsappUrl } from "../links";
 
+export async function deliveryText(store: PublicStore): Promise<string> {
+  const t = await getTranslations({ locale: store.locale, namespace: "storefront.info" });
+
+  return store.deliveryFee === 0
+    ? t("freeDelivery")
+    : t("deliveryFee", { fee: formatMoney(store.deliveryFee, store.currency, store.locale) });
+}
+
 export async function InfoStrip({ store }: { store: PublicStore }) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.info" });
-  const fee =
-    store.deliveryFee === 0
-      ? t("freeDelivery")
-      : t("deliveryFee", { fee: formatMoney(store.deliveryFee, store.currency, store.locale) });
+  const fee = await deliveryText(store);
 
   return (
     <section aria-label={t("label")} className="s-info">

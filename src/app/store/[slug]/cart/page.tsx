@@ -47,7 +47,7 @@ export default async function CartPage({ params }: Props) {
   setRequestLocale(store.locale);
 
   return (
-    <div className="s-wrap s-section">
+    <div className="s-checkout s-wrap s-section">
       <Checkout
         store={store}
         products={products.map(({ id, name, price, photos, sizes, soldOut }) => ({

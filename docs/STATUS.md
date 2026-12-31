@@ -1,13 +1,27 @@
 # Project Status
 
-Last updated: 2026-10-30 · Branch: `block-system`
+Last updated: 2026-12-31 · Branch: `claude/zen-newton-3e1nec`
 
 ## Start here (new session)
 
 Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
-`docs/PRD.md`, `docs/block-system-plan.md`, `docs/i18n-plan.md`, `docs/auth-billing-plan.md`.
+`docs/PRD.md`, `docs/store/` (SRS, test plan, release checklist), and for the old website builder `docs/PRD-websites-v1.md`, `docs/block-system-plan.md`, `docs/i18n-plan.md`, `docs/auth-billing-plan.md`.
 
-## Done
+## BOCHKE store builder (current work)
+
+| Milestone | What | State |
+|---|---|---|
+| M0 | PRD, SRS, test plan, release checklist, flows, logo and name | done |
+| M1 | Stores, products, orders, stock, access rules | done |
+| M2 | Storefront: 3 looks, cart, checkout, cached pages, subdomains | done |
+| M3 | Mobile dashboard at `/shop` | done |
+| M4 | Hosting, stores domain, S3, email | needs the owner's accounts |
+| M5 | AI text and photos for stores | not started |
+| M6 | Remove the website builder | waits for the owner: are there real customers on it? |
+
+What is tested and what is not: `docs/store/TEST-PLAN.md`.
+
+## Done (website builder)
 
 | Milestone | What | Commit |
 |---|---|---|

@@ -28,7 +28,7 @@ function Header({ store }: HeaderProps) {
   );
 }
 
-function Banner({ store, headline, tagline, action, note }: BannerProps) {
+function Banner({ store, headline, tagline, action, note, delivery }: BannerProps) {
   return (
     <section className="s-wrap grid gap-3 pt-3 md:grid-cols-12">
       <div
@@ -46,7 +46,7 @@ function Banner({ store, headline, tagline, action, note }: BannerProps) {
         <Photo src={store.coverUrl} alt="" eager className="aspect-square w-full rounded-[2rem] md:col-span-5 md:h-full" />
       ) : (
         <div className="grid grid-cols-2 gap-3 md:col-span-3 md:grid-cols-1">
-          <span aria-hidden className="pop-shape pop-shape-sun" />
+          <p className="pop-shape pop-shape-sun">{delivery}</p>
           <p className="pop-shape pop-shape-note">{note}</p>
         </div>
       )}

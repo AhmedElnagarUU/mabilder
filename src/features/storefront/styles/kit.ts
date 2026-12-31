@@ -12,6 +12,8 @@ export type BannerProps = {
   action: string;
   // A true short fact (cash on delivery) a style may show as decoration.
   note: string;
+  // The delivery fee, or that delivery is free.
+  delivery: string;
 };
 
 export type StyleKit = {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Catalog } from "@/features/storefront/components/catalog";
-import { InfoStrip } from "@/features/storefront/components/info-strip";
+import { deliveryText, InfoStrip } from "@/features/storefront/components/info-strip";
 import { loadStorefront } from "@/features/storefront/data";
 import { pageMetadata } from "@/features/storefront/metadata";
 import { storeStyleKits } from "@/features/storefront/styles/registry";
@@ -45,6 +45,7 @@ export default async function StoreHomePage({ params }: Props) {
   setRequestLocale(store.locale);
   const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
   const { Banner } = storeStyleKits[store.style];
+  const delivery = await deliveryText(store);
 
   return (
     <>
@@ -54,6 +55,7 @@ export default async function StoreHomePage({ params }: Props) {
         tagline={store.tagline || t(`fallback.${store.category}.tagline`)}
         action={t("banner.shop")}
         note={t("info.cod")}
+        delivery={delivery}
       />
       <Catalog store={store} products={products} />
       <InfoStrip store={store} />

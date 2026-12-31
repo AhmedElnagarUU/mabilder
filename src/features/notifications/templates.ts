@@ -39,14 +39,14 @@ const dashboardPath = "/dashboard";
 const templates: Templates = {
   welcome: {
     en: ({ name }) => ({
-      subject: "Welcome aboard",
-      body: `Hi ${name}, your account is ready. Answer a short brief and AI writes a complete website draft for you.`,
-      path: dashboardPath,
+      subject: "Welcome to BOCHKE",
+      body: `Hi ${name}, your account is ready. Create your store and start taking orders.`,
+      path: "/shop",
     }),
     ar: ({ name }) => ({
-      subject: "أهلًا بك",
-      body: `مرحبًا ${name}، حسابك جاهز. أجب عن أسئلة قصيرة وسيكتب الذكاء الاصطناعي مسودة موقع كاملة لك.`,
-      path: dashboardPath,
+      subject: "أهلًا بك في BOCHKE",
+      body: `مرحبًا ${name}، حسابك جاهز. أنشئ متجرك وابدأ في استقبال الطلبات.`,
+      path: "/shop",
     }),
   },
   site_ready: {
