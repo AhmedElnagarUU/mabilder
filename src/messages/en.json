@@ -1652,7 +1652,8 @@
         "deleteProduct": "Delete a product for good.",
         "listOrders": "See your orders and customer details.",
         "updateOrder": "Change an order status. Cancelling returns the stock.",
-        "photoLink": "Get a short-lived link to upload a photo.",
+        "photoLink": "Save photos from links into your store, or get a link to upload one.",
+        "logo": "Add, change or remove your logo.",
         "updateSeo": "Write how your store shows in Google and in shared links.",
         "updatePixels": "Add your advertising and analytics IDs.",
         "restyle": "Design a new look for your store, which you see before it is used."
@@ -1683,7 +1684,7 @@
         },
         "photos": {
           "question": "A photo is not added.",
-          "answer": "The photo needs a public web address, or the agent must upload it with an upload link. Not every agent can upload files. You can also add the photo yourself in My store."
+          "answer": "The link must open the picture itself, not a web page that shows it. The agent can copy the photo from that link into your store. You can also add the photo yourself in My store."
         },
         "address": {
           "question": "The agent cannot reach the address.",

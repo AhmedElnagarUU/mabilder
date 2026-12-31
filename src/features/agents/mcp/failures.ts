@@ -16,6 +16,11 @@ const failureSentence = {
     "new > confirmed > shipped > delivered; cancel is possible until delivery.",
   draft_not_found: "Design draft not found. Call list_design_drafts to get the right id.",
   guide_required: "Call get_design_guide first, follow it, and send the guide_code it returns.",
+  bad_link: "This is not a web address of a photo. It must start with http:// or https://.",
+  not_reachable: "The photo could not be opened. Check the address: it must be public, with no sign-in.",
+  not_a_photo:
+    "This address is not a JPG, PNG or WebP photo. It may be a web page that shows the photo: use the address of the picture itself.",
+  photo_too_large: "The photo is larger than 8 MB. Use a smaller one.",
   uploads_unavailable: "Photo uploads are not available. Ask the seller for a public photo address.",
 } as const;
 
@@ -27,6 +32,10 @@ type Result<Value> =
   | { ok: true; value: Value }
   | { ok: false; code: keyof typeof failureSentence }
   | { ok: false; code: "invalid_request"; errors: StoreIssue[] };
+
+export function sentenceOf(code: keyof typeof failureSentence): string {
+  return failureSentence[code];
+}
 
 export function refuse(code: keyof typeof failureSentence): never {
   throw new ToolRefusal(failureSentence[code]);

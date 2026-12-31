@@ -13,6 +13,7 @@ const tools = [
   "listOrders",
   "updateOrder",
   "photoLink",
+  "logo",
   "updateSeo",
   "updatePixels",
   "restyle",

@@ -56,6 +56,19 @@ function createClient(config: S3Config): S3Client {
   });
 }
 
+// For a photo our own server has read.
+export async function storeFile(key: string, contentType: string, file: Buffer): Promise<void> {
+  const config = readS3Config();
+
+  if (!config) {
+    throw new Error("S3 is not configured.");
+  }
+
+  await createClient(config).send(
+    new PutObjectCommand({ Bucket: config.bucket, Key: key, ContentType: contentType, Body: file }),
+  );
+}
+
 // Signing the content type and length means the browser cannot send a different type or size.
 export const createUploadUrl: UploadUrlSigner = async (key, contentType, size) => {
   const config = readS3Config();

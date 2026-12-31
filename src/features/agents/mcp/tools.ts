@@ -1,13 +1,14 @@
 import { SubscriptionRequiredError } from "../../billing/require-access";
 import { subscriptionSentence } from "./failures";
 import { applyDesignTool, getDesignGuideTool, listDesignDraftsTool, saveDesignDraftTool } from "./design-tools";
+import { removeLogoTool, setLogoTool } from "./logo-tools";
 import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
 import { listOrdersTool, updateOrderStatusTool } from "./order-tools";
 import { addProductTool, deleteProductTool, listProductsTool, updateProductTool } from "./product-tools";
 import type { McpServer, ToolResult } from "./protocol";
 import { createStoreTool, getStoreTool, updateStoreTool } from "./store-tools";
 import { refusal, ToolRefusal, type Tool } from "./tool";
-import { photoUploadTool } from "./upload-tools";
+import { photoUploadTool, savePhotosTool } from "./upload-tools";
 
 const tools: Tool[] = [
   getStoreTool,
@@ -20,6 +21,9 @@ const tools: Tool[] = [
   listOrdersTool,
   updateOrderStatusTool,
   photoUploadTool,
+  savePhotosTool,
+  setLogoTool,
+  removeLogoTool,
   updateSeoTool,
   updatePixelsTool,
   getDesignGuideTool,

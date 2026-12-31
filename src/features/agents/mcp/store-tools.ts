@@ -29,6 +29,7 @@ export function toStoreOutput(store: Store) {
     headline: store.headline,
     tagline: store.tagline,
     cover_url: store.coverUrl,
+    logo_url: store.logo?.url ?? null,
     delivery_fee: toMoney(store.deliveryFee, store.currency),
     slug: store.slug,
     url: toPublicAddress(store.slug),

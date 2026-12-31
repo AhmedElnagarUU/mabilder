@@ -184,7 +184,10 @@ test("AI-5: an agent runs the store through the tools", async () => {
     "list_design_drafts",
     "list_orders",
     "list_products",
+    "remove_logo",
     "save_design_draft",
+    "save_photos_from_links",
+    "set_logo",
     "update_order_status",
     "update_pixels",
     "update_product",
@@ -237,6 +240,14 @@ test("AI-5: an agent runs the store through the tools", async () => {
   const upload = await succeed(token, "get_photo_upload_link", { content_type: "image/webp", size_bytes: 1000 });
   assert.match(upload.upload_url, /X-Amz-Signature/);
   assert.match(upload.public_url, /\/products\/.+\.webp$/);
+
+  // The server never opens an address inside its own network.
+  const { photos } = await succeed(token, "save_photos_from_links", { links: [`${baseUrl()}/icon.svg`, "photo.jpg"] });
+  assert.deepEqual(photos.map((photo: Json) => photo.saved), [false, false]);
+  assert.match(photos[0].reason, /could not be opened/);
+  assert.match(photos[1].reason, /not a web address/);
+  await refused(token, "set_logo", { link: "http://169.254.169.254/logo.png" }, /could not be opened/);
+  assert.equal((await succeed(token, "remove_logo")).store.logo_url, null);
 
   await succeed(token, "delete_product", { product_id: productId });
   assert.deepEqual((await succeed(token, "list_products")).products, []);

@@ -87,8 +87,8 @@ export const listProductsTool = defineTool({
 export const addProductTool = defineTool({
   name: "add_product",
   description:
-    "Add a product. It needs at least one public photo address; use get_photo_upload_link when the seller has " +
-    "only a file. Never invent a price, stock or old price.",
+    "Add a product. It needs at least one public photo address; use save_photos_from_links for photos on other " +
+    "websites, and get_photo_upload_link when the seller has only a file. Never invent a price, stock or old price.",
   schema: z
     .object(productFields)
     .partial({

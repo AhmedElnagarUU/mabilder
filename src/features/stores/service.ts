@@ -5,7 +5,7 @@ import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { clearStoreCache } from "./cache";
 import { storeDesignSchema, type DesignChoices } from "./design";
-import { storeLogoSchema } from "./logo";
+import { storeLogoSchema, type StoreLogo } from "./logo";
 import {
   findStoreById,
   findStoreByOwner,
@@ -204,6 +204,19 @@ export async function setStoreDesign(ownerId: string, body: unknown): Promise<St
   }
 
   const updated = await updateStoreRecord(ownerId, parsed.data);
+
+  if (updated === "slug_taken" || !updated) {
+    return { ok: false, code: "store_not_found" };
+  }
+
+  clearStoreCache(updated.slug);
+
+  return { ok: true, value: updated };
+}
+
+export async function setStoreLogo(ownerId: string, logo: StoreLogo | null): Promise<StoreResult<Store>> {
+  await requireAccess(ownerId);
+  const updated = await updateStoreRecord(ownerId, { logo });
 
   if (updated === "slug_taken" || !updated) {
     return { ok: false, code: "store_not_found" };

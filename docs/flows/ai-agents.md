@@ -51,11 +51,33 @@ flowchart TD
   I --> A
 ```
 
+## A photo from a link
+
+`save_photos_from_links` and `set_logo`. The server opens an address given by a stranger, so every address is checked.
+
+```mermaid
+flowchart TD
+  A[save_photos_from_links or set_logo] --> B[savePhotoFromLink]
+  B -->|no store, trial ended or no storage| B1[Refusal]
+  B --> C{fetchPhoto: http or https, no sign-in part?}
+  C -->|no| C1[bad_link]
+  C -->|yes| D{checkedLookup: is every network address public?}
+  D -->|no, not found or over 12 seconds| D1[not_reachable]
+  D -->|yes| E[Open exactly that address]
+  E -->|redirect, up to 3| C
+  E -->|over 8 MB| E1[photo_too_large]
+  E --> F{readPhoto: do the bytes say JPG, PNG or WebP?}
+  F -->|no| F1[not_a_photo]
+  F -->|yes| G[(storeFile: R2 or S3)]
+  G --> H[public_url for a product, the cover or the logo]
+```
+
 The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE /api/agents/{id}` → `removeConnection`.
 
 ## Tools
 
-- Store: `get_store`, `create_store`, `update_store`, `update_seo`, `update_pixels`, `get_photo_upload_link`
+- Store: `get_store`, `create_store`, `update_store`, `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
+  `remove_logo`
 - Products: `list_products`, `add_product`, `update_product`, `delete_product`
 - Orders: `list_orders`, `update_order_status`
 - Designs ([designs.md](designs.md)): `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`
