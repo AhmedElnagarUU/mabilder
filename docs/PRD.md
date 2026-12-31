@@ -76,7 +76,7 @@ online and keeps receiving orders.
 |---|---|---|
 | M0 | Next.js security upgrade | done |
 | M1 | Stores, products, orders: data, rules, API, tests | see `docs/STATUS.md` |
-| M2 | The store: 20 looks, 36 niches, cart, checkout, subdomains, caching | see `docs/STATUS.md` |
+| M2 | The store: 20 looks, 46 niches, cart, checkout, subdomains, caching | see `docs/STATUS.md` |
 | M3 | Mobile-first dashboard with the bottom menu | see `docs/STATUS.md` |
 | M4 | Release: hosting, domain, real uploads, real email (`docs/store/RELEASE-CHECKLIST.md`) | not started |
 | M5 | AI text and photo help | not started |

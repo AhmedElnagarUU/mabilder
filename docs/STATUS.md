@@ -13,7 +13,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 |---|---|---|
 | M0 | PRD, SRS, test plan, release checklist, flows, logo and name | done |
 | M1 | Stores, products, orders, stock, access rules | done |
-| M2 | Storefront: 20 looks, 36 niches (plus "other") with sample photos and texts, cart, checkout, cached pages, subdomains | done |
+| M2 | Storefront: 20 looks, 46 niches (plus "other") with sample photos and texts, cart, checkout, cached pages, subdomains | done |
 | M3 | Mobile dashboard at `/shop` | done |
 | M4 | Hosting, stores domain, S3, email | needs the owner's accounts |
 | M5 | AI text and photos for stores | not started |

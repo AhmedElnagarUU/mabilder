@@ -550,6 +550,16 @@
       "handmade": "Handmade",
       "gifts": "Gifts",
       "cars": "Car accessories",
+      "eyewear": "Eyewear",
+      "uniforms": "Uniforms",
+      "wellness": "Vitamins and wellness",
+      "art": "Art and wall prints",
+      "cleaning": "Cleaning",
+      "party": "Weddings and parties",
+      "islamic": "Prayer and Islamic gifts",
+      "gaming": "Gaming",
+      "travel": "Travel and camping",
+      "tools": "Tools and hardware",
       "other": "Other"
     },
     "currencies": {
@@ -1045,6 +1055,46 @@
       "cars": {
         "headline": "Better drives start here",
         "tagline": "Useful things for inside and outside your car."
+      },
+      "eyewear": {
+        "headline": "See well, look good",
+        "tagline": "Sunglasses and frames for every face."
+      },
+      "uniforms": {
+        "headline": "Ready for school and work",
+        "tagline": "Uniforms that fit well and wash well."
+      },
+      "wellness": {
+        "headline": "Small habits, every day",
+        "tagline": "Vitamins and everyday wellness in one place."
+      },
+      "art": {
+        "headline": "Something for that empty wall",
+        "tagline": "Prints and paintings, ready to hang."
+      },
+      "cleaning": {
+        "headline": "A clean home, less work",
+        "tagline": "Sprays, tools and refills for every room."
+      },
+      "party": {
+        "headline": "Set the scene for a good day",
+        "tagline": "Decorations and supplies for weddings and parties."
+      },
+      "islamic": {
+        "headline": "For prayer, and for giving",
+        "tagline": "Prayer mats, beads, books and gifts."
+      },
+      "gaming": {
+        "headline": "Ready for the next round",
+        "tagline": "Controllers, keyboards and gear to play better."
+      },
+      "travel": {
+        "headline": "Pack well, go further",
+        "tagline": "Bags, tents and gear for the road."
+      },
+      "tools": {
+        "headline": "The right tool for the job",
+        "tagline": "Hand tools and power tools for home and workshop."
       },
       "other": {
         "headline": "Find something you love",

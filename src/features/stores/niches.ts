@@ -2,13 +2,13 @@
 import type { StoreStyle } from "./types";
 
 export const nicheGroups = {
-  wear: ["fashion", "modest", "menswear", "streetwear", "kidswear", "shoes", "bags", "jewelry", "watches"],
-  care: ["beauty", "makeup", "perfume", "hair"],
-  living: ["home", "furniture", "kitchen", "bedding", "candles", "plants"],
+  wear: ["fashion", "modest", "menswear", "streetwear", "kidswear", "shoes", "bags", "jewelry", "watches", "eyewear", "uniforms"],
+  care: ["beauty", "makeup", "perfume", "hair", "wellness"],
+  living: ["home", "furniture", "kitchen", "bedding", "candles", "plants", "art", "cleaning"],
   food: ["grocery", "natural", "sweets", "cakes", "coffee"],
   more: [
     "electronics", "phones", "toys", "baby", "sports", "pets", "flowers", "books", "stationery", "handmade", "gifts",
-    "cars", "other",
+    "party", "islamic", "gaming", "travel", "tools", "cars", "other",
   ],
 } as const;
 
@@ -55,6 +55,16 @@ const suitedStyles: Record<StoreCategory, [StoreStyle, ...StoreStyle[]]> = {
   handmade: ["hearth", "roast", "paper", "botanica"],
   gifts: ["bloom", "blush", "oud", "paper"],
   cars: ["pulse", "circuit", "noir", "studio"],
+  eyewear: ["nordic", "studio", "atelier", "circuit"],
+  uniforms: ["paper", "nordic", "studio", "market"],
+  wellness: ["botanica", "glow", "market", "nordic"],
+  art: ["studio", "pearl", "hearth", "paper"],
+  cleaning: ["paws", "market", "nordic", "circuit"],
+  party: ["bloom", "pearl", "pop", "blush"],
+  islamic: ["oud", "linen", "pearl", "botanica"],
+  gaming: ["pulse", "circuit", "studio", "pop"],
+  travel: ["botanica", "roast", "nordic", "pulse"],
+  tools: ["roast", "pulse", "circuit", "studio"],
   other: ["nordic", "atelier", "market", "circuit"],
 };
 
