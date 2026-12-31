@@ -15,7 +15,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M1 | Stores, products, orders, stock, access rules | done |
 | M2 | Storefront: 20 looks, 46 niches (plus "other") with sample photos and texts, cart, checkout, cached pages, subdomains | done |
 | M3 | Mobile dashboard at `/shop` | done |
-| M4 | Hosting, stores domain, S3, email | Docker setup and Resend are ready (`docs/deploy.md`, `docs/flows/emails.md`); the server, https, domain and photo storage are with the owner |
+| M4 | Hosting, stores domain, S3, email | Docker setup and Resend are ready (`docs/deploy.md`, `docs/flows/emails.md`); pushes to `main` send the image to Docker Hub; R2 upload was tried with the real bucket; the server and https are with the owner |
 | M5 | AI text and photos for stores | not started |
 | M7 | Sellers connect their own AI agent (MCP), with a guide page: `docs/store/MCP-PLAN.md` | done; not tried from the real Claude or ChatGPT apps |
 | M8 | Store design by AI agent, SEO, pixels: `docs/store/DESIGN-MARKETING-PLAN.md` | in progress |

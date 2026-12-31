@@ -3,7 +3,8 @@ name: bochke
 
 services:
   app:
-    image: bochke-app
+    # APP_IMAGE=<docker hub user>/bochke:latest uses the ready image; without it the server builds its own.
+    image: ${APP_IMAGE:-bochke-app}
     build:
       context: .
       args:
@@ -32,7 +33,7 @@ services:
 
   # Emails are sent at once by the app. This tries the ones that failed again, every minute.
   emails:
-    image: bochke-app
+    image: ${APP_IMAGE:-bochke-app}
     pull_policy: never
     environment:
       CRON_SECRET: ${CRON_SECRET:?set it in .env}

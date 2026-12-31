@@ -46,12 +46,31 @@ S3_SECRET_ACCESS_KEY=
 S3_PUBLIC_BASE_URL=
 ```
 
+For photos, `S3_ENDPOINT` has no bucket name in it, and `S3_PUBLIC_BASE_URL` is the bucket's custom domain (R2 → bucket →
+Settings). The bucket's CORS rules must allow `PUT` from `NEXT_PUBLIC_APP_URL` with the header `Content-Type`. If the custom
+domain is next to the stores (`image.example.com`), its name must be in `reservedSlugs` (`stores/store-url.ts`).
+
 Payments (`POLAR_*`, `PRO_PRICE_EGP`) are in `.env.example`. `BETTER_AUTH_URL` is filled in by `compose.yaml`.
 
 In Atlas, under Network Access, allow the address of the server and nothing else. Give BOCHKE a database of its own:
 another app in the same one could mix its users with ours.
 
 ## 3. Start, and later update
+
+**With the ready image.** Every push to `main` builds the image and sends it to Docker Hub
+(`.github/workflows/docker.yml`). GitHub needs two repository secrets for it: `DOCKERHUB_USERNAME` and
+`DOCKERHUB_TOKEN` (a Docker Hub access token that can read and write). The two public addresses are in that file. The server only
+needs `compose.yaml` and `.env` with `APP_IMAGE=<docker hub user>/bochke:latest`:
+
+```bash
+docker compose pull app
+docker compose up -d --no-build
+docker compose ps        # app must say "healthy"
+```
+
+To go back to an older version, put its commit id in place of `latest`.
+
+**Or build on the server**, without `APP_IMAGE`:
 
 ```bash
 git pull
@@ -60,8 +79,8 @@ docker compose ps        # app must say "healthy"
 docker compose logs -f app
 ```
 
-`NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_STORES_DOMAIN` are fixed when the app is built: after a change, run the
-same command again. For the other values `docker compose up -d` is enough.
+`NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_STORES_DOMAIN` are fixed when the app is built: after a change, build again
+(for the ready image, change them in the workflow file). For the other values `docker compose up -d` is enough.
 
 ## 4. Web server with https
 
