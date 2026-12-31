@@ -1,12 +1,10 @@
-// The BOCHKE mark: the letter B as a shopping bag, in white. Same drawing as src/app/icon.svg.
-export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
+// The BOCHKE mark: four white petals. Same drawing as src/app/icon.svg.
+export function LogoMark({ className = "h-[23px] w-[23px]" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={`text-white ${className}`} aria-hidden>
-      <path d="M10 11V8.4a4.6 4.6 0 0 1 9.2 0V11" fill="none" stroke="currentColor" strokeWidth="2.6" />
+    <svg viewBox="0 0 32 32" className={`shrink-0 text-white ${className}`} aria-hidden>
       <path
         fill="currentColor"
-        fillRule="evenodd"
-        d="M8 10h11.4a5.7 5.7 0 0 1 4.2 9.5A5.6 5.6 0 0 1 20.2 30H8a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2ZM11 14.3v3.4h7.6a1.7 1.7 0 0 0 0-3.4ZM11 22v3.7h8.3a1.85 1.85 0 0 0 0-3.7Z"
+        d="M15 15V8.5A6.5 6.5 0 0 0 8.5 2H2v6.5A6.5 6.5 0 0 0 8.5 15ZM17 15h6.5A6.5 6.5 0 0 0 30 8.5V2h-6.5A6.5 6.5 0 0 0 17 8.5ZM17 17v6.5a6.5 6.5 0 0 0 6.5 6.5H30v-6.5a6.5 6.5 0 0 0-6.5-6.5ZM15 17H8.5A6.5 6.5 0 0 0 2 23.5V30h6.5a6.5 6.5 0 0 0 6.5-6.5Z"
       />
     </svg>
   );

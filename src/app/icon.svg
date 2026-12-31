@@ -1,7 +1,4 @@
 <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <rect width="32" height="32" rx="7" fill="#050506" />
-  <g transform="translate(4.6 3.6) scale(0.76)">
-    <path d="M10 11V8.4a4.6 4.6 0 0 1 9.2 0V11" fill="none" stroke="#fff" stroke-width="2.6" />
-    <path fill="#fff" fill-rule="evenodd" d="M8 10h11.4a5.7 5.7 0 0 1 4.2 9.5A5.6 5.6 0 0 1 20.2 30H8a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2ZM11 14.3v3.4h7.6a1.7 1.7 0 0 0 0-3.4ZM11 22v3.7h8.3a1.85 1.85 0 0 0 0-3.7Z" />
-  </g>
+  <path fill="#fff" transform="translate(5.6 5.6) scale(0.65)" d="M15 15V8.5A6.5 6.5 0 0 0 8.5 2H2v6.5A6.5 6.5 0 0 0 8.5 15ZM17 15h6.5A6.5 6.5 0 0 0 30 8.5V2h-6.5A6.5 6.5 0 0 0 17 8.5ZM17 17v6.5a6.5 6.5 0 0 0 6.5 6.5H30v-6.5a6.5 6.5 0 0 0-6.5-6.5ZM15 17H8.5A6.5 6.5 0 0 0 2 23.5V30h6.5a6.5 6.5 0 0 0 6.5-6.5Z" />
 </svg>

@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { LogoMark } from "@/shared/ui/logo-mark";
 import { Reveal } from "./reveal";
 
 export async function LandingPrinciple() {
@@ -31,7 +32,7 @@ export async function LandingPrinciple() {
 
       <div className="mt-9 inline-flex items-center gap-3 text-start">
         <span className="grid h-9 w-9 place-items-center rounded-full border border-white/[0.14] bg-[linear-gradient(145deg,#38413f,#131817)] text-[9px] tracking-[0.02em] text-[#d9e2df]">
-          {t("avatar")}
+          <LogoMark className="h-3.5 w-3.5" />
         </span>
         <div>
           <b className="block text-[11.5px] font-medium text-[#dededb]">
