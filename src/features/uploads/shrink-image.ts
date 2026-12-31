@@ -16,7 +16,7 @@ export function fitInside({ width, height }: ImageSize, maxSide: number): ImageS
   };
 }
 
-async function drawSmaller(file: File, maxSide: number): Promise<HTMLCanvasElement> {
+export async function drawSmaller(file: File, maxSide: number): Promise<HTMLCanvasElement> {
   const photo = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");

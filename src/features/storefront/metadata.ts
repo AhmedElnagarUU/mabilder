@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { storeUrl } from "../stores/store-url";
 import type { PublicStore } from "../stores/types";
+import { storeIcon } from "./logo";
 
 type PageMetadata = {
   store: PublicStore;
@@ -15,9 +16,12 @@ export function pageMetadata({ store, title, description, image, path = "" }: Pa
   // Without a configured app URL there is no absolute address to point to.
   const canonical = url.startsWith("http") ? url : undefined;
 
+  const icon = storeIcon(store);
+
   return {
     title,
     description,
+    icons: icon ? { icon, apple: icon } : undefined,
     verification: store.seo.googleVerification ? { google: store.seo.googleVerification } : undefined,
     twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
     alternates: canonical ? { canonical } : undefined,

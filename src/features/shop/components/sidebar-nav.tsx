@@ -15,6 +15,8 @@ function StoreMenu({ pathname }: { pathname: string }) {
       {storeNavItems.map((item) => (
         <SidebarLink key={item.key} href={item.href} label={t(item.key)} icon={item.icon} active={pathname === item.href} />
       ))}
+      {/* Not in the phone menu, which is full: phones open it from the look settings. */}
+      <SidebarLink href="/shop/customize" label={t("customize")} icon="brush" />
     </div>
   );
 }

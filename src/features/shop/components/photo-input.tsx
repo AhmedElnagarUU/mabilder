@@ -16,10 +16,12 @@ export function PhotoInput({
   maxFiles,
   disabled,
   onAdd,
+  prepare,
 }: {
   maxFiles: number;
   disabled: boolean;
   onAdd: (url: string) => void;
+  prepare?: (file: File) => Promise<File>;
 }) {
   const t = useTranslations("shop.photos");
   const [link, setLink] = useState("");
@@ -50,6 +52,7 @@ export function PhotoInput({
         multiple={maxFiles > 1}
         maxFiles={maxFiles}
         onUploaded={onAdd}
+        prepare={prepare}
         disabled={disabled}
         className="[&>button]:h-[52px] [&>button]:w-full [&>button]:text-base"
       />

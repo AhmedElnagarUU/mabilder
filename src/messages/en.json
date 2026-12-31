@@ -488,7 +488,8 @@
       "general": "General",
       "seo": "Google (SEO)",
       "pixels": "Pixels",
-      "features": "Features"
+      "features": "Features",
+      "customize": "Customize"
     },
     "common": {
       "loadFailed": "We could not load this page. Please try again.",
@@ -931,7 +932,9 @@
       "moreTitle": "Make another design",
       "how": "Connect your AI agent, then ask it to restyle your store. It asks you a few questions and makes designs you can see here before you choose.",
       "example": "For example, say to your AI agent: “Redesign my store”.",
-      "connect": "Connect an AI agent"
+      "connect": "Connect an AI agent",
+      "byHand": "Or change your store yourself: colours, letters, logo and parts.",
+      "customize": "Customize my store"
     },
     "categoryGroups": {
       "wear": "Wear",
@@ -945,6 +948,207 @@
       "whatsapp": "WhatsApp icon",
       "whatsappOn": "On. It stays on your store pages and opens a chat with {phone}.",
       "whatsappOff": "Off. Your number still shows in the menu and at the end of the page."
+    },
+    "customize": {
+      "pageTitle": "Customize",
+      "designName": "My design",
+      "preview": "Your store",
+      "loading": "Opening your store…",
+      "leave": "Leave",
+      "back": "All parts",
+      "done": "Done",
+      "undo": "Undo",
+      "change": "Change",
+      "add": "Add",
+      "close": "Close",
+      "removePhoto": "Remove the photo",
+      "tapHint": "Tap any part of your store to change it",
+      "resumed": "We kept the changes you did not publish.",
+      "startAgain": "Start again",
+      "finishFirst": "Finish this part first, then publish.",
+      "device": {
+        "label": "Show the store on",
+        "phone": "Phone",
+        "computer": "Computer"
+      },
+      "tools": {
+        "label": "What to change",
+        "logo": "Logo",
+        "colors": "Colours",
+        "letters": "Letters",
+        "first": "First screen",
+        "parts": "Page parts"
+      },
+      "logo": {
+        "hint": "Show your store name, or add your own logo.",
+        "name": "Store name",
+        "mine": "My logo",
+        "add": "Add my logo",
+        "change": "Change the logo",
+        "best": "Best: a PNG picture with no background.",
+        "broken": "This picture did not open. Try another one.",
+        "size": "Logo size",
+        "sizes": {
+          "small": "Small",
+          "medium": "Medium",
+          "large": "Large"
+        },
+        "plate": "Background behind the logo",
+        "plateHint": "Helps when the logo is hard to see.",
+        "faint": "Your logo is hard to see on this store. A background behind it helps.",
+        "addPlate": "Put a background behind it"
+      },
+      "colors": {
+        "hint": "Pick a set. Your store changes at once.",
+        "label": "Sets of colours",
+        "own": "My own colours",
+        "parts": {
+          "background": "Page",
+          "ink": "Text",
+          "accent": "Buttons",
+          "soft": "Quiet areas"
+        },
+        "issues": {
+          "faint_text": "The text is hard to read on this page colour. Make the text darker, or lighter on a dark page.",
+          "invisible_color": "The buttons are hard to see on this page colour. Choose a stronger button colour."
+        },
+        "names": {
+          "atelier": "White",
+          "hearth": "Sand",
+          "oud": "Burgundy",
+          "botanica": "Sage",
+          "pulse": "Night",
+          "blush": "Pink",
+          "linen": "Linen",
+          "noir": "Gold",
+          "glow": "Peach",
+          "circuit": "Blue",
+          "market": "Green",
+          "bloom": "Rose",
+          "cocoa": "Cocoa",
+          "paper": "Navy",
+          "pop": "Yellow",
+          "paws": "Orange",
+          "live": "Now"
+        }
+      },
+      "letters": {
+        "hint": "Pick how your words look.",
+        "label": "Kinds of letters",
+        "names": {
+          "fashion": "Fashion",
+          "didone": "Elegant",
+          "literary": "Classic",
+          "soft": "Soft",
+          "clean": "Clean",
+          "grotesk": "Strong",
+          "geometric": "Modern",
+          "tech": "Technical",
+          "sport": "Sport",
+          "rounded": "Friendly"
+        }
+      },
+      "first": {
+        "hint": "What people see before they scroll.",
+        "photo": "Main photo",
+        "samplePhoto": "Use the sample photo",
+        "title": "Big title",
+        "line": "Line under it",
+        "button": "Button words",
+        "kind": "How it looks",
+        "needsPhoto": "Some need a product with a photo first.",
+        "kinds": {
+          "cover": "Full photo",
+          "split": "Photo, then words",
+          "card": "Photo in a card",
+          "editorial": "Words, then photo",
+          "duo": "Two photos",
+          "wordmark": "Very large name",
+          "product": "One product"
+        }
+      },
+      "parts": {
+        "hint": "Tap a part to change it. Move it with the arrows.",
+        "add": "Add a part",
+        "addHint": "Pick one. It comes ready, you only change the words.",
+        "first": "First screen",
+        "always": "Always on",
+        "needsYou": "Needs your words",
+        "up": "Move up: {name}",
+        "down": "Move down: {name}",
+        "show": "Show: {name}",
+        "showThis": "Show this part",
+        "remove": "Remove this part",
+        "hidden": "“{name}” is hidden",
+        "removed": "“{name}” is removed",
+        "full": "Your page has {max} parts, the most allowed.",
+        "productsNote": "Your products always stay on the page. You can move them up or down.",
+        "problems": {
+          "unfinished": "Something is still empty. Until you fill it in, the preview shows ready words.",
+          "example_offer": "These are example words. Write your own offer before you publish."
+        },
+        "names": {
+          "products": "Products",
+          "categories": "Categories",
+          "featured": "One product",
+          "story": "About us",
+          "banner": "Offer",
+          "gallery": "Photo gallery",
+          "statement": "Big sentence",
+          "ticker": "Moving line",
+          "questions": "Questions"
+        },
+        "about": {
+          "banner": "A photo with your offer",
+          "featured": "Show one product big",
+          "categories": "Doors to your groups",
+          "gallery": "Photos side by side",
+          "questions": "Answers customers ask for",
+          "story": "Who you are, with a photo",
+          "statement": "One line, very large",
+          "ticker": "Short news that moves"
+        },
+        "missing": {
+          "featured": "Add a product first",
+          "categories": "Your products need 2 categories first"
+        }
+      },
+      "fields": {
+        "title": "Title",
+        "optionalTitle": "Title (optional)",
+        "text": "Text",
+        "optionalText": "Text (optional)",
+        "storyHint": "Write in your own words: who you are and how you started.",
+        "photo": "Photo",
+        "photos": "Photos",
+        "photosHint": "Add 2 to 8 photos.",
+        "product": "Product",
+        "chooseProduct": "Choose a product",
+        "sentence": "Your sentence",
+        "lines": "Short lines",
+        "linesHint": "Write 2 to 6 lines, one under the other. Up to 40 letters each.",
+        "question": "Question",
+        "answer": "Answer",
+        "addQuestion": "Add a question",
+        "removeQuestion": "Remove this question"
+      },
+      "publish": {
+        "title": "Put this on your store?",
+        "bodyOpen": "Customers will see it at once. You can bring the old look back any time.",
+        "bodyClosed": "Your store is not open yet. It will have this look when you open it.",
+        "now": "Now",
+        "new": "New",
+        "confirm": "Publish",
+        "publishing": "Publishing…",
+        "keep": "Keep changing",
+        "close": "Close",
+        "doneTitle": "Done",
+        "doneOpen": "Your store has the new look.",
+        "doneClosed": "Your store has the new look. Customers see it when you open the store.",
+        "view": "See my store",
+        "goOpen": "Go and open my store",
+        "earlier": "Earlier looks"
+      }
     }
   },
   "storefront": {
@@ -1268,6 +1472,30 @@
     "notOpen": {
       "title": "This store isn't open yet",
       "text": "Please come back soon. If this is your store, open My store in BOCHKE and publish it."
+    },
+    "starters": {
+      "storyTitle": "About {name}",
+      "bannerTitle": "Your offer here",
+      "bannerText": "Write what it is and until when.",
+      "ticker": {
+        "order": "Order from your phone",
+        "ask": "Ask us anything"
+      },
+      "questionsTitle": "Questions",
+      "questions": {
+        "order": {
+          "question": "How do I order?",
+          "answer": "Choose a product, add it to your bag and send your order with your name, phone and address."
+        },
+        "pay": {
+          "question": "How do I pay?",
+          "answer": "Cash on delivery: you pay when your order arrives."
+        },
+        "ask": {
+          "question": "How will I hear about my order?",
+          "answer": "We contact you on the phone number you write in your order."
+        }
+      }
     }
   },
   "agents": {

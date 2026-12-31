@@ -1,5 +1,6 @@
 // The home page of a store: its hero, then its sections in order, then how ordering works.
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import type { PublicProduct } from "../../../products/types";
 import type { DesignSection } from "../../../stores/design";
 import type { PublicStore } from "../../../stores/types";
@@ -38,23 +39,40 @@ function Section({ section, store, products, base, action }: Props & { section: 
   }
 }
 
+// Names a part of the page, so that the Customize page can find it. It takes no space of its own.
+function Part({ name, children }: { name: string | number; children: ReactNode }) {
+  return (
+    <div data-part={name} style={{ display: "contents" }}>
+      {children}
+    </div>
+  );
+}
+
 export async function HomeView({ store, products, base }: Props) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
-  const Hero = heroParts[designOf(store).hero];
+  const design = designOf(store);
+  const Hero = heroParts[design.hero];
+  const action = t("banner.shop");
 
   return (
     <>
-      <Hero
-        store={store}
-        products={products}
-        base={base}
-        headline={store.headline || t(`fallback.${store.category}.headline`)}
-        tagline={store.tagline || t(`fallback.${store.category}.tagline`)}
-        action={t("banner.shop")}
-      />
-      {sectionsOf(store, products).map((section, index) => (
-        <Section key={index} section={section} store={store} products={products} base={base} action={t("banner.shop")} />
-      ))}
+      <Part name="hero">
+        <Hero
+          store={store}
+          products={products}
+          base={base}
+          headline={store.headline || t(`fallback.${store.category}.headline`)}
+          tagline={store.tagline || t(`fallback.${store.category}.tagline`)}
+          action={design.button ?? action}
+        />
+      </Part>
+      {sectionsOf(store, products).map((section, index) =>
+        "hidden" in section && section.hidden ? null : (
+          <Part key={index} name={index}>
+            <Section section={section} store={store} products={products} base={base} action={action} />
+          </Part>
+        ),
+      )}
       <InfoStrip store={store} />
     </>
   );

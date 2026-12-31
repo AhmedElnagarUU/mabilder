@@ -1,6 +1,6 @@
 # Store designs
 
-The seller's agent designs a look, the server checks it, the seller sees it and only then is it used.
+The seller changes the look by hand on `/shop/customize`, or their agent designs one: the server checks it, the seller sees it and only then is it used.
 
 ## From question to preview
 
@@ -39,3 +39,37 @@ flowchart TD
   H[/shop/designs: Delete/] --> I[DELETE /api/designs/draftId: deleteDraft]
   J[My store: Go back to a ready style] --> K[PATCH /api/store with style: design removed]
 ```
+
+## By hand: the Customize page
+
+```mermaid
+flowchart TD
+  A[/shop/customize: openCustomize/] -->|no store| A1[/shop/new/]
+  A --> B{Working draft started from the look and logo the store has now?}
+  B -->|yes| B1[Unfinished changes come back, with Start again]
+  B -->|no| B2[startContent: what the store shows now]
+  B1 --> C[CustomizeEditor: the store in a frame and five tools]
+  B2 --> C
+  C --> T{Tap on a tool, or on a part of the store}
+  T --> T1[PreviewSync tells which part was tapped]
+  T1 --> C
+  T --> L[Logo: prepareLogo cuts empty edges, keeps it see-through, measures its colour]
+  L -->|hard to see| L1[Offers a background behind it]
+  T --> P[Page parts: move, switch off, remove, add a ready part from buildStarters]
+  P -->|something is empty| P1[The preview shows the ready words, Publish opens that part]
+  C -->|colours hard to read| C1[Message, preview stays as it was, Publish opens Colours]
+  C --> D[useWorkingDraft: PUT /api/designs/custom after a short pause]
+  D -->|trial ended| D1[402 subscription_required]
+  D -->|checkOwnDesign finds a problem| D2[422 design_rejected]
+  D --> E[(design_drafts: one unlisted working draft per store)]
+  E --> F[postMessage to the frame: PreviewSync refreshes and outlines the part]
+  F --> C
+  C --> G[Publish: /preview/token.now next to /preview/token]
+  G -->|example words left in an offer| P1
+  G --> H[save, then POST /api/designs/draftId/apply]
+  H --> I[applyDraft: earlier look kept if the look changed, setStoreDesign with the logo, clearStoreCache]
+```
+
+- A part that is switched off stays in the design with `hidden: true`; the store does not draw it. Products cannot be switched off.
+- The logo is a field of the store, not of a design: only the working draft carries one, so other designs and earlier looks never change it.
+- A square logo is the browser icon; for a long one the first letter of the name is drawn (`storeIcon`).

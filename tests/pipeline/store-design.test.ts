@@ -86,6 +86,7 @@ test("a preview lays the draft's look and words over the store and changes nothi
     seo: emptySeo,
     pixels: noPixels,
     design: null,
+    logo: null,
   };
   const preview = overlayDraft(store, { design, headline: "New", tagline: "", coverUrl: null, style: null, accent: null });
 

@@ -18,6 +18,7 @@ type UploadItem = {
 export function ImageUploadButton({
   slotId,
   onUploaded,
+  prepare,
   multiple = false,
   maxFiles = 15,
   disabled = false,
@@ -25,6 +26,8 @@ export function ImageUploadButton({
 }: {
   slotId: UploadSlotId;
   onUploaded: (publicUrl: string) => void;
+  // Makes the file ready in its own way, in place of the usual shrinking.
+  prepare?: (file: File) => Promise<File>;
   multiple?: boolean;
   maxFiles?: number;
   disabled?: boolean;
@@ -60,8 +63,11 @@ export function ImageUploadButton({
 
     const outcomes = await Promise.all(
       files.map(async (file, index) => {
-        const outcome = await uploadImage(slotId, file, (progress) =>
-          updateItem(index, { progress }),
+        const outcome = await uploadImage(
+          slotId,
+          prepare ? await prepare(file) : file,
+          (progress) => updateItem(index, { progress }),
+          prepare !== undefined,
         );
 
         if ("failure" in outcome) {

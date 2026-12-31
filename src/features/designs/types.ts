@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storeLogoSchema, type StoreLogo } from "../stores/logo";
 import { storeDesignSchema, type StoreDesign } from "../stores/design";
 import { updateStoreSchema, type StoreStyle } from "../stores/types";
 
@@ -25,11 +26,31 @@ export type Draft = NewDraft & {
   token: string;
   // True for a look the store had before: it is never checked.
   saved: boolean;
+  // Set on the one draft the Customize page works on: a key of the look it was started from.
+  customizedFrom: string | null;
+  // Used only with customizedFrom: other designs never touch the logo.
+  logo: StoreLogo | null;
   createdAt: string;
   expiresAt: string;
 };
 
 export type Issue = { code: string; path: string; message: string };
+
+// What the seller sets on the Customize page.
+export type OwnContent = Pick<DraftContent, "headline" | "tagline" | "coverUrl"> & {
+  design: StoreDesign;
+  logo: StoreLogo | null;
+};
+
+export const saveOwnSchema = z
+  .object({
+    design: storeDesignSchema,
+    headline: updateStoreSchema.shape.headline.unwrap(),
+    tagline: updateStoreSchema.shape.tagline.unwrap(),
+    coverUrl: updateStoreSchema.shape.coverUrl.unwrap(),
+    logo: storeLogoSchema.nullable(),
+  })
+  .strict();
 
 export type DraftSummary = {
   id: string;

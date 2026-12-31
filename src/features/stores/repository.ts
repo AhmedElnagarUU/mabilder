@@ -2,13 +2,14 @@ import { connectToDatabase } from "../../shared/db/mongoose";
 import { isValidObjectId } from "mongoose";
 import { designChoiceNames, storeDesignSchema, type DesignChoices, type StoreDesign } from "./design";
 import { emptySeo, noPixels, pixelNames, type StorePixels, type StoreSeo } from "./marketing";
+import { toLogo, type StoreLogo } from "./logo";
 import { StoreModel, type StoreDocument } from "./model";
 import type { CreateStoreInput, Store, UpdateStoreInput } from "./types";
 
 type LeanStore = StoreDocument & { _id: { toString(): string }; createdAt: Date };
 
-// What a save may change: the owner's fields, and the design which only the design flow sets.
-export type StoreChanges = UpdateStoreInput & { design?: StoreDesign | null };
+// What a save may change: the owner's fields, and the design and logo which only the design flow sets.
+export type StoreChanges = UpdateStoreInput & { design?: StoreDesign | null; logo?: StoreLogo | null };
 
 // Stores saved before SEO and pixels existed read as the defaults.
 function toSeo(saved: Partial<StoreSeo> | null | undefined): StoreSeo {
@@ -65,6 +66,7 @@ function toStore(document: LeanStore): Store {
     seo: toSeo(document.seo),
     pixels: toPixels(document.pixels),
     design: toDesign(document.design),
+    logo: toLogo(document.logo),
     createdAt: document.createdAt.toISOString(),
   };
 }

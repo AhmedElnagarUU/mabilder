@@ -5,6 +5,7 @@ import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { clearStoreCache } from "./cache";
 import { storeDesignSchema, type DesignChoices } from "./design";
+import { storeLogoSchema } from "./logo";
 import {
   findStoreById,
   findStoreByOwner,
@@ -28,6 +29,8 @@ const storeDesignChangeSchema = z
     // Only given to bring back an earlier ready-style look.
     style: updateStoreSchema.shape.style,
     accent: updateStoreSchema.shape.accent,
+    // Only given by the Customize page.
+    logo: storeLogoSchema.nullable().optional(),
   })
   .strict();
 

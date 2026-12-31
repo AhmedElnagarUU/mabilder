@@ -1,8 +1,8 @@
 import { useTranslations } from "next-intl";
-import { panel, primaryButton } from "@/features/shop/components/styles";
+import { panel, primaryButton, secondaryButton } from "@/features/shop/components/styles";
 import { Link } from "@/shared/i18n/navigation";
 
-// How a design is made: by talking to a connected AI agent.
+// How a design is made: by talking to a connected AI agent, or by hand.
 export function DesignHowTo({ empty }: { empty: boolean }) {
   const t = useTranslations("shop.designs");
 
@@ -13,6 +13,10 @@ export function DesignHowTo({ empty }: { empty: boolean }) {
       <p className="text-[15px] text-ink">{t("example")}</p>
       <Link href="/shop/agents" className={`${primaryButton} w-full sm:w-auto`}>
         {t("connect")}
+      </Link>
+      <p className="text-[15px] text-soft">{t("byHand")}</p>
+      <Link href="/shop/customize" className={`${secondaryButton} w-full sm:w-auto`}>
+        {t("customize")}
       </Link>
     </section>
   );

@@ -6,6 +6,7 @@ import type { PublicStore } from "../../stores/types";
 import { categoriesOf } from "../categories";
 import { pageHref, whatsappUrl } from "../links";
 import { HeaderCart } from "./cart-link";
+import { HeaderName } from "./header-name";
 import { deliveryText } from "./info-strip";
 import { StoreMenu, type MenuLink } from "./store-menu";
 
@@ -43,9 +44,7 @@ export async function StoreHeader({ store, products, base }: Props) {
             ))}
           </nav>
         </div>
-        <Link href={home} className="hd-name">
-          {store.name}
-        </Link>
+        <HeaderName store={store} href={home} />
         <HeaderCart slug={store.slug} base={base} className="hd-cart" />
       </header>
     </div>

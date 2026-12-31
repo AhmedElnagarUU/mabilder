@@ -29,6 +29,7 @@ export function toPublicStore(store: Store): PublicStore {
     seo: store.seo,
     pixels: store.pixels,
     design: store.design,
+    logo: store.logo,
   };
 }
 
@@ -63,7 +64,7 @@ export const loadStorefront = cache(async (slug: string): Promise<Storefront | n
     return null;
   }
 
-  return unstable_cache(() => readStorefront(slug), ["storefront", "v5", slug], {
+  return unstable_cache(() => readStorefront(slug), ["storefront", "v6", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,
   })();

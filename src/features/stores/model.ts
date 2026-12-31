@@ -3,6 +3,7 @@ import {
   designCards, designCategories, designCorners, designFonts, designGrids, designHeaders, designHeroes, designPhotoFits,
   designPhotoRatios, designSectionSchema, designSpacings,
 } from "./design";
+import { logoSizes } from "./logo";
 import { storeCategories } from "./niches";
 import { storeCurrencies, storeLocales, storeStyles } from "./types";
 
@@ -28,12 +29,25 @@ export const designDocumentSchema = new Schema(
     spacing: choice(designSpacings),
     photoRatio: choice(designPhotoRatios),
     photoFit: { type: String, enum: designPhotoFits, default: "fill" },
+    button: { type: String },
     // Each kind of section has its own fields, checked by zod before the save.
     sections: {
       type: [Schema.Types.Mixed],
       validate: (sections: { type?: string }[]) =>
         sections.every((section) => sectionTypes.some((type) => type === section.type)),
     },
+  },
+  { _id: false },
+);
+
+export const logoDocumentSchema = new Schema(
+  {
+    url: { type: String, required: true },
+    width: { type: Number, required: true },
+    height: { type: Number, required: true },
+    size: choice(logoSizes),
+    color: { type: String, default: null },
+    plate: { type: Boolean, default: false },
   },
   { _id: false },
 );
@@ -57,6 +71,7 @@ const storeSchema = new Schema(
     showWhatsapp: { type: Boolean, default: true },
     orderCount: { type: Number, default: 0 },
     design: { type: designDocumentSchema, default: null },
+    logo: { type: logoDocumentSchema, default: null },
     seo: {
       title: { type: String, default: "" },
       description: { type: String, default: "" },

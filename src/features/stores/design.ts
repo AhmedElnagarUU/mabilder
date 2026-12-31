@@ -1,6 +1,7 @@
 // The parts a store look is built from. A store without a design uses a ready one.
 import { z } from "zod";
 import { isSafeImageUrl } from "../../shared/html";
+import { isNichePhoto } from "./niches";
 
 export const designFonts = [
   "fashion", "didone", "literary", "soft", "clean", "grotesk", "geometric", "tech", "sport", "rounded",
@@ -18,21 +19,23 @@ export const designPhotoFits = ["fill", "whole", "melt"] as const;
 export const MAX_DESIGN_SECTIONS = 8;
 
 const colorSchema = z.string().trim().toLowerCase().regex(/^#[0-9a-f]{6}$/, "Use a colour like #1a2b3c.");
-const photoSchema = z.string().trim().max(2000).refine(isSafeImageUrl, "Use an http(s) image URL.");
+const photoSchema = z.string().trim().max(2000).refine((url) => isSafeImageUrl(url) || isNichePhoto(url), "Use an http(s) image URL.");
 const titleSchema = z.string().trim().min(1).max(80);
 const sectionTitle = titleSchema.optional().describe("The seller's own heading, in the store language; left out: a plain default");
+const hidden = z.literal(true).optional().describe("Switched off by the seller: kept, but not shown");
 const productIdSchema = z.string().trim().min(1).max(40);
 
 export const designSectionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("products"), title: sectionTitle }).strict(),
-  z.object({ type: z.literal("categories"), title: sectionTitle }).strict(),
-  z.object({ type: z.literal("featured"), title: sectionTitle, productId: productIdSchema.describe("A product id from the facts") }).strict(),
+  z.object({ type: z.literal("categories"), title: sectionTitle, hidden }).strict(),
+  z.object({ type: z.literal("featured"), title: sectionTitle, productId: productIdSchema.describe("A product id from the facts"), hidden }).strict(),
   z
     .object({
       type: z.literal("story"),
       title: titleSchema,
       text: z.string().trim().min(1).max(600).describe("A true story in the seller's words"),
       photoUrl: photoSchema.optional().describe("A photo the seller owns"),
+      hidden,
     })
     .strict(),
   z
@@ -41,11 +44,12 @@ export const designSectionSchema = z.discriminatedUnion("type", [
       title: titleSchema,
       text: z.string().trim().min(1).max(160).optional(),
       photoUrl: photoSchema.describe("A photo the seller owns"),
+      hidden,
     })
     .strict(),
-  z.object({ type: z.literal("gallery"), title: sectionTitle, photoUrls: z.array(photoSchema).min(2).max(8) }).strict(),
-  z.object({ type: z.literal("statement"), text: z.string().trim().min(1).max(160) }).strict(),
-  z.object({ type: z.literal("ticker"), items: z.array(z.string().trim().min(1).max(40)).min(2).max(6) }).strict(),
+  z.object({ type: z.literal("gallery"), title: sectionTitle, photoUrls: z.array(photoSchema).min(2).max(8), hidden }).strict(),
+  z.object({ type: z.literal("statement"), text: z.string().trim().min(1).max(160), hidden }).strict(),
+  z.object({ type: z.literal("ticker"), items: z.array(z.string().trim().min(1).max(40)).min(2).max(6), hidden }).strict(),
   z
     .object({
       type: z.literal("questions"),
@@ -56,6 +60,7 @@ export const designSectionSchema = z.discriminatedUnion("type", [
         )
         .min(1)
         .max(8),
+      hidden,
     })
     .strict(),
 ]);
@@ -84,6 +89,7 @@ export const storeDesignSchema = z
       .enum(designPhotoFits)
       .default("fill")
       .describe("fill crops photos to the frame; whole shows all of the product on white; melt blends a white photo background into the soft colour"),
+    button: z.string().trim().min(1).max(30).optional().describe("Words of the button on the first screen; left out: a plain default"),
     sections: z
       .array(designSectionSchema)
       .min(1)

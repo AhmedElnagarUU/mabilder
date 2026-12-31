@@ -1,5 +1,6 @@
 // The look a store has or a draft would give it, and a key to tell two looks apart.
 import { createHash } from "node:crypto";
+import type { StoreLogo } from "../stores/logo";
 import type { Store } from "../stores/types";
 import type { DraftContent } from "./types";
 
@@ -18,4 +19,9 @@ export function lookKey({ design, headline, tagline, coverUrl, style, accent }: 
   return createHash("sha256")
     .update(JSON.stringify([design, headline, tagline, coverUrl, ...ready]))
     .digest("base64url");
+}
+
+// Both are zod output, so their keys are in one order.
+export function sameLogo(first: StoreLogo | null, second: StoreLogo | null): boolean {
+  return JSON.stringify(first) === JSON.stringify(second);
 }

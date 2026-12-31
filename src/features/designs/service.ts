@@ -12,8 +12,9 @@ import { TOO_CLOSE } from "./check-others";
 import { checkDesign } from "./checks";
 import { buildGuide } from "./guide";
 import { guideCode } from "./guide-code";
-import { lookKey, lookOfStore } from "./look";
+import { lookKey, lookOfStore, sameLogo } from "./look";
 import { overlayDraft } from "./overlay";
+import { checkOwnDesign } from "./own-design";
 import {
   deleteDraftRecord, findDraft, findDraftByToken, findDrafts, insertDraft, keepLook, pruneDrafts,
 } from "./repository";
@@ -142,6 +143,10 @@ async function recheck(store: Store, draft: Draft): Promise<{ refused: Issue[]; 
     return { refused: [], warnings: [] };
   }
 
+  if (draft.customizedFrom) {
+    return { refused: checkOwnDesign(draft.design, await listPublicProducts(store.id)), warnings: [] };
+  }
+
   const { mustFix, warnings } = await check(store, { ...draft, design: draft.design });
 
   return {
@@ -168,8 +173,11 @@ export async function applyDraft(
     return noDraft;
   }
 
+  const sameLook = lookKey(draft) === lookKey(lookOfStore(store));
+  const logo = draft.customizedFrom ? { logo: draft.logo } : {};
+
   // Already in use, for example after a second click.
-  if (lookKey(draft) === lookKey(lookOfStore(store))) {
+  if (sameLook && (!draft.customizedFrom || sameLogo(draft.logo, store.logo))) {
     return { ok: true, value: { store, warnings: [] } };
   }
 
@@ -179,11 +187,14 @@ export async function applyDraft(
     return { ok: false, code: "design_rejected", issues: refused };
   }
 
-  await keepCurrentLook(store, draft);
+  // The logo is not part of a look, so a new logo alone leaves nothing to go back to.
+  if (!sameLook) {
+    await keepCurrentLook(store, draft);
+  }
 
   const { design, headline, tagline, coverUrl, style, accent } = draft;
   const ready = !design && style ? { style, accent } : {};
-  const result = await setStoreDesign(ownerId, { design, headline, tagline, coverUrl, ...ready });
+  const result = await setStoreDesign(ownerId, { design, headline, tagline, coverUrl, ...ready, ...logo });
 
   if (!result.ok) {
     return result.code === "invalid_request" ? result : noStore;
@@ -202,19 +213,29 @@ export async function deleteDraft(ownerId: string, draftId: string): Promise<Des
   return (await deleteDraftRecord(store.id, draftId)) ? { ok: true, value: true } : noDraft;
 }
 
+const NOW = ".now";
+
+// The address of the same preview showing what the store has now.
+export function previewPaths(token: string): { previewPath: string; nowPath: string } {
+  return { previewPath: `/preview/${token}`, nowPath: `/preview/${token}${NOW}` };
+}
+
 // A preview shows an unpublished store too: the unguessable token is what gives access.
 export async function getPreview(
   token: string,
 ): Promise<{ store: PublicStore; products: PublicProduct[] } | null> {
-  const draft = await findDraftByToken(token);
+  const now = token.endsWith(NOW);
+  const draft = await findDraftByToken(now ? token.slice(0, -NOW.length) : token);
   const store = draft && (await getStoreById(draft.storeId));
 
   if (!draft || !store || (await isUserInactive(store.ownerId))) {
     return null;
   }
 
+  const shown = toPublicStore(store);
+
   return {
-    store: overlayDraft(toPublicStore(store), draft),
+    store: now ? shown : { ...overlayDraft(shown, draft), logo: draft.customizedFrom ? draft.logo : shown.logo },
     products: await listPublicProducts(store.id),
   };
 }

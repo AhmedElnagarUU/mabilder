@@ -36,6 +36,14 @@
   .s-empty { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 4rem 1rem; text-align: center; }
 
   .s-preview-bar { padding: 0.5rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; background: #111; color: #fff; }
+
+  /* Inside the Customize page: the part being changed. */
+  [data-editing] .s-preview-bar { display: none; }
+  [data-editing] :is([data-part], .hd) * { cursor: pointer; }
+  .s-mark { position: absolute; inset-inline: 0; z-index: 50; border: 4px solid #e3c9a0; pointer-events: none; }
+  .s-mark span { position: absolute; inset-block-end: 100%; inset-inline-start: -4px; height: 28px; padding: 0.25rem 0.75rem 0; border-start-end-radius: 0.75rem; background: #e3c9a0; color: #241a0c; font: 600 0.85rem/1.4 var(--s-body); }
+  .s-mark[data-inside] span { inset-block: 0 auto; border-radius: 0; border-end-end-radius: 0.75rem; }
+  .s-mark span:empty { display: none; }
 }
 
 @media (min-width: 768px) {

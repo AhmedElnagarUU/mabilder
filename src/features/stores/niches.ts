@@ -77,6 +77,11 @@ export function nichePhoto(category: StoreCategory): string {
   return `/niches/${category}.webp`;
 }
 
+// Only the sample photos this app has, so a design cannot point at any other path.
+export function isNichePhoto(url: string): boolean {
+  return storeCategories.some((category) => nichePhoto(category) === url);
+}
+
 export function nicheThumb(category: StoreCategory): string {
   return `/niches/small/${category}.webp`;
 }

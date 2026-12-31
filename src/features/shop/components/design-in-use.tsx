@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/shared/i18n/navigation";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { panel, quietButton, secondaryButton } from "./styles";
+import { Icon } from "@/shared/ui/icon";
+import { panel, primaryButton, quietButton, secondaryButton } from "./styles";
 
 // Shown instead of the style and colour pickers while the store uses its own design.
 export function DesignInUse({ name, busy, onLeave }: { name: string; busy: boolean; onLeave: () => Promise<void> }) {
@@ -36,8 +37,14 @@ export function DesignsLink() {
   const t = useTranslations("shop.designs");
 
   return (
-    <Link href="/shop/designs" className={`${secondaryButton} w-full`}>
-      {t("pageTitle")}
-    </Link>
+    <div className="space-y-3">
+      <Link href="/shop/customize" className={`${primaryButton} w-full gap-2`}>
+        <Icon name="brush" className="h-4 w-4" />
+        {t("customize")}
+      </Link>
+      <Link href="/shop/designs" className={`${secondaryButton} w-full`}>
+        {t("pageTitle")}
+      </Link>
+    </div>
   );
 }

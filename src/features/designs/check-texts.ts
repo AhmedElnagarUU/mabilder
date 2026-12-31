@@ -38,6 +38,7 @@ export function pageTexts(design: StoreDesign, headline: string, tagline: string
   return [
     { path: "headline", text: headline },
     { path: "tagline", text: tagline },
+    { path: "design.button", text: design.button ?? "" },
     ...design.sections.flatMap((section, index) => sectionTexts(section, `design.sections.${index}`)),
   ].filter((entry) => entry.text);
 }

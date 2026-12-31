@@ -19,7 +19,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M5 | AI text and photos for stores | not started |
 | M7 | Sellers connect their own AI agent (MCP), with a guide page: `docs/store/MCP-PLAN.md` | done; not tried from the real Claude or ChatGPT apps |
 | M8 | Store design by AI agent, SEO, pixels: `docs/store/DESIGN-MARKETING-PLAN.md` | in progress |
-| M9 | Changing the look by hand | the first Customize page was removed (owner, 2026-12-31: hard to use); a new one is to be planned step by step with the owner |
+| M9 | Customize page, approved from pictures by the owner (2026-12-31): the store fills the screen; Logo, Colours, Letters, First screen, Page parts; now and new side by side before publishing (`docs/flows/designs.md`) | done; not tried on a real iPhone; the new Arabic texts need a native check |
 | M10 | First live test (owner, 2026-12-31): password reset, clear visitor limits, store not open yet, photo link check, Arabic addresses, faster dashboard, real look pictures, `docs/nginx.conf` | done in code; the server needs the new image, the full `.env` and the nginx file |
 | M6 | Remove the website builder | done; the website parts of the admin area wait for the owner's permission |
 

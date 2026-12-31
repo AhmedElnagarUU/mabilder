@@ -75,6 +75,8 @@ export async function uploadImage(
   slotId: UploadSlotId,
   file: File,
   onProgress: (percent: number) => void,
+  // The file was already made small, and must arrive as it is.
+  prepared = false,
 ): Promise<UploadOutcome> {
   const invalid = checkFile(file);
 
@@ -82,7 +84,7 @@ export async function uploadImage(
     return { failure: invalid };
   }
 
-  const photo = await shrinkImage(slotId, file);
+  const photo = prepared ? file : await shrinkImage(slotId, file);
   const grant = await requestGrant(slotId, photo);
 
   if (typeof grant === "string") {

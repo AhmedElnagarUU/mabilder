@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     store,
     title: store.seo.title || store.name,
     description: store.seo.description || store.tagline || t("description", { name: store.name }),
-    image: store.seo.shareImageUrl ?? store.coverUrl ?? products[0]?.photos[0] ?? null,
+    image: store.seo.shareImageUrl ?? store.coverUrl ?? products[0]?.photos[0] ?? store.logo?.url ?? null,
   });
 }
 

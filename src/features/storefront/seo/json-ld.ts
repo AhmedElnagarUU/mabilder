@@ -22,6 +22,7 @@ export function storeJsonLd(store: PublicStore): object[] {
       name: store.name,
       url,
       ...(description && { description }),
+      ...(store.logo && { logo: store.logo.url }),
       ...(store.coverUrl && { image: store.coverUrl }),
     },
     { "@context": context, "@type": "WebSite", name: store.name, url, inLanguage: store.locale },

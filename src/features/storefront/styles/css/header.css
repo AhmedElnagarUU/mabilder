@@ -18,6 +18,10 @@
   font-family: var(--s-display); font-weight: var(--s-weight); font-stretch: var(--s-stretch); letter-spacing: var(--s-tracking); text-transform: var(--s-case);
   font-size: calc(1.45rem * var(--s-scale));
 }
+.hd-logo img { width: auto; height: auto; max-width: min(48vw, 15rem); max-height: var(--logo, 2.5rem); object-fit: contain; }
+.hd-logo[data-size="small"] { --logo: 1.75rem; }
+.hd-logo[data-size="large"] { --logo: 3.5rem; }
+.hd-logo[data-plate] { min-height: 0; padding: 0.375rem 0.625rem; border-radius: 0.5rem; }
 .hd-cart { position: relative; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; justify-self: end; margin-inline-end: -0.5rem; }
 .s-count {
   position: absolute; top: 0.2rem; inset-inline-end: 0.05rem; display: grid; min-width: 1.15rem; height: 1.15rem; place-items: center; padding-inline: 0.25rem;
@@ -45,7 +49,7 @@
 [data-header="overlay"]:not(:has(.h-cover)) .hd { border-bottom: 1px solid var(--s-line); }
 
 /* The first screen shows the name itself, very large. */
-body:has(.h-wordmark) .hd-name { visibility: hidden; }
+body:has(.h-wordmark) .hd-name:not(.hd-logo) { visibility: hidden; }
 
 .s-menu {
   width: min(22rem, 88vw); max-width: none; height: 100dvh; max-height: none; margin: 0; margin-inline-end: auto; padding: 0; border: 0;

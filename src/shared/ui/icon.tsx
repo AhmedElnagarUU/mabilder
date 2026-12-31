@@ -34,7 +34,11 @@ export type IconName =
   | "share"
   | "copy"
   | "camera"
-  | "receipt";
+  | "receipt"
+  | "undo"
+  | "drop"
+  | "rows"
+  | "monitor";
 
 const paths: Record<IconName, ReactNode> = {
   spark: (
@@ -202,6 +206,20 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M3 8a1 1 0 0 1 1-1h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
       <circle cx="12" cy="13" r="3.500" />
+    </>
+  ),
+  undo: <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
+  drop: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />,
+  rows: (
+    <>
+      <rect x="4" y="4" width="16" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="16" height="6.5" rx="1.5" />
+    </>
+  ),
+  monitor: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8" />
     </>
   ),
   receipt: (
