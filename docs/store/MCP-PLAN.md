@@ -103,7 +103,8 @@ Descriptions are written for an agent: what it does, when to use it, units. Alwa
 | `list_products` | all products with id, price, stock | read-only |
 | `add_product` | needs at least one public photo address | |
 | `update_product` | id + only the changed fields; the rest stays. `stock` is the new number | idempotent |
-| `delete_product` | for good; suggest hiding (`active: false`) first | destructive |
+| `add_products`, `update_products` | up to 50 in one step; one bad product does not stop the others, and the answer says which failed | |
+| `delete_product` | for good, needs the exact name; suggest hiding (`active: false`) first | destructive |
 | `list_orders` | optional status, limit 1-200 (default 50) | read-only |
 | `update_order_status` | allowed moves only; cancelling puts stock back | destructive |
 | `get_photo_upload_link` | type and size in; short-lived upload address (PUT) and the public address out | |

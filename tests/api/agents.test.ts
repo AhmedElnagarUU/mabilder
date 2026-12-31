@@ -175,6 +175,7 @@ test("AI-5: an agent runs the store through the tools", async () => {
   const listed = (await (await mcp(token, listMessage)).json()) as { result: { tools: { name: string; inputSchema: Json }[] } };
   assert.deepEqual(listed.result.tools.map((tool) => tool.name).sort(), [
     "add_product",
+    "add_products",
     "apply_design",
     "create_store",
     "delete_product",
@@ -191,6 +192,7 @@ test("AI-5: an agent runs the store through the tools", async () => {
     "update_order_status",
     "update_pixels",
     "update_product",
+    "update_products",
     "update_seo",
     "update_store",
   ]);
@@ -249,8 +251,30 @@ test("AI-5: an agent runs the store through the tools", async () => {
   await refused(token, "set_logo", { link: "http://169.254.169.254/logo.png" }, /could not be opened/);
   assert.equal((await succeed(token, "remove_logo")).store.logo_url, null);
 
-  await succeed(token, "delete_product", { product_id: productId });
+  await refused(token, "delete_product", { product_id: productId }, /product_name/);
+  await refused(token, "delete_product", { product_id: productId, product_name: "Hat" }, /nothing was deleted/);
+  await succeed(token, "delete_product", { product_id: productId, product_name: "Shirt" });
   assert.deepEqual((await succeed(token, "list_products")).products, []);
+});
+
+test("AI-9: many products are added and changed in one step; a bad one does not stop the others", async () => {
+  const { access_token: token } = await connect(owner);
+  const item = (name: string, price: number) => ({ name, price, stock: 3, photos: [PHOTO] });
+
+  const added = await succeed(token, "add_products", { products: [item("Cup", 100), item("Bowl", 1.234), item("Plate", 90.5)] });
+  assert.deepEqual(added.added.map((product: Json) => [product.name, product.price]), [["Cup", 100], ["Plate", 90.5]]);
+  assert.deepEqual(added.failed.map((failure: Json) => [failure.position, failure.name_or_id]), [[2, "Bowl"]]);
+  assert.match(added.failed[0].reason, /price/);
+  await refused(token, "add_products", { products: Array.from({ length: 51 }, () => item("Cup", 1)) }, /Invalid/);
+  await refused(token, "add_products", { products: [] }, /Invalid/);
+
+  const [cup, plate] = added.added.map((product: Json) => product.id as string);
+  const changed = await succeed(token, "update_products", {
+    products: [{ product_id: cup, price: 120, stock: 7 }, { product_id: "missing", price: 1 }, { product_id: plate, active: false }],
+  });
+  assert.deepEqual(changed.changed.map((product: Json) => [product.price, product.stock, product.active]), [[120, 7, true], [90.5, 3, false]]);
+  assert.match(changed.failed[0].reason, /not found/i);
+  assert.equal((await readProduct(owner, cup)).price, 12_000);
 });
 
 test("AI-6: one seller's agent cannot reach another's product or order", async () => {
@@ -263,7 +287,7 @@ test("AI-6: one seller's agent cannot reach another's product or order", async (
 
   const { access_token: token } = await connect(owner);
   await refused(token, "update_product", { product_id: product.id, stock: 0 }, /not found/i);
-  await refused(token, "delete_product", { product_id: product.id }, /not found/i);
+  await refused(token, "delete_product", { product_id: product.id, product_name: product.name }, /not found/i);
   await refused(token, "update_order_status", { order_id: order.id, status: "cancelled" }, /not found/i);
   assert.equal((await readProduct(other, product.id)).stock, 9);
 });

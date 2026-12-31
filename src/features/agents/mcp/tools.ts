@@ -4,7 +4,9 @@ import { applyDesignTool, getDesignGuideTool, listDesignDraftsTool, saveDesignDr
 import { removeLogoTool, setLogoTool } from "./logo-tools";
 import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
 import { listOrdersTool, updateOrderStatusTool } from "./order-tools";
-import { addProductTool, deleteProductTool, listProductsTool, updateProductTool } from "./product-tools";
+import {
+  addProductsTool, addProductTool, deleteProductTool, listProductsTool, updateProductsTool, updateProductTool,
+} from "./product-tools";
 import type { McpServer, ToolResult } from "./protocol";
 import { createStoreTool, getStoreTool, updateStoreTool } from "./store-tools";
 import { refusal, ToolRefusal, type Tool } from "./tool";
@@ -16,7 +18,9 @@ const tools: Tool[] = [
   updateStoreTool,
   listProductsTool,
   addProductTool,
+  addProductsTool,
   updateProductTool,
+  updateProductsTool,
   deleteProductTool,
   listOrdersTool,
   updateOrderStatusTool,
