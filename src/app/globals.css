@@ -80,13 +80,6 @@
   color-scheme: dark;
 }
 
-/* The admin pages keep their green until the owner asks to change them. */
-body:has(nav[aria-label="Admin"]) {
-  --color-accent: #5eead4;
-  --color-accent-bright: #8ff5e4;
-  --color-on-accent: #04211f;
-}
-
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
