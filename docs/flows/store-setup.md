@@ -12,7 +12,7 @@ flowchart TD
   EX -- no --> SL["Slug from name: unique suffix if taken, too short, reserved or not Latin"]
   SL --> DR["Store saved as draft, published false"]
   DR --> AP["Owner adds product: POST /api/products"]
-  AP --> UP["Photos first: POST /api/uploads, key stores/storeId/products/uuid"]
+  AP --> UP["Photos first: see the photo upload flow below"]
   UP --> PV{"Name, price above 0, stock 0 or more, 1-8 photos, oldPrice above price?"}
   PV -- no --> E400["400 invalid_request, nothing saved"]
   PV -- yes --> PS["Product saved, active"]
@@ -29,4 +29,28 @@ flowchart TD
   BD --> PG["Store page shown to customer"]
   PG --> RB["Owner saves again: cache cleared, next visit rebuilds the page"]
   RB --> SC
+```
+
+## Photo upload
+
+Each photo is made smaller in the browser, then goes straight to the storage (Cloudflare R2 or Amazon S3).
+
+```mermaid
+flowchart TD
+  P["ImageUploadButton: owner picks photos"] --> CK{"checkFile: JPG, PNG or WebP, up to 8 MB?"}
+  CK -- no --> EF["Error under the button, nothing sent"]
+  CK -- yes --> SH["shrinkImage, one photo at a time: longest side 1600 px, payment screenshots 2400 px"]
+  SH --> WB{"Can the browser write WebP?"}
+  WB -- yes --> WP["WebP"]
+  WB -- "no (Safari)" --> JP["JPG on a white background"]
+  WP --> SM{"Smaller than the original?"}
+  JP --> SM
+  SH -- "photo cannot be opened" --> OR["Original file"]
+  SM -- no --> OR
+  SM -- yes --> RQ["POST /api/uploads with type and size"]
+  OR --> RQ
+  RQ --> OK{"Store found, access active, storage set up?"}
+  OK -- no --> ER["404 store_not_found, 402 subscription_required or 503 uploads_unavailable"]
+  OK -- yes --> PUT["Browser sends the photo with the presigned PUT"]
+  PUT --> URL["publicUrl added to the form: S3_PUBLIC_BASE_URL plus key"]
 ```

@@ -24,7 +24,7 @@ What is tested and what is not: `docs/store/TEST-PLAN.md`.
 ## Also done, shared by the store builder
 
 Accounts (better-auth), Polar billing and Egyptian wallet payments, notifications and email outbox, feedback,
-activity log, isolated admin area, S3 uploads, English and Arabic UI.
+activity log, isolated admin area, photo uploads to Cloudflare R2 or S3 (photos are made smaller in the browser first), English and Arabic UI.
 
 ## What M6 left behind
 
@@ -49,5 +49,5 @@ activity log, isolated admin area, S3 uploads, English and Arabic UI.
 - Checks: `npm run lint`, `npx tsc --noEmit`, `npx tsc -p tsconfig.generator.json --noEmit`,
   `npm run check:messages`, `npm run build`, `npm test`, `npm run test:api` (after build; uses port 3100 and a `_test` DB).
 - Delegation used the OpenCode lane `saas` (local machine only; config in `~/.config/delegate-skills/`).
-- S3 bucket CORS (U1): allow `PUT` from the app origin (`NEXT_PUBLIC_APP_URL`) with header `Content-Type`.
+- Photo bucket CORS (U1): allow `PUT` from the app origin (`NEXT_PUBLIC_APP_URL`) with header `Content-Type`.
 - `.env` is not in git. Copy `.env.example` and fill in the values on a new machine.

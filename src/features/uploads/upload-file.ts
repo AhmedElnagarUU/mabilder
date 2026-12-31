@@ -1,3 +1,4 @@
+import { shrinkImage } from "./shrink-image";
 import {
   MAX_UPLOAD_BYTES,
   uploadContentTypes,
@@ -37,7 +38,7 @@ function failureOfStatus(status: number): UploadFailure {
 
 async function requestGrant(
   slotId: UploadSlotId,
-  file: File,
+  file: Blob,
 ): Promise<UploadGrant | UploadFailure> {
   try {
     const response = await fetch("/api/uploads", {
@@ -53,7 +54,7 @@ async function requestGrant(
 }
 
 // XMLHttpRequest is used because fetch cannot report upload progress.
-function putFile(uploadUrl: string, file: File, onProgress: (percent: number) => void): Promise<boolean> {
+function putFile(uploadUrl: string, file: Blob, onProgress: (percent: number) => void): Promise<boolean> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
 
@@ -81,13 +82,14 @@ export async function uploadImage(
     return { failure: invalid };
   }
 
-  const grant = await requestGrant(slotId, file);
+  const photo = await shrinkImage(slotId, file);
+  const grant = await requestGrant(slotId, photo);
 
   if (typeof grant === "string") {
     return { failure: grant };
   }
 
-  return (await putFile(grant.uploadUrl, file, onProgress))
+  return (await putFile(grant.uploadUrl, photo, onProgress))
     ? { publicUrl: grant.publicUrl }
     : { failure: "generic" };
 }

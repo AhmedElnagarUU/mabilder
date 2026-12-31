@@ -110,7 +110,7 @@ Full design: `docs/i18n-plan.md`.
   `src/features/billing/access.ts` and is enforced on the server; `expired` returns `402` with
   `code: "subscription_required"`. One store per account
   (`409 store_exists`).
-- **S3**: presigned PUT uploads from the browser; objects are served from the bucket's public base URL (`S3_PUBLIC_BASE_URL`). Product and store photos (slot `products`) use `stores/{storeId}/products/{uuid}.{ext}`; payment screenshots (slot `payments`) use `users/{userId}/payments/{uuid}.{ext}`.
+- **S3 / Cloudflare R2** (`S3_ENDPOINT` set = R2): the browser shrinks each photo (`uploads/shrink-image.ts`), then sends it with a presigned PUT; objects are served from the bucket's public base URL (`S3_PUBLIC_BASE_URL`). Product and store photos (slot `products`) use `stores/{storeId}/products/{uuid}.{ext}`; payment screenshots (slot `payments`) use `users/{userId}/payments/{uuid}.{ext}`.
 - **Env vars** are documented in `.env.example` (names only). Never commit real secrets.
 - **Scripts and tests** (`scripts/**`, `tests/**`, and every file they import) must also compile with
   `tsconfig.generator.json` (CommonJS, no `@/` path aliases, use relative imports).

@@ -40,8 +40,9 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 | `BETTER_AUTH_URL` | Login site address | Yes |
 | `NEXT_PUBLIC_APP_URL` | App address; also used for the S3 CORS origin | Yes, at build time |
 | `NEXT_PUBLIC_STORES_DOMAIN` | Stores domain, used at build time | For subdomains; at build time. Empty means `/store/name` |
+| `S3_ENDPOINT` | Cloudflare R2: `https://<account id>.r2.cloudflarestorage.com`. Amazon S3: empty | For R2 |
 | `S3_BUCKET` | Photo bucket name | For photo uploads |
-| `S3_REGION` | Photo bucket region | For photo uploads |
+| `S3_REGION` | Photo bucket region (`auto` for R2) | For photo uploads |
 | `S3_ACCESS_KEY_ID` | S3 access key | For photo uploads |
 | `S3_SECRET_ACCESS_KEY` | S3 secret key | For photo uploads |
 | `S3_PUBLIC_BASE_URL` | Public address of uploaded photos | For photo uploads |
@@ -62,8 +63,9 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 
 ## Files
 
-- [ ] S3 bucket is created for production photos.
-- [ ] S3 CORS allows `PUT` from the app origin (`NEXT_PUBLIC_APP_URL`) with header `Content-Type`.
+- [ ] The photo bucket is created (Cloudflare R2 or Amazon S3) with a key that can write to it.
+- [ ] R2 only: the bucket has a public custom domain, and `S3_PUBLIC_BASE_URL` is that address.
+- [ ] Bucket CORS allows `PUT` from the app origin (`NEXT_PUBLIC_APP_URL`) with header `Content-Type`.
 - [ ] A test photo upload works from the production app.
 
 ## Email provider

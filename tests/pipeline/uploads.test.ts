@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createUploadUrl } from "../../src/features/uploads/s3";
+import { fitInside } from "../../src/features/uploads/shrink-image";
 import { buildPublicUrl, createUploadGrant } from "../../src/features/uploads/service";
 import { MAX_UPLOAD_BYTES, uploadRequestSchema } from "../../src/features/uploads/types";
 
@@ -63,4 +64,32 @@ test("U1: the presigned URL expires in 5 minutes and signs the content type and 
   assert.ok(signedHeaders.includes("content-type"), "content-type is not signed");
   assert.ok(signedHeaders.includes("content-length"), "content-length is not signed");
   assert.ok(url.pathname.endsWith("/stores/store-1/products/a.png"));
+});
+
+test("U1: with S3_ENDPOINT the upload goes to that storage (Cloudflare R2), not to Amazon", async () => {
+  Object.assign(process.env, {
+    S3_ENDPOINT: "https://account.r2.cloudflarestorage.com",
+    S3_REGION: "auto",
+    S3_BUCKET: "photos",
+    S3_ACCESS_KEY_ID: "fake-key",
+    S3_SECRET_ACCESS_KEY: "fake-secret",
+    S3_PUBLIC_BASE_URL: "https://cdn.example.com",
+  });
+
+  try {
+    const url = new URL(await createUploadUrl("stores/store-1/products/a.webp", "image/webp", 1024));
+
+    assert.equal(url.host, "account.r2.cloudflarestorage.com");
+    assert.equal(url.pathname, "/photos/stores/store-1/products/a.webp");
+    assert.match(url.searchParams.get("X-Amz-Credential") ?? "", /\/auto\/s3\//);
+  } finally {
+    delete process.env.S3_ENDPOINT;
+  }
+});
+
+test("U2: photos shrink to the longest side, keep their shape and never grow", () => {
+  assert.deepEqual(fitInside({ width: 4000, height: 3000 }, 1600), { width: 1600, height: 1200 });
+  assert.deepEqual(fitInside({ width: 3000, height: 4000 }, 1600), { width: 1200, height: 1600 });
+  assert.deepEqual(fitInside({ width: 800, height: 600 }, 1600), { width: 800, height: 600 });
+  assert.deepEqual(fitInside({ width: 9000, height: 2 }, 1600), { width: 1600, height: 1 });
 });

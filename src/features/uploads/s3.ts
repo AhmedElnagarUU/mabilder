@@ -9,6 +9,7 @@ export type S3Config = {
   accessKeyId: string;
   secretAccessKey: string;
   publicBaseUrl: string;
+  endpoint?: string;
 };
 
 export type UploadUrlSigner = (key: string, contentType: string, size: number) => Promise<string>;
@@ -24,13 +25,23 @@ export function readS3Config(): S3Config | null {
     return null;
   }
 
-  return { region, bucket, accessKeyId, secretAccessKey, publicBaseUrl };
+  return {
+    region,
+    bucket,
+    accessKeyId,
+    secretAccessKey,
+    publicBaseUrl,
+    endpoint: process.env.S3_ENDPOINT || undefined,
+  };
 }
 
+// An endpoint means S3-compatible storage such as Cloudflare R2; without one, uploads go to Amazon S3.
 // The checksum is only calculated when required, so it never lands in the signed URL.
 function createClient(config: S3Config): S3Client {
   return new S3Client({
     region: config.region,
+    endpoint: config.endpoint,
+    forcePathStyle: Boolean(config.endpoint),
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
     requestChecksumCalculation: "WHEN_REQUIRED",
   });

@@ -58,7 +58,9 @@ not on a real phone.
 
 Done so far with an automated browser: the whole English journey at 360-390 px (create, add 3 products by image link,
 publish, order, confirm, cancel with stock put back), and Arabic order, dashboard and store pages at 360 px. The boxes
-stay open until a person does them on a real phone. Photo upload needs S3 and has not run in a browser.
+stay open until a person does them on a real phone. Photo upload ran in a phone-sized Chromium
+against a local S3 test server: photos are made smaller, turned the right way up, and saved as WebP, or as JPG when the
+browser cannot write WebP (simulated). It has not run on a real iPhone or against the real Cloudflare R2.
 
 Run on a phone-sized browser and at 1440 px. Do it in English and in Arabic. Each item needs a tick.
 
