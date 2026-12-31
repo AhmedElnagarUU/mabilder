@@ -11,6 +11,7 @@ import { sendRequest, type ApiResult, type ErrorCode } from "../request";
 import { DeleteProductDialog } from "./delete-product-dialog";
 import { ErrorMessage } from "./error-message";
 import { FormField } from "./form-field";
+import { NumberInput } from "./number-input";
 import { ProductPhotos } from "./product-photos";
 import { ProductSearchFields } from "./product-search-fields";
 import { SaveBar } from "./save-bar";
@@ -37,6 +38,7 @@ export function ProductForm({
   const [error, setError] = useState<ErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [stockTyped, setStockTyped] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -126,12 +128,14 @@ export function ProductForm({
           />
         </FormField>
         <FormField label={t("stock")} error={fieldError("stock")}>
-          <input
-            className={shopInput}
-            dir="ltr"
+          <NumberInput
             inputMode="numeric"
             value={draft.stock}
-            onChange={(event) => set("stock", event.target.value)}
+            suggested={!product && !stockTyped}
+            onChange={(value) => {
+              setStockTyped(true);
+              set("stock", value);
+            }}
           />
         </FormField>
       </div>

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { changedFields } from "../../src/features/shop/changed-fields";
 import { isDeleteWord } from "../../src/features/shop/delete-word";
 import { nextStep } from "../../src/features/shop/next-step";
+import { dropLeadingZeros, isZero } from "../../src/features/shop/number-text";
 import { hiddenProduct, readProductDraft, toProductDraft } from "../../src/features/shop/product-draft";
 import { toErrorCode, toFieldNames } from "../../src/features/shop/request";
 import { readSettingsDraft, toSettingsDraft } from "../../src/features/shop/settings-draft";
@@ -109,4 +110,10 @@ test("hiding from the delete box changes nothing else and keeps the stock", () =
 
   assert.ok(id && createdAt);
   assert.deepEqual(hiddenProduct(saved), { ...input, active: false, stockBefore: 4 });
+});
+
+test("a number box drops the zeros in front and knows a 0", () => {
+  assert.deepEqual(["05", "0", "007", "0.5", "٠٥", "10", ""].map(dropLeadingZeros), ["5", "0", "7", "0.5", "٥", "10", ""]);
+  assert.deepEqual(["0", "0.00", "٠", " 0 "].map(isZero), [true, true, true, true]);
+  assert.deepEqual(["", "10", "0.5", "x"].map(isZero), [false, false, false, false]);
 });
