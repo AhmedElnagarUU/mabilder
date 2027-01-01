@@ -63,6 +63,9 @@ body:has(.h-wordmark) .hd-name:not(.hd-logo) { visibility: hidden; }
 .s-menu-name { font-family: var(--s-display); font-weight: var(--s-weight); font-size: calc(1.35rem * var(--s-scale)); letter-spacing: var(--s-tracking); }
 .s-menu nav a { display: flex; min-height: 3.25rem; align-items: center; border-bottom: 1px solid var(--s-line); font-size: 1.1rem; overflow-wrap: anywhere; }
 .s-menu-contact { display: inline-flex; min-height: 2.75rem; align-items: center; margin-top: auto; text-decoration: underline; text-underline-offset: 0.35em; }
+/* Inside the Customize page the open settings cover the foot of the menu. */
+[data-editing] .s-menu-body { padding-bottom: calc(1.5rem + var(--covered, 0px)); }
+[data-editing] .s-menu-contact { outline: 4px solid #e3c9a0; outline-offset: 0.25rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .s-menu[open] { animation: s-menu-in 0.24s ease-out; }

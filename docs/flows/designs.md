@@ -138,15 +138,18 @@ flowchart TD
   A --> B{Working draft started from the look, logo and page end the store has now?}
   B -->|yes| B1[Unfinished changes come back, with Start again]
   B -->|no| B2[startContent: what the store shows now]
-  B1 --> C[CustomizeEditor: the store in a frame and five tools]
+  B1 --> C[CustomizeEditor: the store in a frame, with a Page list and a Style list]
   B2 --> C
-  C --> T{Tap on a tool, or on a part of the store}
-  T --> T1[PreviewSync tells which part was tapped]
+  C --> T{Tap a row of a list, or a pencil button on the store}
+  T --> T1[PreviewSync tells which part was tapped; screenOf opens its settings]
+  T --> S[Style: Theme opens the Themes page, Colours, Letters]
+  T --> M[Store menu: PreviewSync opens the menu; layouts of the top of the store]
+  T --> K[Main photo, Categories, Products: StyleChoice shows 3 pictures, See all shows the rest]
   T1 --> C
   T --> L[Logo: prepareLogo cuts empty edges, keeps it see-through, measures its colour]
   L -->|hard to see| L1[Offers a background behind it]
-  T --> P[Page parts: move, switch off, remove, add a ready part from buildStarters]
-  T --> Q[Ordering help or Footer: own words, lines on or off, footer colour, address, hours, social names]
+  T --> P[A part of the page: move, switch off, remove, add a ready part from buildStarters]
+  T --> Q[Ordering help or Bottom of the page: own words, lines on or off, footer colour, address, hours, social names]
   Q -->|a social name that is no link| Q1[Message under it; the store leaves it out]
   P -->|something is empty| P1[The preview shows the ready words, Publish opens that part]
   C -->|colours hard to read| C1[Message, preview stays as it was, Publish opens Colours]
@@ -162,6 +165,8 @@ flowchart TD
   H --> I[applyDraft: earlier look kept if the look changed, setStoreDesign with the logo and page end, clearStoreCache]
 ```
 
+- `screen.ts` says which settings are open and which part of the store they belong to. The pencil buttons show only while no part is open.
+- Lists that look alike on a phone are not offered (`offeredGrids`); a store that has one keeps it.
 - Saves go one at a time and in order (`save-queue.ts`). A change that is no longer the newest when its turn comes is not sent.
 - A part that is switched off stays in the design with `hidden: true`; the store does not draw it. Products cannot be switched off.
 - The logo is a field of the store, not of a design: only the working draft carries one, so other designs and earlier looks never change it.

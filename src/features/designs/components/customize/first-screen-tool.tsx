@@ -7,7 +7,8 @@ import { nichePhoto } from "@/features/stores/niches";
 import type { StoreCategory } from "@/features/stores/types";
 import { checkHero } from "../../check-parts";
 import type { OwnContent } from "../../types";
-import { cardClass, CardName, PhotoField, TextField } from "./fields";
+import { PhotoField, TextField } from "./fields";
+import { StyleChoice } from "./style-choice";
 
 type Props = {
   content: OwnContent;
@@ -16,6 +17,9 @@ type Props = {
   defaults: { headline: string; tagline: string; button: string };
   onChange: (changes: Partial<OwnContent>, field?: string) => void;
 };
+
+// The ones shown before "See all".
+const firstHeroes: StoreDesign["hero"][] = ["cover", "shelf", "fade"];
 
 const lines = (
   <span className="flex flex-col gap-1">
@@ -73,13 +77,22 @@ export function FirstScreenTool({ content, category, products, defaults, onChang
   const { design, headline, tagline, coverUrl } = content;
   const photo = coverUrl ?? nichePhoto(category);
   const second = products.find((product) => product.photos.length > 0)?.photos[0] ?? photo;
-  // A store with a first screen that is no longer offered still sees its own.
-  const heroes = offeredHeroes.includes(design.hero) ? offeredHeroes : [design.hero, ...offeredHeroes];
+  const heroes = [...firstHeroes, ...offeredHeroes.filter((hero) => !firstHeroes.includes(hero))];
   const fits = (hero: StoreDesign["hero"]) => checkHero({ ...design, hero }, products).length === 0;
 
   return (
     <div className="space-y-4">
-      <PhotoField label={t("photo")} url={photo} removeLabel={t("samplePhoto")} onChange={(url) => onChange({ coverUrl: url })} onRemove={coverUrl ? () => onChange({ coverUrl: null }) : undefined} />
+      <PhotoField wide label={t("photo")} url={photo} removeLabel={t("samplePhoto")} onChange={(url) => onChange({ coverUrl: url })} onRemove={coverUrl ? () => onChange({ coverUrl: null }) : undefined} />
+      <StyleChoice
+        label={t("kind")}
+        names={heroes}
+        value={design.hero}
+        nameOf={(hero) => t(`kinds.${hero}`)}
+        picture={(hero) => <HeroPicture hero={hero} photo={photo} second={second} />}
+        allowed={fits}
+        note={t("needsPhoto")}
+        onPick={(hero) => onChange({ design: { ...design, hero } })}
+      />
       <TextField label={t("title")} value={headline} placeholder={defaults.headline} max={90} onChange={(value) => onChange({ headline: value }, "headline")} />
       <TextField label={t("line")} value={tagline} placeholder={defaults.tagline} max={200} rows={2} onChange={(value) => onChange({ tagline: value }, "tagline")} />
       {productHeroes.includes(design.hero) ? null : (
@@ -91,18 +104,6 @@ export function FirstScreenTool({ content, category, products, defaults, onChang
           onChange={(value) => onChange({ design: { ...design, button: value || undefined } }, "button")}
         />
       )}
-      <div role="group" aria-label={t("kind")}>
-        <p className="mb-2 text-[15px] font-medium text-soft">{t("kind")}</p>
-        <div className="grid grid-cols-3 gap-2">
-          {heroes.map((hero) => (
-            <button key={hero} type="button" aria-pressed={design.hero === hero} disabled={!fits(hero)} onClick={() => onChange({ design: { ...design, hero } })} className={cardClass(design.hero === hero)}>
-              <HeroPicture hero={hero} photo={photo} second={second} />
-              <CardName selected={design.hero === hero}>{t(`kinds.${hero}`)}</CardName>
-            </button>
-          ))}
-        </div>
-        {heroes.every(fits) ? null : <p className="mt-2 text-[15px] text-muted">{t("needsPhoto")}</p>}
-      </div>
     </div>
   );
 }

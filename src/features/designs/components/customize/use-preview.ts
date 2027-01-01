@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef } from "react";
 import { isPreviewEvent, type PreviewUpdate, type PreviewView } from "../../preview-message";
 
 // Talks to the store inside the frame: which part is being changed, and which part was tapped.
-export function usePreview({ part, label, covered }: PreviewView, onTap: (part: string) => void) {
+export function usePreview(current: PreviewView, onTap: (part: string) => void) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const view = useRef<PreviewView>({ part, label, covered });
+  const view = useRef(current);
   const tap = useRef(onTap);
   const scrollAfterSave = useRef(false);
 
@@ -17,11 +17,15 @@ export function usePreview({ part, label, covered }: PreviewView, onTap: (part: 
     tap.current = onTap;
   });
 
+  // As text, because the list of buttons is a new one each time.
+  const key = JSON.stringify(current);
+
   useEffect(() => {
-    const moved = view.current.part !== part;
-    view.current = { part, label, covered };
+    const next = JSON.parse(key) as PreviewView;
+    const moved = view.current.part !== next.part;
+    view.current = next;
     send({ refresh: false, scroll: moved && !scrollAfterSave.current });
-  }, [part, label, covered, send]);
+  }, [key, send]);
 
   useEffect(() => {
     function onMessage(event: MessageEvent): void {

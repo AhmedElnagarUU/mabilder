@@ -1074,7 +1074,7 @@
       "add": "Add",
       "close": "Close",
       "removePhoto": "Remove the photo",
-      "tapHint": "Tap any part of your store to change it",
+      "tapHint": "Tap a button on your store, or choose:",
       "resumed": "We kept the changes you did not publish.",
       "startAgain": "Start again",
       "finishFirst": "Finish this part first, then publish.",
@@ -1083,16 +1083,7 @@
         "phone": "Phone",
         "computer": "Computer"
       },
-      "tools": {
-        "label": "What to change",
-        "logo": "Logo",
-        "colors": "Colours",
-        "letters": "Letters",
-        "first": "First screen",
-        "parts": "Page parts"
-      },
       "logo": {
-        "hint": "Show your store name, or add your own logo.",
         "name": "Store name",
         "mine": "My logo",
         "add": "Add my logo",
@@ -1111,7 +1102,6 @@
         "addPlate": "Put a background behind it"
       },
       "colors": {
-        "hint": "Pick a set. Your store changes at once.",
         "label": "Sets of colours",
         "own": "My own colours",
         "parts": {
@@ -1145,7 +1135,6 @@
         }
       },
       "letters": {
-        "hint": "Pick how your words look.",
         "label": "Kinds of letters",
         "names": {
           "fashion": "Fashion",
@@ -1162,13 +1151,12 @@
         }
       },
       "first": {
-        "hint": "What people see before they scroll.",
         "photo": "Main photo",
         "samplePhoto": "Use the sample photo",
-        "title": "Big title",
-        "line": "Line under it",
+        "title": "Big words",
+        "line": "Small line under them",
         "button": "Button words",
-        "kind": "How it looks",
+        "kind": "Layout",
         "needsPhoto": "Some need a product with a photo first.",
         "kinds": {
           "cover": "Full photo",
@@ -1191,15 +1179,9 @@
         }
       },
       "parts": {
-        "hint": "Tap a part to change it. Move it with the arrows.",
-        "add": "Add a part",
-        "addHint": "Pick one. It comes ready, you only change the words.",
-        "first": "First screen",
-        "always": "Always on",
         "needsYou": "Needs your words",
-        "up": "Move up: {name}",
-        "down": "Move down: {name}",
-        "show": "Show: {name}",
+        "up": "Move up",
+        "down": "Move down",
         "showThis": "Show this part",
         "remove": "Remove this part",
         "hidden": "“{name}” is hidden",
@@ -1219,9 +1201,7 @@
           "gallery": "Photo gallery",
           "statement": "Big sentence",
           "ticker": "Moving line",
-          "questions": "Questions",
-          "info": "Ordering help",
-          "footer": "Footer"
+          "questions": "Questions"
         },
         "about": {
           "banner": "A photo with your offer",
@@ -1236,8 +1216,7 @@
         "missing": {
           "featured": "Add a product first",
           "categories": "Your products need 2 categories first"
-        },
-        "end": "At the end of the page"
+        }
       },
       "fields": {
         "title": "Title",
@@ -1276,8 +1255,6 @@
         "earlier": "Earlier looks"
       },
       "ending": {
-        "infoHint": "The lines under your products that say how ordering works.",
-        "footerHint": "The last part of every page.",
         "showAll": "Show this part",
         "title": "Title",
         "text": "Words",
@@ -1303,6 +1280,97 @@
         "badLink": "Write your {name} name, such as @mystore, or its link.",
         "groups": "Show links to your groups",
         "help": "Show ordering help"
+      },
+      "edit": "Edit",
+      "changePhoto": "Change photo",
+      "seeAll": "See all {count}",
+      "seeLess": "Show less",
+      "tabs": {
+        "label": "What to change",
+        "page": "Page",
+        "pageHint": "Photos, words, parts",
+        "style": "Style",
+        "styleHint": "Theme, colours, letters"
+      },
+      "screens": {
+        "page": "Page",
+        "style": "Style",
+        "logo": "Name and logo",
+        "menu": "Store menu",
+        "menuShort": "Menu",
+        "first": "Main photo and words",
+        "info": "Ordering help",
+        "footer": "Bottom of the page",
+        "add": "Add something new",
+        "theme": "Theme",
+        "colors": "Colours",
+        "letters": "Letters"
+      },
+      "hints": {
+        "page": "Your page, from top to bottom.",
+        "style": "Changes the whole store.",
+        "logo": "Show your store name, or add your own logo.",
+        "menu": "The top of every page, with the menu button.",
+        "first": "What people see before they scroll.",
+        "colors": "Pick a set. Your store changes at once.",
+        "letters": "Pick how your words look.",
+        "add": "Pick one. It comes ready, you only change the words.",
+        "info": "The lines under your products that say how ordering works.",
+        "footer": "The last part of every page."
+      },
+      "values": {
+        "hidden": "Hidden",
+        "shown": "Shown",
+        "categories": "{count, plural, =0 {All products} one {# category} other {# categories}}",
+        "photos": "{count, plural, one {# photo} other {# photos}}",
+        "inUse": "{name} is in use",
+        "pair": "{first}, {second}"
+      },
+      "menu": {
+        "top": "Top of the store",
+        "needsCover": "“Over the photo” needs the layout “Full photo” in Main photo and words.",
+        "headers": {
+          "classic": "Classic",
+          "centered": "Name in the middle",
+          "overlay": "Over the photo",
+          "boxed": "In a card",
+          "band": "Colour band"
+        }
+      },
+      "productStyle": {
+        "list": "List",
+        "each": "Each product",
+        "shape": "Shape",
+        "needsProducts": "Some need 4 products first.",
+        "ownCards": "This list shows each product in its own way.",
+        "grids": {
+          "even": "Equal",
+          "lead": "First one large",
+          "large": "Large photos",
+          "rail": "Swipe sideways",
+          "mosaic": "Mixed sizes",
+          "tiles": "Edge to edge",
+          "ruled": "Thin lines",
+          "wall": "Picture frames",
+          "stagger": "Up and down",
+          "list": "List",
+          "rows": "Rows"
+        },
+        "cards": {
+          "clean": "Clean",
+          "centered": "Centred",
+          "framed": "In a frame",
+          "quick": "Plus button",
+          "overlay": "Words on photo",
+          "line": "One line",
+          "arched": "Arch photo",
+          "blocks": "Colour blocks"
+        },
+        "categories": {
+          "tiles": "Tiles",
+          "circles": "Circles",
+          "arches": "Arches"
+        }
       }
     },
     "closed": {

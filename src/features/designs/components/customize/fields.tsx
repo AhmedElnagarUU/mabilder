@@ -32,12 +32,13 @@ export function TextField({
   );
 }
 
-// One photo as a small picture with a Change button. onRemove is left out where a photo is always needed.
+// One photo with a Change button; wide shows it large. onRemove is left out where a photo is always needed.
 export function PhotoField({
-  label, url, removeLabel, onChange, onRemove,
+  label, url, wide = false, removeLabel, onChange, onRemove,
 }: {
   label: string;
   url?: string;
+  wide?: boolean;
   removeLabel?: string;
   onChange: (url: string) => void;
   onRemove?: () => void;
@@ -46,7 +47,14 @@ export function PhotoField({
   const [open, setOpen] = useState(false);
 
   return (
-    <div role="group" aria-label={label} className="space-y-3 rounded-xl border border-line p-3">
+    <div role="group" aria-label={label} className={`space-y-3 rounded-xl border-line ${wide ? "" : "border p-3"}`}>
+      {wide && url ? (
+        <div className="relative h-32 rounded-2xl bg-cover bg-center" style={{ backgroundImage: `url("${encodeURI(url)}")` }}>
+          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="absolute end-3 bottom-3 min-h-11 rounded-full bg-white px-5 text-base font-medium text-black shadow">
+            {t(open ? "close" : "changePhoto")}
+          </button>
+        </div>
+      ) : (
       <div className="flex items-center gap-3">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -61,6 +69,7 @@ export function PhotoField({
           {t(open ? "close" : url ? "change" : "add")}
         </button>
       </div>
+      )}
       {open ? (
         <>
           <PhotoInput
@@ -109,7 +118,7 @@ export function PhotoList({ urls, max, onChange }: { urls: string[]; max: number
 }
 
 export function cardClass(selected: boolean): string {
-  return `relative min-w-0 rounded-2xl border-2 p-1.5 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-45 ${
+  return `relative flex min-w-0 flex-col justify-start rounded-2xl border-2 p-1.5 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-45 ${
     selected ? "border-accent bg-accent/10" : "border-line-soft hover:border-line"
   }`;
 }

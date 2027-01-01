@@ -20,6 +20,11 @@ function sameColors(first: DesignPalette, second: DesignPalette): boolean {
   return colorNames.every((name) => first[name] === second[name]);
 }
 
+// The name of the ready set these colours are, if they are one.
+export function colorSetOf(palette: DesignPalette): (typeof sets)[number] | null {
+  return sets.find((name) => sameColors(readyDesigns[name].design.palette, palette)) ?? null;
+}
+
 function OwnColors({ palette, onChange }: { palette: DesignPalette; onChange: (palette: DesignPalette, field: string) => void }) {
   const t = useTranslations("shop.customize.colors");
   const issues = checkOwnColors(palette);

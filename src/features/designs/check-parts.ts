@@ -35,6 +35,14 @@ export function checkGrid(design: StoreDesign, products: unknown[]): Issue[] {
   return [{ code: "grid_needs_products", path: "design.grid", message }];
 }
 
+// What the seller can choose on the Customize page, the clearest ones first.
+const grids: StoreDesign["grid"][] = ["even", "large", "list", "lead", "rail", "tiles", "ruled", "stagger", "rows", "wall"];
+
+// On a phone, "lead" differs from "even" only when one product is left over. "mosaic" looks like one of the two there, so it is not offered.
+export function offeredGrids(count: number): StoreDesign["grid"][] {
+  return grids.filter((grid) => grid !== "lead" || count % 2 === 1);
+}
+
 export function checkSections(design: StoreDesign, products: CheckedProduct[]): Issue[] {
   const categories = new Set(products.map((product) => product.category).filter(Boolean));
   const ids = new Set(products.map((product) => product.id));

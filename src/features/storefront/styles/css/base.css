@@ -44,6 +44,17 @@
   .s-mark span { position: absolute; inset-block-end: 100%; inset-inline-start: -4px; height: 28px; padding: 0.25rem 0.75rem 0; border-start-end-radius: 0.75rem; background: #e3c9a0; color: #241a0c; font: 600 0.85rem/1.4 var(--s-body); }
   .s-mark[data-inside] span { inset-block: 0 auto; border-radius: 0; border-end-end-radius: 0.75rem; }
   .s-mark span:empty { display: none; }
+  [data-editing] body { padding-bottom: var(--covered, 0); }
+  .s-pencils { position: absolute; z-index: 50; inset-inline: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem; pointer-events: none; }
+  .s-pencil {
+    display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.5rem; padding: 0.25rem 0.9rem; pointer-events: auto;
+    border: 2px solid #e3c9a0; border-radius: 999px; background: #17120a; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+    font: 500 0.95rem/1.2 var(--s-body); white-space: nowrap;
+  }
+  .s-pencil:hover { background: #2b2214; }
+  :is(.s-pencil-middle, .s-pencil-end) { position: absolute; z-index: 50; }
+  .s-pencil-middle { inset-inline: 0; width: fit-content; margin-inline: auto; }
+  .s-pencil-end { inset-inline-end: 0.75rem; }
 }
 
 @media (min-width: 768px) {

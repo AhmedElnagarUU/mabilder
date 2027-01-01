@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { offeredGrids } from "../../src/features/designs/check-parts";
+import { listOf, partOf, screenOf, type Screen } from "../../src/features/designs/components/customize/screen";
 import { checkOwnDesign } from "../../src/features/designs/own-design";
 import { finishedSection, moveItem, sectionProblem, shownSection } from "../../src/features/designs/own-sections";
 import { buildStarters, type StarterTexts } from "../../src/features/designs/starters";
@@ -114,4 +116,22 @@ test("a section moves by one place and never out of the list", () => {
   assert.deepEqual(moveItem(["a", "b", "c"], 2, 1), ["a", "c", "b"]);
   assert.deepEqual(moveItem(["a", "b"], 0, -1), ["a", "b"]);
   assert.deepEqual(moveItem(["a", "b"], 1, 2), ["a", "b"]);
+});
+
+test("a part tapped on the store opens its own settings, and the settings mark that part", () => {
+  for (const part of ["logo", "menu", "hero", "info", "footer", "0", "7"]) {
+    assert.equal(partOf(screenOf(part)), part);
+    assert.equal(listOf(screenOf(part)), "page");
+  }
+
+  const whole: Screen["name"][] = ["page", "style", "add", "colors", "letters"];
+  assert.deepEqual(whole.map((name) => partOf({ name } as Screen)), whole.map(() => null));
+  assert.equal(partOf(null), null);
+  assert.deepEqual([listOf({ name: "colors" }), listOf({ name: "add" })], ["style", "page"]);
+});
+
+test("product lists that look the same on a phone are offered once", () => {
+  assert.equal(offeredGrids(5).includes("lead"), true);
+  assert.equal(offeredGrids(6).includes("lead"), false);
+  assert.equal(offeredGrids(5).includes("mosaic"), false);
 });
