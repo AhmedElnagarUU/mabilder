@@ -23,7 +23,7 @@ export function startContent(store: Store, products: PublicProduct[], name: stri
     design.grid = "even";
   }
 
-  return { design, headline: store.headline, tagline: store.tagline, coverUrl: store.coverUrl, logo: store.logo };
+  return { design, headline: store.headline, tagline: store.tagline, coverUrl: store.coverUrl, logo: store.logo, ending: store.ending };
 }
 
 // Taste is the seller's own. Only what customers could not read or see is refused.

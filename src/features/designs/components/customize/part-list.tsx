@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { PublicProduct } from "@/features/products/types";
 import { MAX_DESIGN_SECTIONS, type DesignPalette, type DesignSection } from "@/features/stores/design";
-import { Icon } from "@/shared/ui/icon";
+import { Icon, type IconName } from "@/shared/ui/icon";
 import { PartPicture } from "./part-picture";
 
 export function isHidden(section: DesignSection): boolean {
@@ -28,6 +28,14 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
+function EndPicture({ icon }: { icon: IconName }) {
+  return (
+    <span className="grid h-13 w-13 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-soft">
+      <Icon name={icon} className="h-5 w-5" />
+    </span>
+  );
+}
+
 type Props = {
   sections: DesignSection[];
   palette: DesignPalette;
@@ -42,9 +50,12 @@ type Props = {
   onMove: (from: number, to: number) => void;
   onShow: (index: number, shown: boolean) => void;
   onAdd: () => void;
+  infoShown: boolean;
+  onShowInfo: (shown: boolean) => void;
+  onOpenEnd: (page: "info" | "footer") => void;
 };
 
-export function PartList({ sections, palette, products, photo, samplePhoto, marked, problems, onOpenFirst, onOpen, onMove, onShow, onAdd }: Props) {
+export function PartList({ sections, palette, products, photo, samplePhoto, marked, problems, onOpenFirst, onOpen, onMove, onShow, onAdd, infoShown, onShowInfo, onOpenEnd }: Props) {
   const t = useTranslations("shop.customize.parts");
   const full = sections.length >= MAX_DESIGN_SECTIONS;
   const row = "flex min-h-[4.25rem] items-center gap-1.5 border-t border-line-soft py-2";
@@ -93,6 +104,25 @@ export function PartList({ sections, palette, products, photo, samplePhoto, mark
           {t("add")}
         </button>
       )}
+      <div>
+        <p className="pb-1 text-[15px] text-muted">{t("end")}</p>
+        <ul>
+          <li className={row}>
+            <button type="button" onClick={() => onOpenEnd("info")} className={`flex min-h-13 flex-1 items-center gap-3 text-start text-base ${infoShown ? "text-ink" : "text-muted"}`}>
+              <EndPicture icon="truck" />
+              {t("names.info")}
+            </button>
+            <Switch label={t("show", { name: t("names.info") })} checked={infoShown} onChange={onShowInfo} />
+          </li>
+          <li className={row}>
+            <button type="button" onClick={() => onOpenEnd("footer")} className="flex min-h-13 flex-1 items-center gap-3 text-start text-base text-ink">
+              <EndPicture icon="rows" />
+              {t("names.footer")}
+            </button>
+            <span className="w-12 shrink-0 text-center text-[13px] leading-tight text-muted">{t("always")}</span>
+          </li>
+        </ul>
+      </div>
     </div>
   );
 }

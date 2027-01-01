@@ -84,7 +84,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   A[/shop/customize: openCustomize/] -->|no store| A1[/shop/new/]
-  A --> B{Working draft started from the look and logo the store has now?}
+  A --> B{Working draft started from the look, logo and page end the store has now?}
   B -->|yes| B1[Unfinished changes come back, with Start again]
   B -->|no| B2[startContent: what the store shows now]
   B1 --> C[CustomizeEditor: the store in a frame and five tools]
@@ -95,6 +95,8 @@ flowchart TD
   T --> L[Logo: prepareLogo cuts empty edges, keeps it see-through, measures its colour]
   L -->|hard to see| L1[Offers a background behind it]
   T --> P[Page parts: move, switch off, remove, add a ready part from buildStarters]
+  T --> Q[Ordering help or Footer: own words, lines on or off, footer colour, address, hours, social names]
+  Q -->|a social name that is no link| Q1[Message under it; the store leaves it out]
   P -->|something is empty| P1[The preview shows the ready words, Publish opens that part]
   C -->|colours hard to read| C1[Message, preview stays as it was, Publish opens Colours]
   C --> D[useWorkingDraft: PUT /api/designs/custom after a short pause]
@@ -106,9 +108,11 @@ flowchart TD
   C --> G[Publish: /preview/token.now next to /preview/token]
   G -->|example words left in an offer| P1
   G --> H[save, then POST /api/designs/draftId/apply]
-  H --> I[applyDraft: earlier look kept if the look changed, setStoreDesign with the logo, clearStoreCache]
+  H --> I[applyDraft: earlier look kept if the look changed, setStoreDesign with the logo and page end, clearStoreCache]
 ```
 
 - A part that is switched off stays in the design with `hidden: true`; the store does not draw it. Products cannot be switched off.
 - The logo is a field of the store, not of a design: only the working draft carries one, so other designs and earlier looks never change it.
+- The ordering help and the footer (`stores/ending.ts`) are fields of the store in the same way: a new look or an agent's design never changes them. Empty words show the ready ones, so older stores look as before.
+- The real delivery price is always in the delivery line: the seller can only add words to it or switch the line off.
 - A square logo is the browser icon; for a long one the first letter of the name is drawn (`storeIcon`).

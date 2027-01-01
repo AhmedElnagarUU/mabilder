@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { readyEnding } from "../../src/features/stores/ending";
 import type { DraftSummary } from "../../src/features/designs/types";
 import type { StoreLogo } from "../../src/features/stores/logo";
 import type { StoreDesign } from "../../src/features/stores/design";
@@ -16,7 +17,7 @@ const design: StoreDesign = {
   palette: { background: "#eef1ea", ink: "#14211b", accent: "#2f5d46", soft: "#e2e7dd" },
   sections: [{ type: "statement", text: "Made by hand in Cairo" }, { type: "products" }],
 };
-const content = { design, headline: "My own words", tagline: "", coverUrl: null, logo: null };
+const content = { design, headline: "My own words", tagline: "", coverUrl: null, logo: null, ending: readyEnding };
 const logo: StoreLogo = { url: "https://example.com/logo.png", width: 400, height: 100, size: "large", color: "#1c3a2b", plate: false };
 
 type Saved = { draft: { id: string; previewPath: string; nowPath: string } };
@@ -148,7 +149,7 @@ test("a new logo alone is published too, and a long one gives the browser a lett
   await request("/api/store", { method: "PATCH", cookie: owner.cookie, body: { published: true } });
   const { slug } = await readStore();
   const start = await readStore();
-  const same = { design: start.design ?? design, headline: start.headline, tagline: start.tagline, coverUrl: start.coverUrl };
+  const same = { design: start.design ?? design, headline: start.headline, tagline: start.tagline, coverUrl: start.coverUrl, ending: start.ending };
 
   for (const next of [logo, { ...logo, size: "small" as const }]) {
     assert.equal((await apply((await save({ ...same, logo: next })).id)).status, 200);
@@ -158,6 +159,38 @@ test("a new logo alone is published too, and a long one gives the browser a lett
   const page = await (await request(`/store/${slug}`)).text();
   assert.match(page, /<img[^>]+logo\.png/);
   assert.match(page, /rel="icon" href="data:image\/svg\+xml/);
+});
+
+test("the ordering help and the footer are the seller's own after a publish", async () => {
+  const start = await readStore();
+  const { slug } = start;
+  const same = { design: start.design ?? design, headline: start.headline, tagline: start.tagline, coverUrl: start.coverUrl, logo: start.logo };
+  const own = structuredClone(readyEnding);
+  own.notes.delivery.text = "Two days in Giza";
+  own.notes.payment.hidden = true;
+  own.footer = { ...own.footer, tone: "soft", about: "Made by hand in Giza", instagram: "@shoof.shop", facebook: "https://example.com/shoof" };
+
+  // Without products the home page only says that the store opens soon.
+  await addProduct(owner, { name: "Honey lens" });
+
+  const before = await (await request(`/store/${slug}`)).text();
+  const saved = await save({ ...same, ending: own });
+  assert.doesNotMatch(await (await request(`/store/${slug}`)).text(), /Made by hand in Giza/);
+  assert.match(await (await request(saved.previewPath)).text(), /Made by hand in Giza/);
+
+  assert.equal((await apply(saved.id)).status, 200);
+  assert.deepEqual((await readStore()).ending, own);
+
+  const page = await (await request(`/store/${slug}`)).text();
+  assert.match(before, /<p>Pay when your order arrives/);
+  assert.doesNotMatch(page, /<p>Pay when your order arrives/);
+  assert.match(page, /Two days in Giza/);
+  assert.match(page, /data-tone="soft"/);
+  assert.match(page, /href="https:\/\/www\.instagram\.com\/shoof\.shop"/);
+  // A link to another site is never shown as Facebook.
+  assert.doesNotMatch(page, /href="https:\/\/example\.com\/shoof"/);
+
+  assert.equal((await put({ ...same, ending: { ...own, footer: { ...own.footer, tone: "red" } } })).status, 400);
 });
 
 test("an ended trial cannot customize", async () => {

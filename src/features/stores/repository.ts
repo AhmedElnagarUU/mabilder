@@ -2,6 +2,7 @@ import { connectToDatabase } from "../../shared/db/mongoose";
 import { isValidObjectId } from "mongoose";
 import { designChoiceNames, storeDesignSchema, type DesignChoices, type StoreDesign } from "./design";
 import { emptySeo, noPixels, pixelNames, type StorePixels, type StoreSeo } from "./marketing";
+import { toEnding, type StoreEnding } from "./ending";
 import { toLogo, type StoreLogo } from "./logo";
 import { StoreModel, type StoreDocument } from "./model";
 import type { StoreState } from "./state";
@@ -9,8 +10,8 @@ import type { CreateStoreInput, Store, UpdateStoreInput } from "./types";
 
 type LeanStore = StoreDocument & { _id: { toString(): string }; createdAt: Date };
 
-// What a save may change: the owner's fields, and the design and logo which only the design flow sets.
-export type StoreChanges = UpdateStoreInput & { design?: StoreDesign | null; logo?: StoreLogo | null };
+// What a save may change: the owner's fields, and the design, logo and ending which only the design flow sets.
+export type StoreChanges = UpdateStoreInput & { design?: StoreDesign | null; logo?: StoreLogo | null; ending?: StoreEnding };
 
 // Older stores have no closedReason; null matches those too.
 const stateFilters: Record<StoreState, Record<string, unknown>> = {
@@ -76,6 +77,7 @@ function toStore(document: LeanStore): Store {
     pixels: toPixels(document.pixels),
     design: toDesign(document.design),
     logo: toLogo(document.logo),
+    ending: toEnding(document.ending),
     createdAt: document.createdAt.toISOString(),
   };
 }

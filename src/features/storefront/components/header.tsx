@@ -4,10 +4,10 @@ import Link from "next/link";
 import type { PublicProduct } from "../../products/types";
 import type { PublicStore } from "../../stores/types";
 import { categoriesOf } from "../categories";
+import { deliveryText } from "../delivery-text";
 import { pageHref, whatsappUrl } from "../links";
 import { HeaderCart } from "./cart-link";
 import { HeaderName } from "./header-name";
-import { deliveryText } from "./info-strip";
 import { StoreMenu, type MenuLink } from "./store-menu";
 
 const MAX_LINKS = 5;

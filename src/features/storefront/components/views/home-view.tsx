@@ -73,7 +73,9 @@ export async function HomeView({ store, products, base }: Props) {
           </Part>
         ),
       )}
-      <InfoStrip store={store} />
+      <Part name="info">
+        <InfoStrip store={store} />
+      </Part>
     </>
   );
 }

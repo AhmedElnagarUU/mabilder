@@ -5,9 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { requireAccess } from "../billing/require-access";
 import { listPublicProducts } from "../products/service";
 import type { PublicProduct } from "../products/types";
+import { readyEnding, type NoteName } from "../stores/ending";
 import { getOwnerStore, invalidFromZod } from "../stores/service";
 import type { Store } from "../stores/types";
-import { lookKey, lookOfStore, sameLogo } from "./look";
+import { deliveryText } from "../storefront/delivery-text";
+import { lookKey, lookOfStore, sameStoreParts } from "./look";
 import { checkOwnDesign, startContent } from "./own-design";
 import { findCustomizing, saveCustomizing } from "./repository";
 import { previewPaths, type DesignResult } from "./service";
@@ -23,19 +25,23 @@ export type CustomizeStart = {
   unfinished: OwnContent | null;
   starters: Starters;
   // What the first screen says while the seller wrote nothing, in the language of the store.
-  defaults: { headline: string; tagline: string; button: string };
+  defaults: { headline: string; tagline: string; button: string; notes: Record<NoteName, { title: string; text: string }> };
 };
 
 export type SavedPreview = { id: string; previewPath: string; nowPath: string };
 
 function storeKey(store: Store): string {
-  return createHash("sha256").update(lookKey(lookOfStore(store)) + JSON.stringify(store.logo)).digest("base64url");
+  const ending = JSON.stringify(store.ending);
+  // Left out while it is the ready one, so that changes begun before it existed are kept.
+  const own = JSON.stringify(store.logo) + (ending === JSON.stringify(readyEnding) ? "" : ending);
+
+  return createHash("sha256").update(lookKey(lookOfStore(store)) + own).digest("base64url");
 }
 
 // The name is left out: it depends on the language of the dashboard.
 function sameContent(first: OwnContent, second: OwnContent): boolean {
   const key = ({ design, ...words }: OwnContent) => lookKey({ ...words, design: { ...design, name: "" }, style: null, accent: null });
-  return key(first) === key(second) && sameLogo(first.logo, second.logo);
+  return key(first) === key(second) && sameStoreParts(first, second);
 }
 
 async function findUnfinished(store: Store, current: OwnContent): Promise<OwnContent | null> {
@@ -45,8 +51,8 @@ async function findUnfinished(store: Store, current: OwnContent): Promise<OwnCon
     return null;
   }
 
-  const { design, headline, tagline, coverUrl, logo } = draft;
-  const content = { design, headline, tagline, coverUrl, logo };
+  const { design, headline, tagline, coverUrl, logo, ending } = draft;
+  const content = { design, headline, tagline, coverUrl, logo, ending };
 
   return sameContent(content, current) ? null : content;
 }
@@ -56,8 +62,14 @@ async function readTexts(store: Store) {
   const headline = t(`fallback.${store.category}.headline`);
   const tagline = t(`fallback.${store.category}.tagline`);
 
+  const notes = {
+    delivery: { title: t("info.delivery"), text: await deliveryText(store) },
+    payment: { title: t("info.cod"), text: t("info.codText") },
+    questions: { title: t("info.questions"), text: t("info.questionsAction") },
+  };
+
   return {
-    defaults: { headline, tagline, button: t("banner.shop") },
+    defaults: { headline, tagline, button: t("banner.shop"), notes },
     starterTexts: {
       headline,
       storyTitle: t("starters.storyTitle", { name: store.name }).slice(0, 80),

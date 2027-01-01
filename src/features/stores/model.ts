@@ -74,6 +74,8 @@ const storeSchema = new Schema(
     orderCount: { type: Number, default: 0 },
     design: { type: designDocumentSchema, default: null },
     logo: { type: logoDocumentSchema, default: null },
+    // null: the ready one. Checked and read by stores/ending.ts.
+    ending: { type: Schema.Types.Mixed, default: null },
     seo: {
       title: { type: String, default: "" },
       description: { type: String, default: "" },

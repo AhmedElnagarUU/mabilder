@@ -2,6 +2,7 @@ import { z } from "zod";
 import { normalizePhone } from "../../shared/phone";
 import { isSafeImageUrl } from "../../shared/html";
 import type { StoreDesign } from "./design";
+import type { StoreEnding } from "./ending";
 import type { StoreLogo } from "./logo";
 import { storeCategories, type StoreCategory } from "./niches";
 import { pixelsSchema, seoSchema, type StorePixels, type StoreSeo } from "./marketing";
@@ -111,6 +112,8 @@ export type Store = {
   design: StoreDesign | null;
   // null: the store shows its name.
   logo: StoreLogo | null;
+  // The ordering help and the footer under every page.
+  ending: StoreEnding;
   createdAt: string;
 };
 

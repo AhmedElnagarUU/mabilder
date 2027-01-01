@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readyEnding } from "../../src/features/stores/ending";
 import { changedFields } from "../../src/features/shop/changed-fields";
 import { isDeleteWord } from "../../src/features/shop/delete-word";
 import { nextStep } from "../../src/features/shop/next-step";
@@ -34,6 +35,7 @@ const store: Store = {
   pixels: noPixels,
   design: null,
   logo: null,
+  ending: readyEnding,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 

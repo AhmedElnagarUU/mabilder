@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
+import { toEnding, type StoreEnding } from "../stores/ending";
 import { toLogo, type StoreLogo } from "../stores/logo";
 import { toDesign } from "../stores/repository";
 import { DraftModel, type DraftDocument } from "./model";
@@ -26,6 +27,7 @@ function toDraft(document: LeanDraft): Draft {
     saved: Boolean(document.lookKey),
     customizedFrom: document.customizedFrom ?? null,
     logo: toLogo(document.logo),
+    ending: toEnding(document.ending),
     warnings: [...(document.warnings ?? [])] as Issue[],
     createdAt: document.createdAt.toISOString(),
     expiresAt: document.expiresAt.toISOString(),
@@ -90,7 +92,7 @@ export function keepLook(input: NewDraft, lookKey: string): Promise<Draft> {
 
 const customizing = { customizedFrom: { $type: "string" } };
 
-export function saveCustomizing(input: NewDraft & { logo: StoreLogo | null }, customizedFrom: string): Promise<Draft> {
+export function saveCustomizing(input: NewDraft & { logo: StoreLogo | null; ending: StoreEnding }, customizedFrom: string): Promise<Draft> {
   return upsertDraft({ storeId: input.storeId, ...customizing }, { ...input, customizedFrom });
 }
 

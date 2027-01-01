@@ -11,7 +11,7 @@ import { toPublicStore } from "../storefront/data";
 import { checkDesign } from "./checks";
 import { buildGuide } from "./guide";
 import { guideCode } from "./guide-code";
-import { lookKey, lookOfStore, sameLogo } from "./look";
+import { lookKey, lookOfStore, sameStoreParts } from "./look";
 import { overlayDraft } from "./overlay";
 import { checkOwnDesign, startContent } from "./own-design";
 import {
@@ -36,7 +36,7 @@ async function readShop(store: Store): Promise<{ products: PublicProduct[]; othe
   return { products, others };
 }
 
-type Checked = Omit<OwnContent, "logo">;
+type Checked = Omit<OwnContent, "logo" | "ending">;
 
 async function check(store: Store, content: Checked) {
   const { products, others } = await readShop(store);
@@ -235,10 +235,10 @@ export async function applyDraft(
   }
 
   const sameLook = lookKey(draft) === lookKey(lookOfStore(store));
-  const logo = draft.customizedFrom ? { logo: draft.logo } : {};
+  const own = draft.customizedFrom ? { logo: draft.logo, ending: draft.ending } : {};
 
   // Already in use, for example after a second click.
-  if (sameLook && (!draft.customizedFrom || sameLogo(draft.logo, store.logo))) {
+  if (sameLook && (!draft.customizedFrom || sameStoreParts(draft, store))) {
     return { ok: true, value: { store, warnings: [] } };
   }
 
@@ -248,14 +248,14 @@ export async function applyDraft(
     return { ok: false, code: "design_rejected", issues: refused };
   }
 
-  // The logo is not part of a look, so a new logo alone leaves nothing to go back to.
+  // The logo and the end of the page are not part of a look, so a new logo or footer alone leaves nothing to go back to.
   if (!sameLook) {
     await keepCurrentLook(store, draft);
   }
 
   const { design, headline, tagline, coverUrl, style, accent } = draft;
   const ready = !design && style ? { style, accent } : {};
-  const result = await setStoreDesign(ownerId, { design, headline, tagline, coverUrl, ...ready, ...logo });
+  const result = await setStoreDesign(ownerId, { design, headline, tagline, coverUrl, ...ready, ...own });
 
   if (!result.ok) {
     return result.code === "invalid_request" ? result : noStore;
@@ -296,7 +296,7 @@ export async function getPreview(
   const shown = toPublicStore(store);
 
   return {
-    store: now ? shown : { ...overlayDraft(shown, draft), logo: draft.customizedFrom ? draft.logo : shown.logo },
+    store: now ? shown : { ...overlayDraft(shown, draft), ...(draft.customizedFrom && { logo: draft.logo, ending: draft.ending }) },
     products: await listPublicProducts(store.id),
   };
 }

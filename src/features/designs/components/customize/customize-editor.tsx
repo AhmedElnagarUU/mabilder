@@ -37,6 +37,10 @@ function withSections(content: OwnContent, sections: StoreDesign["sections"]): O
 // Which part of the store the open settings belong to.
 function partOf({ tool, parts }: View): string | null {
   if (tool === "parts") {
+    if (parts.page === "info" || parts.page === "footer") {
+      return parts.page;
+    }
+
     const index = parts.page === "part" ? parts.index : parts.page === "list" ? parts.marked : null;
     return index === null ? null : String(index);
   }
@@ -68,12 +72,13 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
   const shown = badColors ? null : withSections(content, sections.map((section) => shownSection(section, starters)));
   const part = partOf(opened);
   const partType = part && sections[Number(part)]?.type;
-  const label = part === "logo" ? t("tools.logo") : part === "hero" ? t("tools.first") : partType ? t(`parts.names.${partType}`) : "";
+  const endPage = view.parts.page === "info" || view.parts.page === "footer" ? view.parts.page : null;
+  const label = endPage && part === endPage ? t(`parts.names.${endPage}`) : part === "logo" ? t("tools.logo") : part === "hero" ? t("tools.first") : partType ? t(`parts.names.${partType}`) : "";
 
   const preview = usePreview({ part, label, covered }, (tapped) => {
     endToast();
     setView(
-      tapped === "logo" ? { tool: "logo", parts: list } : tapped === "hero" ? { tool: "first", parts: list } : { tool: "parts", parts: { page: "part", index: Number(tapped) } },
+      tapped === "info" || tapped === "footer" ? { tool: "parts", parts: { page: tapped } } : tapped === "logo" ? { tool: "logo", parts: list } : tapped === "hero" ? { tool: "first", parts: list } : { tool: "parts", parts: { page: "part", index: Number(tapped) } },
     );
   });
   const { paths, failure, apply } = useWorkingDraft(shown, preview.refresh);
@@ -140,8 +145,8 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
       body: () => <FirstScreenTool content={content} category={store.category} products={products} defaults={defaults} onChange={edit} />,
     },
     parts: {
-      title: view.parts.page === "part" && partType ? t(`parts.names.${partType}`) : t(view.parts.page === "add" ? "parts.add" : "tools.parts"),
-      hint: view.parts.page === "part" ? "" : t(view.parts.page === "add" ? "parts.addHint" : "parts.hint"),
+      title: endPage ? t(`parts.names.${endPage}`) : view.parts.page === "part" && partType ? t(`parts.names.${partType}`) : t(view.parts.page === "add" ? "parts.add" : "tools.parts"),
+      hint: endPage ? t(`ending.${endPage}Hint`) : view.parts.page === "part" ? "" : t(view.parts.page === "add" ? "parts.addHint" : "parts.hint"),
       onBack: view.parts.page === "list" ? undefined : () => setView({ tool: "parts", parts: list }),
       body: () => (
         <PartTool
@@ -153,6 +158,9 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
           onView={(parts) => setView({ tool: "parts", parts })}
           onOpenFirst={() => setView({ tool: "first", parts: list })}
           onChange={(next, field) => edit({ design: { ...content.design, sections: next } }, field)}
+          onEnding={(ending, field) => edit({ ending }, field && `ending.${field}`)}
+          notes={defaults.notes}
+          about={content.tagline || defaults.tagline}
           onPlaced={(next, parts) => {
             preview.showAfterSave();
             edit({ design: { ...content.design, sections: next } });

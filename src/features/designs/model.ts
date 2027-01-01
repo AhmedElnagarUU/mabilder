@@ -20,6 +20,7 @@ const draftSchema = new Schema(
     // Only on the draft of the Customize page. A store has one, and it is not listed.
     customizedFrom: { type: String },
     logo: { type: logoDocumentSchema, default: null },
+    ending: { type: Schema.Types.Mixed, default: null },
     warnings: { type: [Schema.Types.Mixed], default: [] },
     expiresAt: { type: Date, required: true },
   },

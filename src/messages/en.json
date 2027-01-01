@@ -1164,7 +1164,9 @@
           "gallery": "Photo gallery",
           "statement": "Big sentence",
           "ticker": "Moving line",
-          "questions": "Questions"
+          "questions": "Questions",
+          "info": "Ordering help",
+          "footer": "Footer"
         },
         "about": {
           "banner": "A photo with your offer",
@@ -1179,7 +1181,8 @@
         "missing": {
           "featured": "Add a product first",
           "categories": "Your products need 2 categories first"
-        }
+        },
+        "end": "At the end of the page"
       },
       "fields": {
         "title": "Title",
@@ -1216,6 +1219,35 @@
         "view": "See my store",
         "goOpen": "Go and open my store",
         "earlier": "Earlier looks"
+      },
+      "ending": {
+        "infoHint": "The lines under your products that say how ordering works.",
+        "footerHint": "The last part of every page.",
+        "showAll": "Show this part",
+        "title": "Title",
+        "text": "Words",
+        "more": "More words (optional)",
+        "moreExample": "Example: 2 to 4 days in Cairo",
+        "deliveryHint": "Your delivery price is always shown: {text}. Change it in My store.",
+        "notes": {
+          "delivery": "Delivery",
+          "payment": "Payment",
+          "questions": "Questions"
+        },
+        "color": "Colour",
+        "tones": {
+          "dark": "Dark",
+          "soft": "Light",
+          "accent": "Button colour"
+        },
+        "about": "About your store",
+        "address": "Address",
+        "addressExample": "Example: 12 Tahrir Street, Giza",
+        "hours": "Opening hours",
+        "hoursExample": "Example: every day, 10 to 10",
+        "badLink": "Write your {name} name, such as @mystore, or its link.",
+        "groups": "Show links to your groups",
+        "help": "Show ordering help"
       }
     },
     "closed": {
@@ -1468,7 +1500,8 @@
     "footer": {
       "shop": "Shop",
       "help": "Ordering",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "find": "Find us"
     },
     "cart": {
       "title": "Your cart",

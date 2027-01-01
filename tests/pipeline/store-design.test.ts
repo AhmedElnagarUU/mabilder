@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readyEnding } from "../../src/features/stores/ending";
 import { overlayDraft } from "../../src/features/designs/overlay";
 import { contrastRatio, designColors } from "../../src/features/storefront/colors";
 import { designOf, sectionsOf } from "../../src/features/storefront/look";
@@ -87,6 +88,7 @@ test("a preview lays the draft's look and words over the store and changes nothi
     pixels: noPixels,
     design: null,
     logo: null,
+    ending: readyEnding,
   };
   const preview = overlayDraft(store, { design, headline: "New", tagline: "", coverUrl: null, style: null, accent: null });
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storeEndingSchema, type StoreEnding } from "../stores/ending";
 import { storeLogoSchema, type StoreLogo } from "../stores/logo";
 import { storeDesignSchema, type StoreDesign } from "../stores/design";
 import { updateStoreSchema, type StoreStyle } from "../stores/types";
@@ -28,8 +29,9 @@ export type Draft = NewDraft & {
   saved: boolean;
   // Set on the one draft the Customize page works on: a key of the look it was started from.
   customizedFrom: string | null;
-  // Used only with customizedFrom: other designs never touch the logo.
+  // Used only with customizedFrom: other designs never touch the logo or the end of the page.
   logo: StoreLogo | null;
+  ending: StoreEnding;
   createdAt: string;
   expiresAt: string;
 };
@@ -40,6 +42,7 @@ export type Issue = { code: string; path: string; message: string };
 export type OwnContent = Pick<DraftContent, "headline" | "tagline" | "coverUrl"> & {
   design: StoreDesign;
   logo: StoreLogo | null;
+  ending: StoreEnding;
 };
 
 export const saveOwnSchema = z
@@ -49,6 +52,7 @@ export const saveOwnSchema = z
     tagline: updateStoreSchema.shape.tagline.unwrap(),
     coverUrl: updateStoreSchema.shape.coverUrl.unwrap(),
     logo: storeLogoSchema.nullable(),
+    ending: storeEndingSchema,
   })
   .strict();
 
