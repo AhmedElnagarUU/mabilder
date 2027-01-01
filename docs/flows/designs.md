@@ -21,6 +21,21 @@ flowchart TD
   H --> I[Seller opens /preview/token: getPreview, overlayDraft]
 ```
 
+## A small change by the agent
+
+```mermaid
+flowchart TD
+  A[Seller: make the button green] --> B[MCP get_design: getCurrentDesign, the look the store has now]
+  B --> C[MCP change_design: saveSmallChange]
+  C -->|trial ended| C1[Refusal: subscribe]
+  C -->|more than 3 parts| C2[Refusal: use get_design_guide]
+  C --> D[applyChange: only the sent parts change]
+  D --> E{checkDesign: a problem the look did not have before?}
+  E -->|yes| E1[Refusal listing it]
+  E -->|no| F[(design_drafts)]
+  F --> G[preview_url, then apply_design after the seller says yes]
+```
+
 ## Using, undoing, deleting
 
 ```mermaid

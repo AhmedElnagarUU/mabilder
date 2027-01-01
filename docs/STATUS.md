@@ -23,6 +23,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M10 | First live test (owner, 2026-12-31): password reset, clear visitor limits, store not open yet, photo link check, Arabic addresses, faster dashboard, real look pictures, `docs/nginx.conf` | done in code; the server needs the new image, the full `.env` and the nginx file |
 | M6 | Remove the website builder | done |
 | M11 | New admin area, approved from pictures by the owner (2026-12-31): bottom menu on phones, Home with what needs the admin, Stores, closing a store, messages to sellers (`docs/flows/admin.md`) | done; not tried on a real iPhone; the new Arabic texts need a native check |
+| M12 | Safer delete, smaller product photo on large screens, photo upload fixes, and more agent tools: photos from links, logo, 50 products at once, small design changes, order search, sales summary (`docs/flows/ai-agents.md`) | done in code; photo upload on the live server and the new tools in the real Claude and ChatGPT apps are unverified; the new Arabic texts need a native check |
 
 What is tested and what is not: `docs/store/TEST-PLAN.md`.
 

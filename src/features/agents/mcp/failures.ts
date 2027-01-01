@@ -23,6 +23,8 @@ const failureSentence = {
   not_a_photo:
     "This address is not a JPG, PNG or WebP photo. It may be a web page that shows the photo: use the address of the picture itself.",
   photo_too_large: "The photo is larger than 8 MB. Use a smaller one.",
+  too_many_changes:
+    "This changes more than 3 parts of the design. For a new look call get_design_guide, then save_design_draft.",
   uploads_unavailable: "Photo uploads are not available. Ask the seller for a public photo address.",
 } as const;
 

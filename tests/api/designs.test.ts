@@ -153,6 +153,27 @@ test("a look too close to another published store is refused without naming it",
   assert.doesNotMatch(reply.content[0].text, /Secret/);
 });
 
+test("a small change keeps the rest of the look and waits for the seller", async () => {
+  const now = await succeed(token, "get_design");
+  assert.deepEqual([now.design.palette.accent, now.headline], ["#123456", "Old headline"]);
+
+  const saved = await succeed(token, "change_design", { note: "A green button.", design: { palette: { accent: "#7fa08c" } } });
+  assert.equal((await readStore()).design, null);
+  await succeed(token, "apply_design", { draft_id: saved.draft_id, seller_approved: true });
+
+  const after = await succeed(token, "get_design");
+  assert.deepEqual(after, { ...now, design: { ...now.design, palette: { ...now.design.palette, accent: "#7fa08c" } } });
+
+  await refused(token, "change_design", { note: "Grey words.", design: { palette: { ink: after.design.palette.background } } }, /palette\.ink/);
+  await refused(token, "change_design", { note: "A claim.", headline: "The best prices" }, /headline/);
+  await refused(token, "change_design", { note: "All new.", design: { fonts: "tech", header: "boxed", cards: "framed", corners: "round" } }, /more than 3/);
+  await refused(token, "change_design", { note: "Unknown.", design: { font: "tech" } }, /Invalid/);
+
+  const before = (await listDrafts()).find((draft) => draft.beforeName);
+  assert.equal((await apply(before?.id ?? "", owner.cookie)).status, 200);
+  assert.deepEqual([(await readStore()).design, (await readStore()).accent], [null, "#123456"]);
+});
+
 test("only the newest 12 drafts are kept, and an owner can delete one", async () => {
   let newest = "";
 

@@ -8,23 +8,23 @@ import {
 } from "../stores/service";
 import type { PublicStore, Store } from "../stores/types";
 import { toPublicStore } from "../storefront/data";
-import { TOO_CLOSE } from "./check-others";
 import { checkDesign } from "./checks";
 import { buildGuide } from "./guide";
 import { guideCode } from "./guide-code";
 import { lookKey, lookOfStore, sameLogo } from "./look";
 import { overlayDraft } from "./overlay";
-import { checkOwnDesign } from "./own-design";
+import { checkOwnDesign, startContent } from "./own-design";
 import {
   deleteDraftRecord, findDraft, findDraftByToken, findDrafts, insertDraft, keepLook, pruneDrafts,
 } from "./repository";
-import { saveDraftSchema, type Draft, type DraftContent, type DraftSummary, type Issue } from "./types";
+import { applyChange, changeDesignSchema, MAX_CHANGED_PARTS, splitNewIssues } from "./small-change";
+import { saveDraftSchema, type Draft, type DraftSummary, type Issue, type OwnContent } from "./types";
 
 const KEPT_DRAFTS = 12;
 
 export type DesignResult<Value> =
   | { ok: true; value: Value }
-  | { ok: false; code: "store_not_found" | "draft_not_found" | "guide_required" }
+  | { ok: false; code: "store_not_found" | "draft_not_found" | "guide_required" | "too_many_changes" }
   | { ok: false; code: "design_rejected"; issues: Issue[] }
   | InvalidResult;
 
@@ -36,7 +36,9 @@ async function readShop(store: Store): Promise<{ products: PublicProduct[]; othe
   return { products, others };
 }
 
-async function check(store: Store, content: DraftContent & { design: NonNullable<DraftContent["design"]> }) {
+type Checked = Omit<OwnContent, "logo">;
+
+async function check(store: Store, content: Checked) {
   const { products, others } = await readShop(store);
   const { design, headline, tagline, coverUrl } = content;
 
@@ -98,6 +100,66 @@ export async function saveDraft(ownerId: string, body: unknown): Promise<DesignR
   return { ok: true, value: draft };
 }
 
+// What the store shows now, written out as a full design.
+async function currentContent(store: Store): Promise<OwnContent> {
+  return startContent(store, await listPublicProducts(store.id), store.name.slice(0, 40));
+}
+
+export async function getCurrentDesign(ownerId: string): Promise<DesignResult<OwnContent>> {
+  const store = await getOwnerStore(ownerId);
+  return store ? { ok: true, value: await currentContent(store) } : noStore;
+}
+
+// A draft of the look the store has now with a few parts changed. The store itself does not change.
+export async function saveSmallChange(ownerId: string, body: unknown): Promise<DesignResult<Draft>> {
+  await requireAccess(ownerId);
+
+  const store = await getOwnerStore(ownerId);
+
+  if (!store) {
+    return noStore;
+  }
+
+  const parsed = changeDesignSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return invalidFromZod(parsed.error);
+  }
+
+  const { note, design: change, headline, tagline, coverUrl } = parsed.data;
+
+  if (Object.keys(change).length > MAX_CHANGED_PARTS) {
+    return { ok: false, code: "too_many_changes" };
+  }
+
+  const current = await currentContent(store);
+  const content = {
+    design: applyChange(current.design, change),
+    headline: headline ?? current.headline,
+    tagline: tagline ?? current.tagline,
+    coverUrl: coverUrl === undefined ? current.coverUrl : coverUrl,
+    style: null,
+    accent: null,
+  };
+  const { mustFix, warnings } = await check(store, content);
+  const found = splitNewIssues(mustFix, (await check(store, current)).mustFix);
+
+  if (found.refused.length > 0) {
+    return { ok: false, code: "design_rejected", issues: found.refused };
+  }
+
+  const draft = await insertDraft({
+    ...content,
+    storeId: store.id,
+    idea: note,
+    warnings: [...found.warnings, ...warnings],
+    beforeName: "",
+  });
+  await pruneDrafts(store.id, [draft.id], KEPT_DRAFTS);
+
+  return { ok: true, value: draft };
+}
+
 function toSummary(draft: Draft, currentKey: string): DraftSummary {
   return {
     id: draft.id,
@@ -148,11 +210,10 @@ async function recheck(store: Store, draft: Draft): Promise<{ refused: Issue[]; 
   }
 
   const { mustFix, warnings } = await check(store, { ...draft, design: draft.design });
+  const current = await currentContent(store);
+  const found = splitNewIssues(mustFix, (await check(store, current)).mustFix);
 
-  return {
-    refused: mustFix.filter((issue) => issue.code !== TOO_CLOSE),
-    warnings: [...mustFix.filter((issue) => issue.code === TOO_CLOSE), ...warnings],
-  };
+  return { refused: found.refused, warnings: [...found.warnings, ...warnings] };
 }
 
 export async function applyDraft(

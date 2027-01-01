@@ -17,6 +17,7 @@ const tools = [
   "logo",
   "updateSeo",
   "updatePixels",
+  "smallChange",
   "restyle",
 ] as const;
 const limits = ["payments", "password", "stores", "deleteStore"] as const;

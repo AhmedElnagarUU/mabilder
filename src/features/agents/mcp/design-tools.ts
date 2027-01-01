@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { saveDraftSchema, type Draft, type Issue } from "../../designs/types";
-import { applyDraft, getDesignGuide, listDrafts, saveDraft, type DesignResult } from "../../designs/service";
+import { designChangeSchema, MAX_CHANGED_PARTS } from "../../designs/small-change";
+import {
+  applyDraft, getCurrentDesign, getDesignGuide, listDrafts, saveDraft, saveSmallChange, type DesignResult,
+} from "../../designs/service";
 import { appUrl } from "../urls";
 import { toSnakeCase } from "./convert";
 import { unwrap } from "./failures";
@@ -64,6 +67,41 @@ export const saveDesignDraftTool = defineTool({
   async run(userId, { guide_code, cover_url, ...rest }) {
     const body = { ...rest, guideCode: guide_code, ...(cover_url !== undefined && { coverUrl: cover_url }) };
     return toDraftOutput(read(await saveDraft(userId, body)));
+  },
+});
+
+export const getDesignTool = defineTool({
+  name: "get_design",
+  description:
+    "Read the look the store has now, part by part: colours, letters, first screen, and the parts of the home page " +
+    "with their words. Call it before change_design.",
+  schema: z.object({}).strict(),
+  hints: { readOnlyHint: true },
+  async run(userId) {
+    const { design, headline, tagline, coverUrl, logo } = read(await getCurrentDesign(userId));
+    return { design, headline, tagline, cover_url: coverUrl, logo_url: logo?.url ?? null };
+  },
+});
+
+export const changeDesignTool = defineTool({
+  name: "change_design",
+  description:
+    `Make a small change to the look the store has now, for example one colour, the letters or one part (up to ${MAX_CHANGED_PARTS} ` +
+    "parts of the design). Everything you leave out stays. It makes a draft with a preview link; the store does not change " +
+    "until apply_design. To change a part of the home page, send the whole sections list of get_design with your change in it. " +
+    "Write only what the seller told you is true. For a new look use get_design_guide.",
+  schema: z
+    .object({
+      note: z.string().describe("What changes, in one short sentence in the seller's language: the seller sees it"),
+      design: designChangeSchema.optional().describe("Only the fields that change; in palette only the colours that change"),
+      headline: fields.headline.describe("Large text on the first screen"),
+      tagline: fields.tagline.describe("Short text under it"),
+      cover_url: fields.coverUrl.describe("The main photo; null: none"),
+    })
+    .strict(),
+  async run(userId, { cover_url, ...rest }) {
+    const body = { ...rest, ...(cover_url !== undefined && { coverUrl: cover_url }) };
+    return toDraftOutput(read(await saveSmallChange(userId, body)));
   },
 });
 
