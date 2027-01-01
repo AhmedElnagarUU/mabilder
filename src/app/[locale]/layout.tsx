@@ -14,13 +14,21 @@ const geist = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  preload: false,
 });
 
+// Both languages share this layout, so what is preloaded here is downloaded by every page.
+// Only the main Arabic file is; the browser fetches the other weights when a page draws them.
 const arabic = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  subsets: ["arabic"],
+  weight: "400",
+});
+
+const arabicWeights = IBM_Plex_Sans_Arabic({
+  variable: "--font-arabic",
+  weight: ["500", "600", "700"],
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -61,7 +69,7 @@ export default async function LocaleLayout({
       lang={locale}
       dir={getDirection(locale)}
       data-scroll-behavior="smooth"
-      className={`${geist.variable} ${geistMono.variable} ${arabic.variable} h-full antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${arabic.variable} ${arabicWeights.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-ink">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
