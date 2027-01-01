@@ -1,17 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/shared/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/shared/i18n/navigation";
 import { buttonClass } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
 import { authClient } from "../auth-client";
 import { authErrorKey, type AuthErrorKey } from "../errors";
+import { openSignedIn } from "../open-signed-in";
 import { FormError } from "./form-error";
 
 export function SignInForm({ nextPath }: { nextPath: string }) {
   const t = useTranslations("auth");
-  const router = useRouter();
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,8 +32,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         return;
       }
 
-      router.replace(nextPath);
-      router.refresh();
+      openSignedIn(nextPath, locale);
     } catch {
       setErrorKey("default");
       setBusy(false);
