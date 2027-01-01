@@ -113,7 +113,7 @@ test("AI-3: a code works once, only for its client, address and verifier", async
   assert.equal(await errorOf(await postToken(form)), "invalid_grant");
 
   const late = await getCode(owner, clientId);
-  await (await collection("agent_codes")).updateMany({}, { $set: { expiresAt: new Date(0) } });
+  await (await collection("agent_codes")).updateMany({ userId: owner.id }, { $set: { expiresAt: new Date(0) } });
   assert.equal(await errorOf(await postToken(codeForm(clientId, late.code, late.verifier))), "invalid_grant");
 });
 
