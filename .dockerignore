@@ -6,6 +6,7 @@
 generated-sites
 node_modules
 docs
+scripts
 tests
 *.tsbuildinfo
 Dockerfile
