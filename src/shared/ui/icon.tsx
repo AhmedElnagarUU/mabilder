@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 export type IconName =
   | "spark"
+  | "puzzle"
   | "arrow"
   | "arrow-up"
   | "phone"
@@ -55,6 +56,7 @@ const paths: Record<IconName, ReactNode> = {
       <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-1.2L19 15Z" />
     </>
   ),
+  puzzle: <path d="M9 5.5a2 2 0 0 1 4 0V7h4.5v4.5H19a2 2 0 0 1 0 4h-1.5V20H5v-4.5h1.5a2 2 0 0 0 0-4H5V7h4Z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   "arrow-up": <path d="M7 17 17 7M8 7h9v9" />,
   phone: (

@@ -45,6 +45,8 @@
 [data-header="overlay"]:has(.h-cover) .hd { height: 0; }
 [data-header="overlay"]:has(.h-cover) .hd-news { position: relative; }
 [data-header="overlay"]:has(.h-cover) :is(.hd-row, .hd-row a) { color: #fff; }
+/* The menu opens from the header but has a page of its own colour. */
+[data-header="overlay"]:has(.h-cover) .s-menu a { color: inherit; }
 [data-header="overlay"]:has(.h-cover) main { position: relative; }
 [data-header="overlay"]:not(:has(.h-cover)) .hd { border-bottom: 1px solid var(--s-line); }
 

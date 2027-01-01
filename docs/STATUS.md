@@ -29,6 +29,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M15 | Faster pages, approved by the owner from a speed report (2027-01-01): store photos in the size the screen needs, no hidden photos on phones, fewer fonts, no zod in the store's browser code, photos in the dashboard load on scroll, taps on the Customize page show at once, HTTP/2 in `docs/nginx.conf` (`docs/flows/storefront.md`) | done in code; measured on a slow line made by software, not on the live server or a real phone; the server needs the new image and the new nginx file |
 | M16 | The three looks that fit a store best, on My store and for agents (`suggest_looks`, `docs/flows/designs.md`) | done; the plain background check was tuned on 137 stock photos, not on photos of real sellers; the new Arabic texts need a native check |
 | - | Themes page in the store menu: every look with the seller's own store in it, full preview, use and go back (`docs/flows/designs.md`) | done; tried in a browser on a computer and a phone size, in both languages; not on the live server; the new Arabic texts need a native check |
+| - | My store on phones is a list with Customize first, the main bottom menu stays; on wide screens Customize is in the main menu; the search page is called SEO (`docs/flows/shop-dashboard.md`) | done; tried in a browser on a computer and a phone size, in both languages; the new Arabic texts need a native check |
 
 What is tested and what is not: `docs/store/TEST-PLAN.md`.
 

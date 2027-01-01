@@ -5,7 +5,7 @@ import { FormField } from "@/features/shop/components/form-field";
 import { NumberInput } from "@/features/shop/components/number-input";
 import { chipClass, secondaryButton, shopInput } from "@/features/shop/components/styles";
 import { Toggle } from "@/features/shop/components/toggle";
-import { storePath } from "@/features/shop/store-path";
+import { generalPath } from "@/features/shop/store-path";
 import { formatMoney } from "@/features/stores/money";
 import { storeCurrencies } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
@@ -34,7 +34,7 @@ function StoreSettings({ page }: { page: LandingPage }) {
         ))}
       </dl>
       <p className="text-[15px] text-muted">{t("fromStore")}</p>
-      <Link href={storePath} className={`${secondaryButton} w-full`}>
+      <Link href={generalPath} className={`${secondaryButton} w-full`}>
         {t("editInStore")}
       </Link>
     </>

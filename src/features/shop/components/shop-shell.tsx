@@ -11,6 +11,7 @@ import { Icon } from "@/shared/ui/icon";
 import { Logo } from "@/shared/ui/logo";
 import { BottomNav } from "./bottom-nav";
 import { ShopSidebar, type ShopUser } from "./shop-sidebar";
+import { StoreBackLink } from "./store-back-link";
 
 // The badge is a hint: a page must still open when the count cannot be read.
 async function loadNewOrders(ownerId: string): Promise<number> {
@@ -76,6 +77,7 @@ export async function ShopShell({
         <div className="min-w-0 flex-1 px-4 sm:px-6 lg:px-8">
           <ShopHeader userId={user.id} crumb={crumb ?? title} />
           <main className="max-w-5xl pb-[calc(7rem+env(safe-area-inset-bottom))] text-base md:pb-12">
+            <StoreBackLink />
             <div className="flex items-end justify-between gap-4 pt-6 pb-5">
               <div className="min-w-0">
                 <h1 className="font-display text-[clamp(26px,2.4vw,29px)] leading-[1.1] font-light tracking-[-0.045em] text-[#f1f1ee]">

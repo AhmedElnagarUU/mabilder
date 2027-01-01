@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountSection } from "@/features/shop/components/account-section";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
-import { StoreSettingsForm } from "@/features/shop/components/store-settings-form";
+import { StoreOverview } from "@/features/shop/components/store-overview";
+import { ViewStoreLink } from "@/features/shop/components/view-store-link";
 import { tryLoad } from "@/features/shop/load";
 import { requireShopUser } from "@/features/shop/page-user";
 import { getOwnerStore } from "@/features/stores/service";
@@ -30,10 +31,12 @@ export default async function ShopSettingsPage({ params }: PageProps<"/[locale]/
     return redirect({ href: "/shop/new", locale });
   }
 
+  const store = loaded?.data;
+
   return (
-    <ShopShell user={user} title={t("title")}>
-      <div className="space-y-8">
-        {loaded?.data ? <StoreSettingsForm initialStore={loaded.data} /> : <LoadFailed />}
+    <ShopShell user={user} title={t("title")} action={store ? <ViewStoreLink store={store} /> : null}>
+      <div className="max-w-xl space-y-8">
+        {store ? <StoreOverview store={store} /> : <LoadFailed />}
         <AccountSection />
       </div>
     </ShopShell>

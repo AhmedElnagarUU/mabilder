@@ -498,13 +498,23 @@
       "navigation": "Navigation",
       "addProduct": "Add a product",
       "plan": "Plan and payment",
-      "back": "Back",
       "general": "General",
       "themes": "Themes",
-      "seo": "Google",
+      "seo": "SEO",
       "pixels": "Pixels",
       "features": "Features",
       "customize": "Customize"
+    },
+    "overview": {
+      "customizeTitle": "Customize your store",
+      "customizeText": "Photos, words, colours and sections",
+      "about": {
+        "general": "Name, link, WhatsApp, delivery",
+        "themes": "{theme} is in use",
+        "features": "WhatsApp icon",
+        "seo": "How your store looks in Google",
+        "pixels": "Facebook, TikTok and others"
+      }
     },
     "common": {
       "loadFailed": "We could not load this page. Please try again.",
@@ -1273,7 +1283,7 @@
         "text": "Words",
         "more": "More words (optional)",
         "moreExample": "Example: 2 to 4 days in Cairo",
-        "deliveryHint": "Your delivery price is always shown: {text}. Change it in My store.",
+        "deliveryHint": "Your delivery price is always shown: {text}. Change it in My store, General.",
         "notes": {
           "delivery": "Delivery",
           "payment": "Payment",

@@ -11,7 +11,7 @@
 /* The header lies over these. */
 [data-header="overlay"]:has(:is(.h-window, .h-melt, .h-hang, .h-poster, .h-inset)) .hd { height: 0; border-bottom: 0; }
 [data-header="overlay"]:has(:is(.h-window, .h-melt, .h-hang, .h-poster, .h-inset)) main { position: relative; }
-[data-header="overlay"]:has(:is(.h-hang, .h-poster, .h-inset)) :is(.hd-row, .hd-row > a, .hd-start > *) { color: #fff; }
+[data-header="overlay"]:has(:is(.h-hang, .h-poster, .h-inset)) :is(.hd-row, .hd-row > a, .hd-start > :not(.s-menu)) { color: #fff; }
 [data-header="overlay"] :is(.h-window, .h-melt, .h-hang, .h-poster, .h-inset) { --top: 7rem; }
 :is(.h-hang, .h-poster)::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 11rem; background: linear-gradient(rgb(0 0 0 / 0.55), transparent); pointer-events: none;

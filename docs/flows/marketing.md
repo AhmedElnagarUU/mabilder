@@ -2,14 +2,14 @@
 
 Two pages inside My store: `/shop/settings/seo`, and `/shop/settings/pixels`, where each platform opens in a side panel and
 is saved on its own.
-On wide screens they are listed under My store in the side menu. On phones the bottom menu becomes the store's own menu,
-with a way back.
+On wide screens they are listed under My store in the side menu. On phones the page My store lists them, and each page
+has a way back to it (`docs/flows/shop-dashboard.md`).
 
 The seller sets how the store shows in search engines and which advertising platforms count its visits and orders.
 
 ```mermaid
 flowchart TD
-    T[My store menu: SidebarNav, BottomNav] --> A[/shop/settings/seo: SeoForm]
+    T[My store: SidebarNav, StoreOverview] --> A[/shop/settings/seo: SeoForm]
     T --> A1[/shop/settings/pixels: PixelList]
     A --> B[readSeoDraft: seoSchema]
     A1 -- press a platform --> A3[SidePanel: PixelSettings]

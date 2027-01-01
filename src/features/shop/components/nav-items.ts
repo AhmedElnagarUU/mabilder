@@ -1,5 +1,5 @@
 import type { IconName } from "@/shared/ui/icon";
-import { storePath, themesPath } from "../store-path";
+import { generalPath, isInStore, storePath, themesPath } from "../store-path";
 
 export type NavKey = "home" | "orders" | "add" | "products" | "store";
 export type StoreNavKey = "general" | "themes" | "features" | "seo" | "pixels";
@@ -12,11 +12,11 @@ export const navItems: { key: NavKey; href: string; icon: IconName }[] = [
   { key: "store", href: storePath, icon: "store" },
 ];
 
-// The pages inside My store: under it in the side menu, in place of the main menu on phones.
+// The pages inside My store: under it in the side menu, and listed on the page My store.
 export const storeNavItems: { key: StoreNavKey; href: string; icon: IconName }[] = [
-  { key: "general", href: storePath, icon: "store" },
+  { key: "general", href: generalPath, icon: "store" },
   { key: "themes", href: themesPath, icon: "grid" },
-  { key: "features", href: `${storePath}/features`, icon: "spark" },
+  { key: "features", href: `${storePath}/features`, icon: "puzzle" },
   { key: "seo", href: `${storePath}/seo`, icon: "globe" },
   { key: "pixels", href: `${storePath}/pixels`, icon: "chart" },
 ];
@@ -24,6 +24,10 @@ export const storeNavItems: { key: StoreNavKey; href: string; icon: IconName }[]
 export function isCurrent(key: NavKey, href: string, pathname: string): boolean {
   if (key === "products") {
     return pathname.startsWith(href) && pathname !== "/shop/products/new";
+  }
+
+  if (key === "store") {
+    return isInStore(pathname);
   }
 
   return pathname === href;

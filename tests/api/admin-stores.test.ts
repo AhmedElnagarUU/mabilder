@@ -92,7 +92,7 @@ test("a closed store is shut for customers and its seller, until the admin opens
   const notices = await NotificationModel.find({ userId: owner.id, type: "store_closed" }).lean();
   assert.deepEqual(notices.map((notice) => notice.params), [{ reason: "Not allowed here" }]);
 
-  for (const page of ["/en/shop", "/en/shop/settings"]) {
+  for (const page of ["/en/shop", "/en/shop/settings", "/en/shop/settings/general"]) {
     assert.ok((await (await request(page, { cookie: owner.cookie })).text()).includes("Not allowed here"), page);
   }
 

@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "@/shared/i18n/navigation";
 import { SidebarLink } from "@/shared/ui/sidebar-link";
-import { isInStore } from "../store-path";
+import { generalPath, isInStore, storePath } from "../store-path";
 import { isCurrent, navItems, storeNavItems } from "./nav-items";
 
 function StoreMenu({ pathname }: { pathname: string }) {
@@ -15,8 +15,6 @@ function StoreMenu({ pathname }: { pathname: string }) {
       {storeNavItems.map((item) => (
         <SidebarLink key={item.key} href={item.href} label={t(item.key)} icon={item.icon} active={pathname === item.href} />
       ))}
-      {/* Not in the phone menu, which is full: phones open it from the look settings. */}
-      <SidebarLink href="/shop/customize" label={t("customize")} icon="brush" />
     </div>
   );
 }
@@ -34,18 +32,21 @@ export function SidebarNav({ newOrders }: { newOrders: number }) {
 
         return (
           <Fragment key={item.key}>
-            {/* While the store menu is open, the page inside it is the marked one. */}
+            {/* The store menu opens beside it, so My store goes straight to the first page in it, which is then the marked one. */}
             <SidebarLink
-              href={item.href}
+              href={item.key === "store" ? generalPath : item.href}
               label={item.key === "add" ? t("addProduct") : t(item.key)}
               icon={item.icon}
-              active={!open && isCurrent(item.key, item.href, pathname)}
+              active={open ? pathname === storePath : isCurrent(item.key, item.href, pathname)}
               badge={item.key === "orders" ? newOrders : 0}
             />
             {open ? <StoreMenu pathname={pathname} /> : null}
-            {/* Not in the phone menu, which is full: phones open it from the home page. */}
+            {/* Not in the phone menu, which is full: phones open them from My store and from the home page. */}
             {item.key === "products" ? (
-              <SidebarLink href="/shop/pages" label={pages("title")} icon="layers" active={pathname.startsWith("/shop/pages")} />
+              <>
+                <SidebarLink href="/shop/customize" label={t("customize")} icon="brush" />
+                <SidebarLink href="/shop/pages" label={pages("title")} icon="layers" active={pathname.startsWith("/shop/pages")} />
+              </>
             ) : null}
           </Fragment>
         );
