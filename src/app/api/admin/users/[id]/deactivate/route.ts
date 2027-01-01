@@ -8,7 +8,7 @@ export async function POST(
   request: Request,
   context: RouteContext<"/api/admin/users/[id]/deactivate">,
 ) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

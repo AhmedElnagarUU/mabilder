@@ -8,7 +8,7 @@ export async function GET(
   request: Request,
   context: RouteContext<"/api/admin/users/[id]">,
 ) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

@@ -5,7 +5,7 @@ import { changePlan } from "@/features/admin/service";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: RouteContext<"/api/admin/users/[id]/plan">) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

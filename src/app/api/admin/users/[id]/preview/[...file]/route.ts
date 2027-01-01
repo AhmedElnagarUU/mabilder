@@ -1,6 +1,6 @@
 import { requireAdminApi } from "@/features/admin/auth/guards";
 import { findUserSiteId } from "@/features/admin/service";
-import { readGeneratedFile } from "@/features/static-site-generator/read-generated-file";
+import { isThemeFile, readGeneratedFile } from "@/features/static-site-generator/read-generated-file";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +12,15 @@ export async function GET(
   request: Request,
   context: RouteContext<"/api/admin/users/[id]/preview/[...file]">,
 ) {
-  const denied = requireAdminApi(request);
+  const { id, file } = await context.params;
+
+  // The sandboxed page (next.config.ts) loads its theme files without cookies.
+  const denied = isThemeFile(file) ? null : await requireAdminApi(request);
 
   if (denied) {
     return denied;
   }
 
-  const { id, file } = await context.params;
   const siteId = await findUserSiteId(id);
   const generatedFile = siteId ? await readGeneratedFile(siteId, file) : null;
 

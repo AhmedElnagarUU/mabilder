@@ -1,4 +1,5 @@
 import { readAdminConfig } from "./config";
+import { isSignedOut, saveSignedOut } from "./signed-out";
 import { verifyAdminSession } from "./token";
 
 export const ADMIN_COOKIE_NAME = "admin_session";
@@ -27,12 +28,23 @@ function readSessionToken(cookieHeader: string | null): string | null {
 }
 
 // The signed expiry is checked on every request, not only when the cookie is created.
-export function hasValidAdminSession(
-  cookieHeader: string | null,
-  nowMs: number = Date.now(),
-): boolean {
+function readValidExpiry(cookieHeader: string | null): number | null {
   const config = readAdminConfig();
   const token = readSessionToken(cookieHeader);
 
-  return Boolean(config && token && verifyAdminSession(token, config.secret, nowMs));
+  return config && token ? verifyAdminSession(token, config.secret, Date.now()) : null;
+}
+
+export async function hasValidAdminSession(cookieHeader: string | null): Promise<boolean> {
+  const expiresAtMs = readValidExpiry(cookieHeader);
+  return expiresAtMs !== null && !(await isSignedOut(expiresAtMs));
+}
+
+// Ends the session on the server too, so a copied cookie stops working.
+export async function endAdminSession(cookieHeader: string | null): Promise<void> {
+  const expiresAtMs = readValidExpiry(cookieHeader);
+
+  if (expiresAtMs !== null) {
+    await saveSignedOut(expiresAtMs);
+  }
 }

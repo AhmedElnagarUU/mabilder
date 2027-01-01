@@ -5,9 +5,11 @@ import { ActivityEventModel } from "../../src/features/activity/model";
 import { signAdminSession } from "../../src/features/admin/auth/token";
 import { getOverview } from "../../src/features/admin/service";
 import type { UserDetail, UserListPage } from "../../src/features/admin/types";
+import { buildSiteContent } from "../../src/features/site-creation/build-content";
 import { SiteModel } from "../../src/features/site-creation/model";
+import { businessBriefSchema } from "../../src/features/site-creation/types";
 import { connectToDatabase, disconnectFromDatabase } from "../../src/shared/db/mongoose";
-import { request, signUp } from "./client";
+import { deleteAllSites, request, signUp } from "./client";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PASSWORD = "q1-test-password";
@@ -163,10 +165,59 @@ test("a customer session gives no admin access", async () => {
   assert.ok(page.headers.get("location")?.endsWith("/en/admin/login"));
 });
 
-test("logout clears the admin cookie", async () => {
-  const response = await request("/api/admin/session", { method: "DELETE", cookie: adminCookie });
+test("logout clears the cookie and ends that session on the server, but no other", async () => {
+  const copied = `admin_session=${signAdminSession(sessionSecret, Date.now() + 60 * 60 * 1000)}`;
+  const upperCase = copied.replace(/\.(.+)$/, (signature) => signature.toUpperCase());
+  assert.equal((await request("/api/admin/users", { cookie: copied })).status, 200);
+
+  const response = await request("/api/admin/session", { method: "DELETE", cookie: copied });
   assert.equal(response.status, 200);
   assert.ok(response.headers.getSetCookie()[0].includes("Max-Age=0"));
+
+  for (const cookie of [copied, upperCase]) {
+    assert.equal((await request("/api/admin/users", { cookie })).status, 401);
+  }
+
+  const page = await request("/en/admin", { cookie: copied });
+  assert.ok(page.headers.get("location")?.endsWith("/en/admin/login"));
+  assert.equal((await request("/api/admin/users", { cookie: adminCookie })).status, 200);
+});
+
+test("the login lockout cannot be avoided with a forged X-Forwarded-For", async () => {
+  const attempt = (count: number, password: string) =>
+    request("/api/admin/session", {
+      method: "POST",
+      body: { email: adminEmail, password },
+      ip: `10.200.0.${count}, 203.0.113.77`,
+    });
+
+  for (let count = 0; count < 5; count += 1) {
+    assert.equal((await attempt(count, "wrong")).status, 401);
+  }
+
+  assert.equal((await attempt(5, "wrong")).status, 429);
+  assert.equal((await attempt(6, adminPassword)).status, 429);
+});
+
+test("the admin preview is sandboxed and only its theme files load without a session", async () => {
+  const owner = await createCustomer("Preview Owner");
+  const brief = { businessName: "Preview Co", industry: "Design", description: "A small studio.", locale: "en" };
+  const created = await request("/api/sites", { method: "POST", cookie: owner.cookie, body: brief });
+  const { site } = (await created.json()) as { site: { id: string } };
+  const content = buildSiteContent(businessBriefSchema.parse(brief));
+  await request(`/api/sites/${site.id}/content`, { method: "PUT", cookie: owner.cookie, body: content });
+
+  const base = `/api/admin/users/${owner.id}/preview`;
+  const page = await request(`${base}/index.html`, { cookie: adminCookie });
+  const policy = page.headers.get("content-security-policy") ?? "";
+
+  assert.equal(page.status, 200);
+  assert.match(policy, /sandbox allow-scripts/);
+  assert.ok(!policy.includes("allow-same-origin"));
+  assert.equal((await request(`${base}/assets/site.css`)).status, 200);
+  assert.equal((await request(`${base}/index.html`)).status, 401);
+  assert.equal((await request(`${base}/assets/..%2Findex.html`)).status, 401);
+  await deleteAllSites(owner.cookie);
 });
 
 test("deactivate signs the user out, refuses sign-in and is logged; activate restores", async () => {

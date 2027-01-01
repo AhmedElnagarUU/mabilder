@@ -1,16 +1,11 @@
 import { requireSession } from "@/features/auth/session";
 import { getSite } from "@/features/site-creation/service";
-import { readGeneratedFile } from "@/features/static-site-generator/read-generated-file";
+import { isThemeFile, readGeneratedFile } from "@/features/static-site-generator/read-generated-file";
 
 export const dynamic = "force-dynamic";
 
 function notFound(): Response {
   return new Response("Not found", { status: 404 });
-}
-
-// A plain file name only: an encoded "../" in a segment must not reach the pages.
-function isThemeFile(file: string[]): boolean {
-  return file.length === 2 && file[0] === "assets" && /^[\w-]+\.(css|js)$/.test(file[1]);
 }
 
 async function ownsSite(request: Request, siteId: string): Promise<boolean> {

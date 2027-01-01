@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       { source: "/preview/:path*", headers: previewHeaders },
       { source: "/api/sites/:siteId/template-preview/:path*", headers: previewHeaders },
+      { source: "/api/admin/users/:id/preview/:path*", headers: previewHeaders },
     ];
   },
   serverExternalPackages: ["mongoose", "@langchain/google-genai"],

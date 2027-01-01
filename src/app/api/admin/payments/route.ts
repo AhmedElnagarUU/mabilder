@@ -5,7 +5,7 @@ import { adminErrorResponse } from "@/features/admin/responses";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

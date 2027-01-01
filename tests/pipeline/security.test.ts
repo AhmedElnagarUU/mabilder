@@ -36,10 +36,18 @@ test("trusted proxies are skipped from the right, by address and by range", () =
   const proxies = ["10.0.0.0/8", "172.16.0.1", "2001:db8::/32"];
 
   assert.equal(clientIp(forwarded("1.1.1.1, 5.5.5.5, 10.2.3.4, 172.16.0.1"), proxies), "5.5.5.5");
-  assert.equal(clientIp(forwarded("2a00::1, 2001:db8::7"), proxies), "2a00::1");
+  assert.equal(clientIp(forwarded("2a00::1, 2001:db8::7"), proxies), "2a00:0:0:0::/64");
   assert.equal(clientIp(forwarded("::ffff:5.5.5.5, ::ffff:10.0.0.1"), proxies), "5.5.5.5");
   assert.equal(clientIp(forwarded("10.0.0.1"), proxies), "unknown");
   assert.equal(clientIp(new Headers(), proxies), "unknown");
+});
+
+test("addresses of one IPv6 network count as one client", () => {
+  const client = clientIp(forwarded("2A00:1450:4001:0830::200e"), []);
+
+  assert.equal(client, "2a00:1450:4001:830::/64");
+  assert.equal(clientIp(forwarded("2a00:1450:4001:830:1:2:3:4"), []), client);
+  assert.notEqual(clientIp(forwarded("2a00:1450:4001:831::200e"), []), client);
 });
 
 test("a body over the limit is refused even without a Content-Length", async () => {

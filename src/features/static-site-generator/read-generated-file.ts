@@ -13,6 +13,12 @@ const contentTypes: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8",
 };
 
+// The css and js of a theme: no customer data. Sandboxed previews load them without cookies.
+// A plain file name only: an encoded "../" in a segment must not reach the pages.
+export function isThemeFile(file: string[]): boolean {
+  return file.length === 2 && file[0] === "assets" && /^[\w-]+\.(css|js)$/.test(file[1]);
+}
+
 export async function readGeneratedFile(
   siteId: string,
   segments: string[],

@@ -9,7 +9,7 @@ export async function POST(
   request: Request,
   context: RouteContext<"/api/admin/feedback/[id]/status">,
 ) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

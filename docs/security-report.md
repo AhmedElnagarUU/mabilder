@@ -4,28 +4,27 @@ Date: 2027-01-01. Scope: the whole repository. Attacks were run against a local 
 
 ## Verdict
 
-**Not ready for production yet.** The customer area is fixed. The admin login still has one high-risk hole (A-1),
-which was not changed because the admin area needs the owner's permission (`CODE_RULES.md` §9).
+The problems found in the customer and admin areas are fixed, except the owner decisions listed below.
 
 Before launch:
 
-1. Approve the admin fixes A-1 to A-4.
-2. Set `TRUSTED_PROXIES` on the server, and make sure the app can only be reached through the proxy.
-3. Make payment screenshots private (O-1).
+1. Set `TRUSTED_PROXIES` on the server, and make sure the app can only be reached through the proxy.
+   Otherwise the login limits can be avoided.
+2. Make payment screenshots private (O-1).
 
 ## Comparison with OWASP
 
 | OWASP 2025 | Result | Detail |
 | --- | --- | --- |
-| A01 Broken access control | Fixed, 1 open | Ownership checks held on every customer route. Fixed F-4, F-5. Open A-3 |
+| A01 Broken access control | Fixed | Ownership checks held on every customer route. Fixed F-4, F-5, A-3 |
 | A02 Security misconfiguration | Fixed, 1 open | F-3. Open O-4 |
 | A03 Software supply chain | Fixed, 1 open | F-1, F-2. Open O-3 |
 | A04 Cryptographic failures | 1 open | No secrets found in git (pattern search). Open O-1 |
 | A05 Injection | Passed | 1,588 hostile text fields over 52 generated pages: no script got through |
 | A06 Insecure design | Fixed, 2 open | F-6, F-7, F-8. Open O-2, O-6 |
-| A07 Authentication failures | Fixed for customers, **open for admin** | F-9, F-10. Open A-1, A-2, O-2 |
+| A07 Authentication failures | Fixed, 1 open | F-9, F-10, A-1, A-2. Open O-2 |
 | A08 Data integrity failures | 1 open | Polar webhook signature is checked. Open O-5 |
-| A09 Logging and alerting | Partly fixed | Failed customer sign-ins are logged. Open A-4. No alerting exists |
+| A09 Logging and alerting | Partly fixed | Failed sign-ins and admin logins are logged (A-4). No alerting exists |
 | A10 Exceptional conditions | Fixed | F-11, F-12 |
 
 ## Fixed
@@ -45,14 +44,16 @@ Before launch:
 | F-11 | Medium | Public endpoint accepted bodies of any size | 16 KB for public forms, 2 MB elsewhere |
 | F-12 | Low | Internal error text (e.g. a missing key name) was sent to the browser | A fixed code is sent |
 
-## Open: admin area (needs permission)
+## Fixed: admin area (approved by the owner)
 
-| # | Risk | Problem | Proposed fix |
+| # | Risk | Problem | Fix |
 | --- | --- | --- | --- |
-| A-1 | **High** | A forged `X-Forwarded-For` avoids the login lockout: 12 of 12 wrong guesses were not blocked, so the password can be guessed without limit | Use the shared `clientIp` and bound the counter |
-| A-2 | Medium | Logout does not cancel the admin token; a stolen one works until it expires (5 hours) | Store and revoke sessions |
-| A-3 | Medium | The admin preview runs customer pages, with third-party scripts, next to the admin session | Sandbox it like the customer preview |
-| A-4 | Medium | Admin logins and failed logins are not logged | Log them |
+| A-1 | High | A forged `X-Forwarded-For` avoided the login lockout, so the password could be guessed without limit | Real client address; an IPv6 network counts as one client; the counter has a maximum size |
+| A-2 | Medium | Logout did not cancel the admin token | Logout ends the session on the server |
+| A-3 | Medium | The admin preview ran customer pages next to the admin session | Sandboxed like the customer preview |
+| A-4 | Medium | Admin logins were not logged | Logins, failed logins and blocked attempts are logged with the IP |
+
+Changing `ADMIN_SESSION_SECRET` still ends every admin session at once. There is no second login factor.
 
 ## Open: owner decisions
 

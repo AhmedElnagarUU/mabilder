@@ -31,3 +31,23 @@ flowchart TD
   UL -- yes --> PUT[Presigned upload URL]
   PUT --> PRF[Payment proof: must be an image this user uploaded, isOwnProofUrl]
 ```
+
+Admin login and sessions (separate from customer accounts):
+
+```mermaid
+flowchart TD
+  L[POST /api/admin/session] --> T{5 failed logins from this client in 15 minutes?}
+  T -- yes --> R429[429 and a log line, even with the right password]
+  T -- no --> C{Email and password match the environment?}
+  C -- no --> R401[401, attempt counted, log line with the IP]
+  C -- yes --> K[Signed cookie for 5 hours, log line with the IP]
+  K --> G[Admin page or API: requireAdminPage / requireAdminApi]
+  G --> V{Signature and expiry valid, and not in admin_signed_out_sessions?}
+  V -- no --> OUT[Login page, or 401]
+  V -- yes --> OK[Served]
+  O[Sign out: DELETE /api/admin/session] --> SO[(admin_signed_out_sessions: removed after the session expiry)]
+  SO --> V
+  OK --> PV[Customer preview: sandboxed in its own origin, no access to the admin session]
+```
+
+The client is the address from `clientIp`; a whole IPv6 /64 network counts as one client.
