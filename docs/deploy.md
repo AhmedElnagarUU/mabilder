@@ -61,6 +61,9 @@ CORS rules, and let the same key read and write it. While it is empty, sellers c
 `BEHIND_CLOUDFLARE=no` when visitors reach the server directly. If the site is behind Cloudflare, leave it empty and let the
 firewall accept ports 80 and 443 only from Cloudflare's addresses. Sign-in and order limits count visitors by this.
 
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` may stay empty while this is a test app: the image then uses the login in `Dockerfile`,
+which is public. Before real sellers use the site, set all three `ADMIN_` values here and take that login out of `Dockerfile`.
+
 Payments (`POLAR_*`, `PRO_PRICE_EGP`) are in `.env.example`. `BETTER_AUTH_URL` is filled in by `compose.yaml`.
 
 In Atlas, under Network Access, allow the address of the server and nothing else. Give BOCHKE a database of its own:

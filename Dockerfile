@@ -30,4 +30,7 @@ USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["node", "server.js"]
+# The admin login of this test app, chosen by the owner to be in the image. A value in .env on the server wins.
+# Without ADMIN_SESSION_SECRET each start makes its own, so a restart signs the admin out.
+ENV TEST_ADMIN_EMAIL=admin@infinity-demo.online TEST_ADMIN_PASSWORD=9WbtXuLaiTYJxi5aTRFA
+CMD ["sh", "-c", "export ADMIN_EMAIL=\"${ADMIN_EMAIL:-$TEST_ADMIN_EMAIL}\" ADMIN_PASSWORD=\"${ADMIN_PASSWORD:-$TEST_ADMIN_PASSWORD}\" ADMIN_SESSION_SECRET=\"${ADMIN_SESSION_SECRET:-$(node -p 'crypto.randomUUID()')}\"; exec node server.js"]
