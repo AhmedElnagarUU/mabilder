@@ -45,6 +45,8 @@ const orderSchema = new Schema(
 orderSchema.index({ storeId: 1, number: 1 }, { unique: true });
 orderSchema.index({ storeId: 1, requestId: 1 }, { unique: true });
 orderSchema.index({ storeId: 1, createdAt: -1 });
+// Counting the new orders, on every dashboard page.
+orderSchema.index({ storeId: 1, status: 1 });
 orderSchema.index({ storeId: 1, visitorHash: 1, createdAt: -1 });
 
 export type OrderDocument = InferSchemaType<typeof orderSchema>;
