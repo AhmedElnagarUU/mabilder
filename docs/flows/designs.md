@@ -2,6 +2,30 @@
 
 The seller changes the look by hand on `/shop/customize`, or their agent designs one: the server checks it, the seller sees it and only then is it used.
 
+## Which look a store has
+
+```mermaid
+flowchart TD
+  A[Seller picks what the store sells] --> B[stylesFor: 4 looks that suit it, the first one chosen]
+  B --> C{Show all looks?}
+  C -->|yes| D[offeredStyles: every look but the retired ones]
+  C -->|no| E[The 4, and the look in use]
+  D --> F[store.style]
+  E --> F
+  F --> G{Own design?}
+  G -->|yes| H[design]
+  G -->|no| I[readyDesigns of the style, read at every build of the page]
+  H --> J[designOf: first screen, product list, letters, colours]
+  I --> J
+  J --> K{First screen shows one product?}
+  K -->|a product can be bought| L[heroProduct]
+  K -->|none| M[Words and the wide photo instead]
+```
+
+- Open stores read `readyDesigns` live. Never change a ready look: add a new one and retire the old one (`retiredStyles`, `retiredHeroes`).
+- Retired looks and first screens keep working for the stores that have them; a new design by an agent with one is refused (`retired_hero`).
+- The box in the `list` products is ticked when the product is in the customer's cart; it is not a control.
+
 ## From question to preview
 
 ```mermaid

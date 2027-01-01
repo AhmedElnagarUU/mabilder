@@ -1,11 +1,11 @@
 // Do the chosen parts fit this shop's products and photos.
 import type { PublicProduct } from "../products/types";
-import type { StoreDesign } from "../stores/design";
+import { productHeroes, retiredHeroes, type StoreDesign } from "../stores/design";
 import type { Issue } from "./types";
 
 export type CheckedProduct = Pick<PublicProduct, "id" | "category" | "photos" | "oldPrice">;
 
-const heroesWithProduct: StoreDesign["hero"][] = ["product", "duo"];
+const heroesWithProduct: StoreDesign["hero"][] = [...productHeroes, "duo"];
 
 export function checkHero(design: StoreDesign, products: Pick<CheckedProduct, "photos">[]): Issue[] {
   if (!heroesWithProduct.includes(design.hero) || products.some((product) => product.photos.length > 0)) {
@@ -16,12 +16,22 @@ export function checkHero(design: StoreDesign, products: Pick<CheckedProduct, "p
   return [{ code: "hero_needs_photo", path: "design.hero", message }];
 }
 
+// For new designs by an agent. A store that already has one of these may keep it.
+export function checkRetiredHero(design: StoreDesign): Issue[] {
+  if (!retiredHeroes.includes(design.hero)) {
+    return [];
+  }
+
+  const message = `The ${design.hero} hero cuts the first screen in two and is no longer offered. Use cover, window, fade or shelf with a good photo, words without one.`;
+  return [{ code: "retired_hero", path: "design.hero", message }];
+}
+
 export function checkGrid(design: StoreDesign, products: unknown[]): Issue[] {
   if (design.grid !== "rail" || products.length >= 4) {
     return [];
   }
 
-  const message = `The rail grid needs at least 4 products; this shop has ${products.length}. Use even, lead or large.`;
+  const message = `The rail grid needs at least 4 products; this shop has ${products.length}. Use even, mosaic or large.`;
   return [{ code: "grid_needs_products", path: "design.grid", message }];
 }
 
@@ -64,9 +74,9 @@ export function checkHeadlineLength(headline: string): Issue[] {
   return headline.length > 45 ? [{ code: "long_headline", path: "headline", message }] : [];
 }
 
-// Every hero but the product one shows the cover, and without one a sample photo of the niche.
+// Most heroes show the cover, and without one a sample photo of the niche.
 export function checkCover(design: StoreDesign, coverUrl: string | null): Issue[] {
-  if (coverUrl || design.hero === "product") {
+  if (coverUrl || design.hero === "words" || productHeroes.includes(design.hero)) {
     return [];
   }
 

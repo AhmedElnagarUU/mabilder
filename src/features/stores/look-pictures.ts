@@ -1,7 +1,7 @@
 // Pictures of real store pages, one for each ready look, with photos close to what the seller sells.
 // scripts/make-look-pictures.ts makes them. Run it again after a change to a ready look.
 import { stylesFor, type StoreCategory } from "./niches";
-import type { StoreLocale, StoreStyle } from "./types";
+import { retiredStyles, type StoreLocale, type StoreStyle } from "./types";
 
 export const pictureFamilies = {
   clothes: ["fashion", "modest", "menswear", "streetwear", "shoes", "bags", "uniforms"],
@@ -20,7 +20,8 @@ export type PictureFamily = keyof typeof pictureFamilies;
 const familyNames = Object.keys(pictureFamilies) as PictureFamily[];
 
 function suits(family: PictureFamily, style: StoreStyle): boolean {
-  return pictureFamilies[family].some((category) => stylesFor(category).includes(style));
+  // A store that still has a retired look sees it with clothes.
+  return retiredStyles.includes(style) ? family === "clothes" : pictureFamilies[family].some((category) => stylesFor(category).includes(style));
 }
 
 export function stylesOfFamily(family: PictureFamily, styles: readonly StoreStyle[]): StoreStyle[] {

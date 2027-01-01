@@ -99,4 +99,44 @@ export const readyDesigns: Record<StoreStyle, ReadyDesign> = {
     flow: browse,
     design: { ...standard, palette: palette("#ffffff", "#1d2b33", "#f08a24", "#e6f1f3"), fonts: "rounded", header: "classic", hero: "split", cards: "framed", corners: "round", categories: "circles", photoRatio: "square" },
   },
+  solo: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#f6f4f1", "#1d2b2a", "#2c5250", "#ebe8e2"), fonts: "clean", header: "centered", hero: "alone", cards: "line", grid: "mosaic", photoRatio: "square" },
+  },
+  shelf: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#ffffff", "#14204a", "#14204a", "#eef0f5"), fonts: "grotesk", header: "centered", hero: "shelf", grid: "ruled", photoRatio: "square" },
+  },
+  window: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#f3efe8", "#3a2412", "#7a3e12", "#e6dccb"), fonts: "literary", header: "overlay", hero: "window", cards: "framed", grid: "rail", corners: "round", photoRatio: "square", categories: "arches" },
+  },
+  gallery: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#2b3a35", "#f1ede2", "#f1ede2", "#3a4b45"), fonts: "didone", header: "centered", hero: "words", grid: "wall" },
+  },
+  fresh: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#b4efe2", "#0d3b3a", "#ff8fc2", "#ffd23e"), fonts: "rounded", header: "overlay", hero: "melt", cards: "blocks", grid: "tiles", corners: "round", photoRatio: "square", categories: "circles" },
+  },
+  festive: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#fff8ee", "#3b1631", "#c4215f", "#fbe7d9"), fonts: "soft", header: "overlay", hero: "hang", cards: "arched", grid: "mosaic", corners: "round", photoRatio: "square", categories: "arches" },
+  },
+  night: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#0e152c", "#efe6d2", "#d9b66f", "#1b2442"), fonts: "fashion", header: "centered", hero: "fade", cards: "line", grid: "stagger" },
+  },
+  poster: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#0b0a12", "#ffffff", "#d6ff3d", "#1a1824"), fonts: "sport", header: "overlay", hero: "poster", cards: "overlay", grid: "tiles", photoRatio: "square" },
+  },
+  trail: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#f4efe4", "#1e2b23", "#e2672a", "#e8e0cf"), fonts: "geometric", header: "overlay", hero: "inset", grid: "list", corners: "round", photoRatio: "square" },
+  },
+  workshop: {
+    flow: goodsFirst,
+    design: { ...standard, palette: palette("#ffffff", "#111111", "#ffc400", "#f6f6f4"), fonts: "condensed", header: "band", hero: "sheet", grid: "rows", photoRatio: "square" },
+  },
 };

@@ -13,7 +13,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 |---|---|---|
 | M0 | PRD, SRS, test plan, release checklist, flows, logo and name | done |
 | M1 | Stores, products, orders, stock, access rules | done |
-| M2 | Storefront: 20 looks, 46 niches (plus "other") with sample photos and texts, cart, checkout, cached pages, subdomains | done |
+| M2 | Storefront: 23 looks (and 7 retired, see M13), 46 niches (plus "other") with sample photos and texts, cart, checkout, cached pages, subdomains | done |
 | M3 | Mobile dashboard at `/shop` | done |
 | M4 | Hosting, stores domain, S3, email | Docker setup and Resend are ready (`docs/deploy.md`, `docs/flows/emails.md`); pushes to `main` send the image to Docker Hub; R2 upload was tried with the real bucket; the server and https are with the owner |
 | M5 | AI text and photos for stores | not started |
@@ -24,6 +24,7 @@ Read `AGENTS.md`, `CODE_RULES.md`, then the docs your task touches:
 | M6 | Remove the website builder | done |
 | M11 | New admin area, approved from pictures by the owner (2026-12-31): bottom menu on phones, Home with what needs the admin, Stores, closing a store, messages to sellers (`docs/flows/admin.md`) | done; not tried on a real iPhone; the new Arabic texts need a native check |
 | M12 | Safer delete, smaller product photo on large screens, photo upload fixes, and more agent tools: photos from links, logo, 50 products at once, small design changes, order search, sales summary (`docs/flows/ai-agents.md`) | done in code; photo upload on the live server and the new tools in the real Claude and ChatGPT apps are unverified; the new Arabic texts need a native check |
+| M13 | New store designs, part 1, approved from pictures by the owner (2027-01-01): 10 new looks with 10 new first screens and 7 new product lists; the 7 looks with a first screen cut in two are no longer offered, stores that have them keep them (`docs/flows/designs.md`) | done; the 20 older looks are unchanged pixel by pixel; tried with photos made dark, tilted and soft on purpose, not with photos of real sellers; not tried on a real iPhone; the new Arabic texts need a native check |
 
 What is tested and what is not: `docs/store/TEST-PLAN.md`.
 

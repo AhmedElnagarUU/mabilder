@@ -72,5 +72,6 @@ export const fontPairs: Record<StoreDesign["fonts"], FontPair> = {
   geometric: pair([outfit, alexandria, plexArabic], ["--f-outfit", "--f-alexandria"], ["--f-outfit", "--f-plex-arabic"], { weight: 500, tracking: -0.025, arabicScale: 0.86 }),
   tech: pair([manrope, readex], ["--f-manrope", "--f-readex"], ["--f-manrope", "--f-readex"], { weight: 600, tracking: -0.035, arabicScale: 0.88 }),
   sport: pair([archivo, cairo], ["--f-archivo", "--f-cairo"], ["--f-archivo", "--f-cairo"], { weight: 800, tracking: -0.02, upper: true, stretch: "112%", scale: 0.92, arabicScale: 0.95 }),
+  condensed: pair([archivo, cairo], ["--f-archivo", "--f-cairo"], ["--f-archivo", "--f-cairo"], { weight: 800, tracking: -0.01, stretch: "75%", scale: 1.1, arabicScale: 0.9 }),
   rounded: pair([rubik], ["--f-rubik", "--f-rubik"], ["--f-rubik", "--f-rubik"], { weight: 600, tracking: -0.02 }),
 };

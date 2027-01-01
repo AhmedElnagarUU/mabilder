@@ -693,6 +693,46 @@
         "name": "Paws",
         "description": "Friendly orange and light blue."
       },
+      "solo": {
+        "name": "Solo",
+        "description": "One product, very large and alone."
+      },
+      "shelf": {
+        "name": "Shelf",
+        "description": "A wide photo with your products right under it."
+      },
+      "window": {
+        "name": "Window",
+        "description": "Your photo fills the screen and products stand at its edge."
+      },
+      "gallery": {
+        "name": "Gallery",
+        "description": "Deep green. Products hang like pictures on a wall."
+      },
+      "fresh": {
+        "name": "Fresh",
+        "description": "Mint with bright colour blocks and very big words."
+      },
+      "festive": {
+        "name": "Festive",
+        "description": "Your photo fades into cream, with arches and round buttons."
+      },
+      "night": {
+        "name": "Night",
+        "description": "Night blue and gold, calm and dark."
+      },
+      "poster": {
+        "name": "Poster",
+        "description": "Black, with giant words across your photo."
+      },
+      "trail": {
+        "name": "Trail",
+        "description": "A big photo, then products in a list."
+      },
+      "workshop": {
+        "name": "Workshop",
+        "description": "Yellow and white, like a page of a tools book."
+      },
       "example": "The pictures show example products. Your store shows your own."
     },
     "create": {
@@ -1062,7 +1102,8 @@
           "geometric": "Modern",
           "tech": "Technical",
           "sport": "Sport",
-          "rounded": "Friendly"
+          "rounded": "Friendly",
+          "condensed": "Narrow"
         }
       },
       "first": {
@@ -1081,7 +1122,17 @@
           "editorial": "Words, then photo",
           "duo": "Two photos",
           "wordmark": "Very large name",
-          "product": "One product"
+          "product": "One product",
+          "alone": "Product alone",
+          "shelf": "Words, wide photo",
+          "window": "Words on photo",
+          "words": "Words only",
+          "melt": "Photo fades in",
+          "hang": "Photo on top",
+          "fade": "Photo fades out",
+          "poster": "Giant words",
+          "inset": "Round photo",
+          "sheet": "Product and price"
         }
       },
       "parts": {
@@ -1381,7 +1432,8 @@
       "categories": "Categories",
       "emptyTitle": "Nothing here yet",
       "emptyText": "Message us to ask what is available.",
-      "emptyAction": "Ask on WhatsApp"
+      "emptyAction": "Ask on WhatsApp",
+      "count": "{count, plural, one {# product} other {# products}}"
     },
     "product": {
       "soldOut": "Sold out",
@@ -1400,7 +1452,8 @@
       "gallery": "Product photos",
       "photo": "{name}, photo {number} of {total}",
       "description": "Details",
-      "more": "You may also like"
+      "more": "You may also like",
+      "inCart": "In your cart"
     },
     "info": {
       "label": "Ordering",

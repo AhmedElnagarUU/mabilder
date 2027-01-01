@@ -5,7 +5,7 @@ import { storeStyles } from "../stores/types";
 import { checkInk, checkMachineLook, checkTwoColors, checkVisibleColors } from "./check-colors";
 import { checkOtherStores } from "./check-others";
 import {
-  checkCover, checkGrid, checkHeadlineLength, checkHero, checkOwnWords, checkSections,
+  checkCover, checkGrid, checkHeadlineLength, checkHero, checkOwnWords, checkRetiredHero, checkSections,
   type CheckedProduct,
 } from "./check-parts";
 import { checkClaims, checkDiscounts, checkShouting, checkWornPhrases, pageTexts } from "./check-texts";
@@ -47,6 +47,7 @@ export function checkDesign(input: CheckInput): { mustFix: Issue[]; warnings: Is
       ...checkMachineLook(design),
       ...checkRecolouredStyle(design),
       ...checkHero(design, products),
+      ...checkRetiredHero(design),
       ...checkGrid(design, products),
       ...checkSections(design, products),
       ...checkOwnWords(design),

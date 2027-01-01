@@ -4,13 +4,21 @@ import { isSafeImageUrl } from "../../shared/html";
 import { isNichePhoto } from "./niches";
 
 export const designFonts = [
-  "fashion", "didone", "literary", "soft", "clean", "grotesk", "geometric", "tech", "sport", "rounded",
+  "fashion", "didone", "literary", "soft", "clean", "grotesk", "geometric", "tech", "sport", "rounded", "condensed",
 ] as const;
-export const designHeaders = ["classic", "centered", "overlay", "boxed"] as const;
-export const designHeroes = ["cover", "split", "card", "editorial", "duo", "wordmark", "product"] as const;
+export const designHeaders = ["classic", "centered", "overlay", "boxed", "band"] as const;
+export const designHeroes = [
+  "cover", "split", "card", "editorial", "duo", "wordmark", "product",
+  "alone", "shelf", "window", "words", "melt", "hang", "fade", "poster", "inset", "sheet",
+] as const;
+// Stores that have one of these keep it. Nobody is offered them any more.
+export const retiredHeroes: readonly (typeof designHeroes)[number][] = ["split", "duo"];
+export const offeredHeroes = designHeroes.filter((hero) => !retiredHeroes.includes(hero));
+// These draw one product instead of the cover photo.
+export const productHeroes: readonly (typeof designHeroes)[number][] = ["product", "alone", "sheet"];
 export const designCategories = ["tiles", "circles", "arches"] as const;
-export const designCards = ["clean", "centered", "framed", "quick", "overlay"] as const;
-export const designGrids = ["even", "lead", "large", "rail"] as const;
+export const designCards = ["clean", "centered", "framed", "quick", "overlay", "line", "arched", "blocks"] as const;
+export const designGrids = ["even", "lead", "large", "rail", "mosaic", "tiles", "ruled", "wall", "stagger", "list", "rows"] as const;
 export const designPhotoRatios = ["tall", "portrait", "square"] as const;
 export const designCorners = ["square", "soft", "round"] as const;
 export const designSpacings = ["compact", "normal", "airy"] as const;

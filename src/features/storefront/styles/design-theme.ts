@@ -44,6 +44,9 @@ export function designStyle(design: StoreDesign): CSSProperties {
     "--s-scale": String(font.scale),
     "--s-scale-arabic": String(font.arabicScale),
     "--s-case": font.upper ? "uppercase" : "none",
+    // How wide a word can be drawn: capitals in a wide face need more room.
+    "--s-fit": font.upper ? "108" : "150",
+    "--s-blend": colors.dark ? "normal" : "multiply",
     "--s-stretch": font.stretch ?? "100%",
     "--s-radius": radius,
     "--s-button-radius": buttonRadius,

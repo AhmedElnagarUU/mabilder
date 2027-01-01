@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { lookPicture } from "../../src/features/stores/look-pictures";
 import { nichePhoto, nicheThumb, stylesFor } from "../../src/features/stores/niches";
 import { readyDesigns } from "../../src/features/stores/ready-designs";
-import { storeCategories, storeLocales, storeStyles } from "../../src/features/stores/types";
+import { retiredHeroes } from "../../src/features/stores/design";
+import { offeredStyles, retiredStyles, storeCategories, storeLocales, storeStyles } from "../../src/features/stores/types";
 import ar from "../../src/messages/ar.json";
 import en from "../../src/messages/en.json";
 
@@ -39,7 +40,7 @@ test("every ready style has a name in both languages", () => {
 });
 
 test("the four looks offered first are clearly different, and one is not on a white page", () => {
-  const coloured = ["noir", "oud", "pulse", "botanica", "pop", "cocoa"];
+  const coloured = ["noir", "pulse", "pop", "gallery", "fresh", "night", "poster"];
 
   for (const category of storeCategories) {
     const styles = stylesFor(category);
@@ -49,6 +50,18 @@ test("the four looks offered first are clearly different, and one is not on a wh
     assert.ok(heroes.size >= 3, `${category}: first screens`);
     assert.ok(styles.some((style) => coloured.includes(style)), `${category}: page colours`);
   }
+});
+
+test("no look with a first screen cut in two is offered", () => {
+  for (const category of storeCategories) {
+    assert.ok(stylesFor(category).every((style) => !retiredStyles.includes(style)), category);
+  }
+
+  for (const style of storeStyles) {
+    assert.equal(retiredHeroes.includes(readyDesigns[style].design.hero), retiredStyles.includes(style), style);
+  }
+
+  assert.ok(offeredStyles.length >= 20);
 });
 
 test("every look has a picture of a real store page for every category, and side by side they differ", () => {

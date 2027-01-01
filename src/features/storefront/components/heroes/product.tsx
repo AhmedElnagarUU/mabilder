@@ -4,16 +4,18 @@ import Link from "next/link";
 import { pageHref } from "../../links";
 import { Photo } from "../photo";
 import { Price } from "../price";
-import { SplitHero } from "./split";
+import { heroProduct } from "./hero-product";
+import { photoHero } from "./photo-hero";
 import type { HeroProps } from "./types";
 
+const ShelfHero = photoHero("shelf");
+
 export async function ProductHero(props: HeroProps) {
-  const { store, products, headline, tagline, base } = props;
-  const featured = store.design?.sections.find((section) => section.type === "featured");
-  const product = products.find((item) => item.id === featured?.productId) ?? products.find((item) => !item.soldOut);
+  const { store, headline, tagline, base } = props;
+  const product = heroProduct(props);
 
   if (!product) {
-    return <SplitHero {...props} />;
+    return <ShelfHero {...props} />;
   }
 
   const t = await getTranslations({ locale: store.locale, namespace: "storefront" });

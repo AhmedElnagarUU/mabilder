@@ -5,7 +5,7 @@ import { getOwnerProducts, hasActiveProducts } from "../../products/service";
 import { stylesFor } from "../../stores/niches";
 import { createStore, getOwnerStore, updateStore } from "../../stores/service";
 import { storeUrl } from "../../stores/store-url";
-import { storeCategories, storeCurrencies, storeLocales, storeStyles, type Store } from "../../stores/types";
+import { storeCategories, storeCurrencies, offeredStyles, storeLocales, type Store } from "../../stores/types";
 import { appUrl } from "../urls";
 import { renameKeys, toCamelCase, toMoney } from "./convert";
 import { refuse, unwrap } from "./failures";
@@ -97,7 +97,7 @@ export const createStoreTool = defineTool({
       locale: z.enum(storeLocales),
       currency: z.enum(storeCurrencies).describe("Cannot be changed later"),
       whatsapp: z.string().describe("Phone number with country code"),
-      style: z.enum(storeStyles).describe("Ready look; take one from get_store's suited_styles for the category"),
+      style: z.enum(offeredStyles).describe("Ready look; take one from get_store's suited_styles for the category"),
     })
     .strict(),
   async run(userId, args) {
@@ -116,7 +116,7 @@ export const updateStoreTool = defineTool({
       name: z.string(),
       category: z.enum(storeCategories).describe("What the shop sells: the closest one, or other"),
       whatsapp: z.string(),
-      style: z.enum(storeStyles).describe("A ready style (suited_styles of get_store fit the category); it replaces a custom design if one is in use"),
+      style: z.enum(offeredStyles).describe("A ready style (suited_styles of get_store fit the category); it replaces a custom design if one is in use"),
       accent: z.string().nullable().describe("Color such as #aa3355, or null for the default"),
       headline: z.string().describe("Up to 90 characters; empty shows the default"),
       tagline: z.string().describe("Up to 200 characters; empty shows the default"),

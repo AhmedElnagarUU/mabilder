@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { stylesFor } from "@/features/stores/niches";
-import { storeStyles, type StoreCategory, type StoreStyle } from "@/features/stores/types";
+import { offeredStyles, type StoreCategory, type StoreStyle } from "@/features/stores/types";
 import { quietButton } from "./styles";
 import { StylePreview } from "./style-preview";
 
@@ -20,12 +20,13 @@ export function StylePicker({
   const t = useTranslations("shop.styles");
   const suited: StoreStyle[] = stylesFor(category);
   const [showAll, setShowAll] = useState(false);
-  const others = storeStyles.filter((style) => !suited.includes(style) && (showAll || style === value));
+  const inUse = suited.includes(value) ? [] : [value];
+  const others = showAll ? offeredStyles.filter((style) => !suited.includes(style) && style !== value) : [];
 
   return (
     <div>
       <div role="group" aria-label={t("label")} className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
-        {[...suited, ...others].map((style) => (
+        {[...suited, ...inUse, ...others].map((style) => (
           <button
             key={style}
             type="button"

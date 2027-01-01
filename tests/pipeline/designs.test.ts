@@ -92,9 +92,13 @@ test("a ready style in other colours is refused", () => {
 });
 
 test("parts must fit the photos and products", () => {
-  for (const hero of ["product", "duo"] as const) {
+  for (const hero of ["product", "alone", "sheet"] as const) {
     refuses("hero_needs_photo", { hero }, { products: [] });
     assert.deepEqual(codes(run({ hero }, { products: products.slice(0, 1) })), []);
+  }
+
+  for (const hero of ["split", "duo"] as const) {
+    refuses("retired_hero", { hero });
   }
 
   refuses("grid_needs_products", { grid: "rail" }, { products: products.slice(0, 3) });
@@ -176,10 +180,10 @@ test("a long headline and a sample cover only warn", () => {
 
 const veryDifferent: Partial<StoreDesign>[] = [
   { fonts: "sport", header: "overlay", hero: "cover", cards: "overlay", grid: "rail", corners: "square" },
-  { fonts: "didone", header: "centered", hero: "split", cards: "centered", grid: "large", palette: { background: "#2b1620", ink: "#f6e7dc", accent: "#e8a0a0", soft: "#3a2230" } },
+  { fonts: "didone", header: "centered", hero: "fade", cards: "centered", grid: "large", palette: { background: "#2b1620", ink: "#f6e7dc", accent: "#e8a0a0", soft: "#3a2230" } },
   { fonts: "geometric", header: "boxed", hero: "card", cards: "quick", grid: "even", corners: "round" },
   { fonts: "tech", header: "classic", hero: "product", cards: "framed", grid: "even", palette: { background: "#f7f8fa", ink: "#0f1420", accent: "#0b6b74", soft: "#e7ebf2" } },
-  { fonts: "literary", header: "centered", hero: "duo", cards: "clean", grid: "lead", spacing: "airy" },
+  { fonts: "literary", header: "centered", hero: "hang", cards: "clean", grid: "lead", spacing: "airy" },
 ];
 
 test("very different good designs and the three examples of the guide pass", () => {

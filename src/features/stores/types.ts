@@ -10,7 +10,11 @@ export const storeCurrencies = ["EGP", "SAR", "AED", "KWD", "USD"] as const;
 export const storeStyles = [
   "atelier", "linen", "studio", "noir", "oud", "pearl", "glow", "botanica", "blush", "nordic", "hearth", "market", "cocoa",
   "roast", "pulse", "circuit", "pop", "bloom", "paper", "paws",
+  "solo", "shelf", "window", "gallery", "fresh", "festive", "night", "poster", "trail", "workshop",
 ] as const;
+// Open stores keep these looks. New stores are not offered them.
+export const retiredStyles: readonly (typeof storeStyles)[number][] = ["linen", "oud", "botanica", "cocoa", "bloom", "paper", "paws"];
+export const offeredStyles = storeStyles.filter((style) => !retiredStyles.includes(style));
 export const storeLocales = ["en", "ar"] as const;
 
 export { storeCategories, type StoreCategory };
