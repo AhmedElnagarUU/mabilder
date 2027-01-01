@@ -15,8 +15,9 @@ const testAdminEnv = {
   PRO_PRICE_EGP: "500",
 };
 
-// Fake values: presigning is a local computation, so the tests never reach S3.
+// Fake values: presigning is a local computation, and tests/api/photos.test.ts answers at this endpoint.
 const testS3Env = {
+  S3_ENDPOINT: "http://127.0.0.1:3101",
   S3_REGION: "us-east-1",
   S3_BUCKET: "test-bucket",
   S3_ACCESS_KEY_ID: "AKIAFAKEFAKEFAKEFAKE",

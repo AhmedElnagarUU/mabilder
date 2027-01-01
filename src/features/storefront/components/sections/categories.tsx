@@ -22,11 +22,12 @@ export async function CategoriesSection({
   }
 
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.sections" });
+  const look = designOf(store).categories;
 
   return (
     <section className="s-wrap s-section x-categories-section">
       <h2 className="s-section-title">{title ?? t("categories")}</h2>
-      <ul className={`x-categories x-categories-${designOf(store).categories}`}>
+      <ul className={`x-categories x-categories-${look}`}>
         {categories.map((category, index) => (
           <li key={category}>
             <a href={`#cat-${index}`}>
@@ -35,6 +36,7 @@ export async function CategoriesSection({
                 alt=""
                 width={900}
                 height={900}
+                sizes={look === "circles" ? "10rem" : "(min-width: 768px) 33vw, 50vw"}
                 className="x-categories-photo"
               />
               <span className="x-categories-name">{category}</span>

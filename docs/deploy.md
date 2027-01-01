@@ -92,6 +92,10 @@ The app listens on `127.0.0.1:3000` only (`APP_PORT` changes the port). The web 
 - add the address it saw at the end of `X-Forwarded-For`: login and order limits count by it (Cloudflare's own are skipped)
 - send `http://` to `https://` for the stores too, and `www` to the main address
 - not buffer responses
+- speak HTTP/2, so that the files of a page come together
+
+The app makes smaller sizes of store photos itself and keeps up to 500 MB of them in the container. A new container makes them
+again when they are first asked for.
 
 A wildcard certificate from Let's Encrypt needs the DNS method, so the web server needs access to your DNS provider.
 
@@ -118,6 +122,7 @@ this: `EMAIL_FROM="Bochke <hello@mail.example.com>"`.
 | Dashboard pages take more than a second | The database is far from the server: choose an Atlas region next to it. |
 | "This store isn't open yet" | The seller has not published the store. |
 | Uploading photos is not available | An `S3_` value is empty. `docker compose logs app` names it: "Photo uploads are off. Empty in the server settings: …". After changing `.env` run `docker compose up -d --no-build`; a plain restart keeps the old values. |
+| Store photos are missing, but open at their own address | The app cannot read the bucket: `docker compose logs app`. Its key needs read access, and the server must reach `S3_PUBLIC_BASE_URL`. |
 | Emails do not arrive | `docker compose logs app`. The domain in `EMAIL_FROM` must be verified in Resend. |
 | Sign-in fails | `NEXT_PUBLIC_APP_URL` must be the exact address in the browser. Build again after a change. |
 | A store shows the app's page | The web server does not pass the `Host` header. |

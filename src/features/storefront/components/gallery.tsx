@@ -14,7 +14,7 @@ export function Gallery({
     <ul aria-label={label} tabIndex={0} className={photos.length > 1 ? "s-gallery" : "s-gallery s-gallery-single"}>
       {photos.map((photo, index) => (
         <li key={`${index}-${photo}`} className="s-gallery-item">
-          <Photo src={photo} alt={photoLabels[index]} eager={index === 0} className="h-full w-full" />
+          <Photo src={photo} alt={photoLabels[index]} eager={index === 0} sizes="(min-width: 768px) 32rem, 100vw" className="h-full w-full" />
           {photos.length > 1 ? (
             <span aria-hidden className="s-gallery-number">
               {index + 1} / {photos.length}

@@ -5,6 +5,7 @@ import type { PublicStore } from "../../stores/types";
 import { whatsappUrl } from "../links";
 import { categoriesOf } from "../categories";
 import { designOf } from "../look";
+import { cardSizes } from "../photo-sizes";
 import { CategoryFilter } from "./category-filter";
 import { ProductCard } from "./product-card";
 
@@ -48,7 +49,7 @@ export async function Catalog({
           items={products.map((product, index) => ({
             id: product.id,
             category: product.category,
-            card: <ProductCard store={store} product={product} grid={grid} eager={index < 2} base={base} />,
+            card: <ProductCard store={store} product={product} grid={grid} eager={index < 2} sizes={cardSizes(grid, index, products.length)} base={base} />,
           }))}
         />
       )}

@@ -26,7 +26,7 @@ export async function FeaturedSection({
     <section className="s-wrap s-section x-featured">
       <h2 className="x-featured-title">{title ?? t("sections.featured")}</h2>
       <Link href={href} className="x-featured-shot">
-        <Photo src={product.photos[0]} alt={product.name} className="x-featured-photo" />
+        <Photo src={product.photos[0]} alt={product.name} sizes="(min-width: 768px) 50vw, 100vw" className="x-featured-photo" />
       </Link>
       <div className="x-featured-text">
         <p className="x-featured-name">{product.name}</p>

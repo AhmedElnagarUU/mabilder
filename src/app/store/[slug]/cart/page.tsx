@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Checkout } from "@/features/storefront/components/checkout";
 import { loadStorefront } from "@/features/storefront/data";
 import { pageMetadata } from "@/features/storefront/metadata";
+import { ownPhotoPath } from "@/features/uploads/own-photo";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
@@ -54,7 +55,7 @@ export default async function CartPage({ params }: Props) {
           id,
           name,
           price,
-          photos: photos.slice(0, 1),
+          photos: photos.slice(0, 1).map((photo) => ownPhotoPath(photo) ?? photo),
           sizes,
           soldOut,
         }))}

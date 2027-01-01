@@ -6,17 +6,18 @@ import type { StoreDesign } from "../../stores/design";
 import type { PublicStore } from "../../stores/types";
 import { discountPercent, pageHref } from "../links";
 import { designOf } from "../look";
+import { cardSizes } from "../photo-sizes";
 import { CartTick } from "./cart-tick";
 import { PlusIcon } from "./icons";
 import { Photo } from "./photo";
 import { Price } from "./price";
 
-type Props = { store: PublicStore; product: PublicProduct; grid?: StoreDesign["grid"]; eager?: boolean; base?: string };
+type Props = { store: PublicStore; product: PublicProduct; grid?: StoreDesign["grid"]; eager?: boolean; sizes?: string; base?: string };
 
 // These grids draw a product in their own way, whatever the design's cards are.
 const gridCards: Partial<Record<StoreDesign["grid"], string>> = { list: "row", rows: "row", wall: "hung" };
 
-export async function ProductCard({ store, product, grid = "even", eager, base }: Props) {
+export async function ProductCard({ store, product, grid = "even", eager, sizes = cardSizes(grid, 1, 2), base }: Props) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.product" });
   const percent = discountPercent(product.price, product.oldPrice);
   const badge = product.soldOut ? t("soldOut") : percent > 0 ? t("off", { percent }) : null;
@@ -28,8 +29,8 @@ export async function ProductCard({ store, product, grid = "even", eager, base }
       <Link href={pageHref(store.slug, base, `/p/${product.id}`)} className="s-card-link">
           {grid === "list" ? <CartTick slug={store.slug} productId={product.id} label={t("inCart")} /> : null}
         <span className="s-card-media">
-          <Photo src={photo} alt={product.name} eager={eager} className="s-card-photo" />
-          {second ? <Photo src={second} alt="" className="s-card-photo s-card-second" /> : null}
+          <Photo src={photo} alt={product.name} eager={eager} sizes={sizes} className="s-card-photo" />
+          {second ? <Photo src={second} alt="" sizes={sizes} className="s-card-photo s-card-second" /> : null}
           {badge ? <span className={`s-badge ${product.soldOut ? "s-badge-sold" : ""}`}>{badge}</span> : null}
         </span>
         <span className="s-card-text">

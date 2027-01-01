@@ -11,7 +11,7 @@ export function StorySection({ section }: { section: Section<"story"> }) {
     <section className={`x-story ${section.photoUrl ? "" : "x-story-words"}`}>
       <div className="s-wrap x-story-inner">
         <h2 className="x-story-title">{section.title}</h2>
-        {section.photoUrl ? <Photo src={section.photoUrl} alt="" className="x-story-photo" /> : null}
+        {section.photoUrl ? <Photo src={section.photoUrl} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="x-story-photo" /> : null}
         <p className="x-story-text">{section.text}</p>
       </div>
     </section>
@@ -44,7 +44,7 @@ export async function GallerySection({ store, section }: { store: PublicStore; s
       <ul className="x-gallery">
         {section.photoUrls.map((url, index) => (
           <li key={`${index}-${url}`}>
-            <Photo src={url} alt="" className="x-gallery-photo" />
+            <Photo src={url} alt="" sizes={`(min-width: 768px) 25vw, ${index % 2 === 0 && index === section.photoUrls.length - 1 ? 100 : 50}vw`} className="x-gallery-photo" />
           </li>
         ))}
       </ul>

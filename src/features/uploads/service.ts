@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { requireAccess } from "../billing/require-access";
 import { getOwnerStore } from "../stores/service";
 import { fetchPhoto, type FetchFailure } from "./fetch-photo";
+import { ownPhotoKey } from "./own-photo";
 import type { PhotoFacts } from "./read-photo";
-import { createUploadUrl, missingS3Settings, readS3Config, storeFile, type S3Config, type UploadUrlSigner } from "./s3";
+import { createUploadUrl, missingS3Settings, readFile, readS3Config, storeFile, type S3Config, type UploadUrlSigner } from "./s3";
 import type { UploadContentType, UploadGrant, UploadRequest, UploadSlotId } from "./types";
 export type UploadResult =
   | ({ ok: true } & UploadGrant)
@@ -122,4 +123,22 @@ export async function savePhotoFromLink(ownerId: string, link: string): Promise<
   await storeFile(key, photo.facts.contentType, photo.file);
 
   return { ok: true, value: { publicUrl: buildPublicUrl(config.publicBaseUrl, key), size: photo.file.length, ...photo.facts } };
+}
+
+// Comes from the storage itself. Without a body the keys may not read there, and the public address is used.
+export type OwnPhoto = { body: ReadableStream | null; contentType: string; publicUrl: string };
+
+export async function openOwnPhoto(storeId: string, file: string): Promise<OwnPhoto | null> {
+  const key = ownPhotoKey(storeId, file);
+  const publicBaseUrl = process.env.S3_PUBLIC_BASE_URL;
+
+  if (!key || !publicBaseUrl) {
+    return null;
+  }
+
+  return {
+    body: await readFile(key).catch(() => null),
+    contentType: file.endsWith(".jpg") ? "image/jpeg" : `image/${file.split(".")[1]}`,
+    publicUrl: buildPublicUrl(publicBaseUrl, key),
+  };
 }

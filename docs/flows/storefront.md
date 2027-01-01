@@ -24,6 +24,32 @@ flowchart LR
 - Code: `src/proxy.ts`, `src/app/store/[slug]/`, `src/features/storefront/`, `src/features/stores/cache.ts`.
 - Without `NEXT_PUBLIC_STORES_DOMAIN` a store lives at `/store/slug` on the app's own address.
 
+## The sizes of a store photo
+
+```mermaid
+flowchart TD
+  A[Photo in a store page: photoSrcSet] --> B{Photo in our own bucket? ownPhotoPath}
+  B -- no, or S3_PUBLIC_BASE_URL is empty --> C[The photo's own address, as it is]
+  B -- yes --> D[srcset: 256, 640 and 1080 wide through /_next/image, and the full photo]
+  D --> E[The browser takes the size its screen needs]
+  E -- full size --> C
+  E -- smaller --> F{"/_next/image: allowed address and width?"}
+  F -- no --> G[400]
+  F -- yes --> H{Made before?}
+  H -- yes --> I[Send it from the disk]
+  H -- no --> J["GET /api/photos/storeId/file: openOwnPhoto"]
+  J -- a name that is no store photo --> K[404]
+  J --> L[(Bucket: readFile)]
+  L -- the keys may not read --> M[Redirect to the photo's public address]
+  L --> N[Make it smaller, keep it in .next/cache/images, send it]
+  M --> N
+```
+
+- The bucket's address is read while the server runs, so the ready Docker image works with any bucket.
+- The widths are in `next.config.ts` and `storefront/photo-sizes.ts`. The saved sizes take 500 MB of disk at most; the ones not used
+  for the longest time go first. A photo above 50 million pixels is sent as it is.
+- `cardSizes` says how wide a product photo is in each product list. Add a new list there.
+
 ## A store design and its preview
 
 ```mermaid

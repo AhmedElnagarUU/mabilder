@@ -1,7 +1,8 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const UPLOAD_URL_EXPIRES_SECONDS = 5 * 60;
+const READ_TIMEOUT_MS = 8_000;
 
 export type S3Config = {
   region: string;
@@ -67,6 +68,21 @@ export async function storeFile(key: string, contentType: string, file: Buffer):
   await createClient(config).send(
     new PutObjectCommand({ Bucket: config.bucket, Key: key, ContentType: contentType, Body: file }),
   );
+}
+
+export async function readFile(key: string): Promise<ReadableStream | null> {
+  const config = readS3Config();
+
+  if (!config) {
+    return null;
+  }
+
+  const { Body } = await createClient(config).send(
+    new GetObjectCommand({ Bucket: config.bucket, Key: key }),
+    { abortSignal: AbortSignal.timeout(READ_TIMEOUT_MS) },
+  );
+
+  return Body?.transformToWebStream() ?? null;
 }
 
 // Signing the content type and length means the browser cannot send a different type or size.

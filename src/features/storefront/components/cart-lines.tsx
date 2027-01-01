@@ -42,7 +42,7 @@ export function CartLines({
         return (
           <li key={key} data-unavailable={unavailable || undefined} className="s-line">
             <Link href={storeHref(slug, `/p/${product.id}`)} className="s-line-photo">
-              <Photo src={product.photos[0]} alt={product.name} width={200} height={260} className="h-full w-full" />
+              <Photo src={product.photos[0]} alt={product.name} width={200} height={260} sizes="6rem" className="h-full w-full" />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="font-display text-lg leading-tight break-words">{product.name}</p>

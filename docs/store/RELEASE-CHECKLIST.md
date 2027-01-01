@@ -63,7 +63,7 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 
 ## Files
 
-- [ ] The photo bucket is created (Cloudflare R2 or Amazon S3) with a key that can write to it.
+- [ ] The photo bucket is created (Cloudflare R2 or Amazon S3) with a key that can read and write.
 - [ ] R2 only: the bucket has a public custom domain, and `S3_PUBLIC_BASE_URL` is that address.
 - [ ] Bucket CORS allows `PUT` from the app origin (`NEXT_PUBLIC_APP_URL`) with header `Content-Type`.
 - [ ] A test photo upload works from the production app.
