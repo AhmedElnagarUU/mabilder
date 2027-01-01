@@ -192,6 +192,7 @@ test("AI-5: an agent runs the store through the tools", async () => {
     "save_design_draft",
     "save_photos_from_links",
     "set_logo",
+    "suggest_looks",
     "update_order_status",
     "update_pixels",
     "update_product",
@@ -230,6 +231,12 @@ test("AI-5: an agent runs the store through the tools", async () => {
 
   const ordered = await postOrder(published.store.slug, orderBody([{ productId, quantity: 2 }], 55_100));
   assert.equal(ordered.status, 201, await ordered.clone().text());
+
+  const looks = await succeed(token, "suggest_looks", { product_photo_plain: true });
+  assert.equal(looks.suggestions.length, 3);
+  assert.equal(looks.warning, undefined);
+  // The test photo cannot be opened, so nothing may be claimed about it.
+  assert.ok(looks.suggestions.every(({ reason }: { reason: string }) => !/plain background/.test(reason)));
 
   const store = await succeed(token, "get_store");
   assert.deepEqual([store.product_count, store.new_order_count, store.plan.state], [1, 1, "trial"]);

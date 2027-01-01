@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import type { Showcase } from "@/features/products/service";
 import { storeUrl } from "@/features/stores/store-url";
 import type { Store } from "@/features/stores/types";
 import { useRouter } from "@/shared/i18n/navigation";
@@ -27,7 +28,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
+export function StoreSettingsForm({ initialStore, showcase }: { initialStore: Store; showcase: Showcase }) {
   const t = useTranslations("shop.settings");
   const common = useTranslations("shop");
   const router = useRouter();
@@ -127,6 +128,7 @@ export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
             designName={store.design?.name ?? null}
             busy={busy}
             onLeaveDesign={leaveDesign}
+            showcase={showcase}
           />
         </Section>
         <Section title={t("details")}>

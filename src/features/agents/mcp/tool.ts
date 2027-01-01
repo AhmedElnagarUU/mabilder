@@ -7,7 +7,7 @@ import type { ToolResult } from "./protocol";
 // A refusal the agent can act on: its message is shown to the agent.
 export class ToolRefusal extends Error {}
 
-type Hints = { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean };
+type Hints = { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
 
 export type Tool = {
   definition: { name: string; description: string; inputSchema: object; annotations: Hints };

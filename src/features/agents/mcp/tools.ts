@@ -3,6 +3,7 @@ import { subscriptionSentence } from "./failures";
 import {
   applyDesignTool, changeDesignTool, getDesignGuideTool, getDesignTool, listDesignDraftsTool, saveDesignDraftTool,
 } from "./design-tools";
+import { suggestLooksTool } from "./look-tools";
 import { removeLogoTool, setLogoTool } from "./logo-tools";
 import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
 import { listOrdersTool, salesSummaryTool, updateOrderStatusTool } from "./order-tools";
@@ -18,6 +19,7 @@ const tools: Tool[] = [
   getStoreTool,
   createStoreTool,
   updateStoreTool,
+  suggestLooksTool,
   listProductsTool,
   addProductTool,
   addProductsTool,
@@ -44,7 +46,7 @@ const tools: Tool[] = [
 const instructions =
   "You manage a seller's online store on BOCHKE. Call get_store first. Never invent facts such as prices, " +
   "stock, discounts or reviews. Ask the seller before deleting, cancelling or publishing. " +
-  "For a small change of the look use get_design and change_design. For a new look, call get_design_guide first and follow it.";
+  "For a small change of the look use get_design and change_design. For a ready look, call suggest_looks and let the seller choose. For a look of their own, call get_design_guide first and follow it.";
 
 function toRefusal(error: unknown): ToolResult {
   if (error instanceof ToolRefusal) {

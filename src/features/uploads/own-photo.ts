@@ -4,6 +4,12 @@ const OWN_KEY = /^stores\/([0-9a-f]{24})\/products\/([0-9a-f-]{36}\.(?:jpg|png|w
 
 export const OWN_PHOTOS = "/api/photos/";
 
+// For a browser, which does not know the bucket's address: it only tries this, and the photo may not be there.
+export function likelyOwnPhotoPath(url: string): string | null {
+  const [, storeId, file] = OWN_KEY.exec(url.split("/").slice(-4).join("/")) ?? [];
+  return storeId ? `${OWN_PHOTOS}${storeId}/${file}` : null;
+}
+
 export function ownPhotoKey(storeId: string, file: string): string | null {
   const key = `stores/${storeId}/products/${file}`;
   return OWN_KEY.test(key) ? key : null;

@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { Showcase } from "@/features/products/service";
 import { Icon } from "@/shared/ui/icon";
 import type { SettingsDraft } from "../settings-draft";
 import { DesignInUse, DesignsLink } from "./design-in-use";
 import { FormField } from "./form-field";
 import { LookTextFields } from "./look-texts";
 import { chipClass } from "./styles";
-import { StylePicker } from "./style-picker";
+import { StoreStylePicker } from "./style-picker";
 
 const accents = ["#b4532a", "#c2185b", "#6d28d9", "#1d4ed8", "#0f766e", "#b8860b"] as const;
 
@@ -17,15 +18,15 @@ export type SectionProps = {
   fieldError: (field: keyof SettingsDraft) => string | undefined;
 };
 
-type DesignProps = { designName: string | null; busy: boolean; onLeaveDesign: () => Promise<void> };
+type DesignProps = { showcase: Showcase; designName: string | null; busy: boolean; onLeaveDesign: () => Promise<void> };
 
-function ReadyStylePickers({ draft, set, fieldError }: SectionProps) {
+function ReadyStylePickers({ draft, set, fieldError, showcase }: SectionProps & Pick<DesignProps, "showcase">) {
   const t = useTranslations("shop.settings");
 
   return (
     <>
       <FormField group label={t("style")}>
-        <StylePicker value={draft.style} category={draft.category} onChange={(style) => set("style", style)} />
+        <StoreStylePicker value={draft.style} category={draft.category} coverUrl={draft.coverUrl} showcase={showcase} onChange={(style) => set("style", style)} />
       </FormField>
 
       <FormField group label={t("accent")} error={fieldError("accent")}>
@@ -54,7 +55,7 @@ function ReadyStylePickers({ draft, set, fieldError }: SectionProps) {
   );
 }
 
-export function LookSettings({ designName, busy, onLeaveDesign, ...props }: SectionProps & DesignProps) {
+export function LookSettings({ designName, busy, onLeaveDesign, showcase, ...props }: SectionProps & DesignProps) {
   const { draft, set, fieldError } = props;
 
   return (
@@ -62,7 +63,7 @@ export function LookSettings({ designName, busy, onLeaveDesign, ...props }: Sect
       {designName ? (
         <DesignInUse name={designName} busy={busy} onLeave={onLeaveDesign} />
       ) : (
-        <ReadyStylePickers {...props} />
+        <ReadyStylePickers {...props} showcase={showcase} />
       )}
       <DesignsLink />
 

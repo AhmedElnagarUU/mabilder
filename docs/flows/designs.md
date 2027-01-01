@@ -26,6 +26,25 @@ flowchart TD
 - Retired looks and first screens keep working for the stores that have them; a new design by an agent with one is refused (`retired_hero`).
 - The box in the `list` products is ticked when the product is in the customer's cart; it is not a control.
 
+## The three best looks
+
+```mermaid
+flowchart TD
+  A[My store, or the agent tool suggest_looks] --> B[getShowcase: number of products, photo of the first that can be bought]
+  B --> C{No product and no main photo?}
+  C -->|yes| C1[No suggestion: the looks of the niche]
+  C -->|no, in the browser| D[measurePhoto: size, and hasPlainBackground from a 64 pixel copy]
+  C -->|no, for an agent| E[fetchPhoto: size only. The agent says if it saw a plain background]
+  D --> F[bestStyles: points for the photos, the niche and many products]
+  E --> F
+  F --> G[3 looks, each with its reason]
+  F -->|main photo under 1000 pixels| H[Message: it may look blurry]
+  G --> I[Seller picks one and saves: PATCH /api/store]
+```
+
+- Only a suggestion: nothing changes by itself, and every other look can still be chosen.
+- A photo on another site can be measured but not read, so its background stays unknown and nothing is said about it.
+
 ## From question to preview
 
 ```mermaid

@@ -733,7 +733,19 @@
         "name": "Workshop",
         "description": "Yellow and white, like a page of a tools book."
       },
-      "example": "The pictures show example products. Your store shows your own."
+      "example": "The pictures show example products. Your store shows your own.",
+      "best": "Best for your store",
+      "bestHint": "Picked from what you sell, your photos and your products. Your look changes only when you choose one and save.",
+      "bestWait": "Looking at your photos…",
+      "smallCover": "Your main photo is small, so it may look blurry. Use one that is at least 1000 pixels on its long side.",
+      "reasons": {
+        "photo": "Shows your main photo big",
+        "plainPhoto": "Your photo melts into the page",
+        "smallPhoto": "Does not stretch your small photo",
+        "samplePhoto": "Comes with a ready photo until you add yours",
+        "product": "One product, big and clear",
+        "products": "Your products come first"
+      }
     },
     "create": {
       "title": "Create your store",

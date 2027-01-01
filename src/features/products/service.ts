@@ -34,6 +34,14 @@ export async function getOwnerProducts(
   return store ? { store, products: await findProducts(store.id) } : null;
 }
 
+// What a look is chosen by: how many products customers see, and the photo of the first they can buy.
+export type Showcase = { count: number; photo: string | null };
+
+export async function getShowcase(storeId: string): Promise<Showcase> {
+  const products = await listPublicProducts(storeId);
+  return { count: products.length, photo: products.find((product) => !product.soldOut)?.photos[0] ?? null };
+}
+
 export async function getOwnerProduct(ownerId: string, productId: string): Promise<Product | null> {
   const store = await getOwnerStore(ownerId);
   return store ? findProduct(store.id, productId) : null;

@@ -76,7 +76,7 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
 
 ## Tools
 
-- Store: `get_store`, `create_store`, `update_store`, `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
+- Store: `get_store`, `create_store`, `update_store`, `suggest_looks` ([designs.md](designs.md)), `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
   `remove_logo`
 - Products: `list_products`, `add_product`, `add_products`, `update_product`, `update_products`, `delete_product`
   (needs the exact name)
