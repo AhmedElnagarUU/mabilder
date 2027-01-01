@@ -13,6 +13,7 @@ export type UploadFailure =
   | "too_large"
   | "uploads_unavailable"
   | "subscription_required"
+  | "upload_limit"
   | "not_stored"
   | "generic";
 
@@ -33,6 +34,10 @@ export function checkFile(file: File): UploadFailure | null {
 function failureOfStatus(status: number): UploadFailure {
   if (status === 503) {
     return "uploads_unavailable";
+  }
+
+  if (status === 429) {
+    return "upload_limit";
   }
 
   return status === 402 ? "subscription_required" : "generic";

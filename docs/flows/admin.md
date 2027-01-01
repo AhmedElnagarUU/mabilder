@@ -60,3 +60,20 @@ flowchart TD
 ```
 
 Deactivated accounts get no messages. Shoppers are not in the admin: they have no account and belong to the seller.
+
+## Sign-in and sessions
+
+```mermaid
+flowchart TD
+    A[POST /api/admin/session] --> B{"5 failures from this visitor in 15 minutes? (visitorIp: an IPv6 /64 is one visitor)"}
+    B -- yes --> B1[429 and a log line, also with the right password]
+    B -- no --> C{Email and password match the environment?}
+    C -- no --> C1[401 and a log line with the address]
+    C -- yes --> D[Signed cookie for 5 hours, log line with the address]
+    D --> E[requireAdminPage / requireAdminApi]
+    E --> F{Signature and time valid, and not in admin_signed_out_sessions?}
+    F -- no --> F1[Sign-in page, or 401]
+    F -- yes --> G[Served]
+    H[Sign out: DELETE /api/admin/session] --> I[(admin_signed_out_sessions, until the session would end)]
+    I --> F
+```

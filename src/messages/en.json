@@ -311,6 +311,7 @@
     "errors": {
       "invalid_type": "Choose a JPG, PNG or WebP image.",
       "too_large": "This photo is too large. Choose one under 25 MB.",
+      "upload_limit": "Too many photos today. Try again tomorrow.",
       "uploads_unavailable": "Photo uploads are not switched on for this website yet. Paste an image link instead, or try again later.",
       "subscription_required": "Your free trial has ended. Subscribe to keep adding photos.",
       "generic": "The photo could not be uploaded. Please try again.",

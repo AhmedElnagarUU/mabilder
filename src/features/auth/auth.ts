@@ -6,7 +6,7 @@ import type { ActivityType } from "@/features/activity/types";
 import { notify } from "@/features/notifications/service";
 import { connectToDatabase } from "@/shared/db/mongoose";
 import { TRUSTED_PROXIES } from "@/shared/visitor-ip";
-import { ACCOUNT_INACTIVE_CODE, isEmailInactive } from "./inactive";
+import { ACCOUNT_INACTIVE_CODE, isEmailInactive, savePasswordReset } from "./inactive";
 import { sendResetEmail } from "./reset-email";
 
 const authActivityTypes: Record<string, ActivityType> = {
@@ -66,6 +66,8 @@ async function createAuth() {
     emailAndPassword: {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
+      // Connected AI agents lose their access too (agents/oauth/service.ts).
+      onPasswordReset: ({ user }) => savePasswordReset(user.id),
       // Not awaited: the time of the answer must not tell whether the account exists.
       sendResetPassword: async ({ user, url, token }) => {
         void sendResetEmail(user.email, url, token);

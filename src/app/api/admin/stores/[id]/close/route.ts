@@ -5,7 +5,7 @@ import { closeStore } from "@/features/admin/stores";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: RouteContext<"/api/admin/stores/[id]/close">) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createUploadUrl, missingS3Settings, readS3Config } from "../../src/features/uploads/s3";
+import { isProofPath, proofKey, proofPath } from "../../src/features/uploads/own-proof";
+import { canKeepProofs, createProofReadUrl, createProofUploadUrl, createUploadUrl, missingS3Settings, readS3Config } from "../../src/features/uploads/s3";
 import { fitInside } from "../../src/features/uploads/shrink-image";
 import { buildPublicUrl, createUploadGrant } from "../../src/features/uploads/service";
 import { checkFile } from "../../src/features/uploads/upload-file";
@@ -37,7 +38,6 @@ test("CODE_RULES §7: key is stores/{storeId}/{slotId}/{uuid}.{ext} and the publ
       signed.push(`${key}|${contentType}|${size}`);
       return "https://signed.example.com/put";
     },
-    "user-1",
     "store-1",
   );
 
@@ -86,6 +86,34 @@ test("U1: with S3_ENDPOINT the upload goes to that storage (Cloudflare R2), not 
   } finally {
     delete process.env.S3_ENDPOINT;
   }
+});
+
+test("payment screenshots go to the private bucket, and are off without one", async () => {
+  const key = proofKey("user-1", "0b0e7c1e-1111-4222-8333-444455556666.png") ?? "";
+  delete process.env.S3_PRIVATE_BUCKET;
+  assert.equal(canKeepProofs(), false);
+  process.env.S3_PRIVATE_BUCKET = process.env.S3_BUCKET;
+  assert.equal(canKeepProofs(), false);
+
+  process.env.S3_PRIVATE_BUCKET = "private-bucket";
+  const put = new URL(await createProofUploadUrl(key, "image/png", 10));
+  const read = new URL((await createProofReadUrl(key)) ?? "");
+
+  for (const url of [put, read]) {
+    assert.ok(url.host.startsWith("private-bucket."));
+    assert.equal(url.pathname, `/${key}`);
+  }
+
+  assert.equal(read.searchParams.get("X-Amz-Expires"), "60");
+});
+
+test("a screenshot address holds only a plain file name", () => {
+  const file = "0b0e7c1e-1111-4222-8333-444455556666.webp";
+
+  assert.ok(isProofPath(proofPath(`users/u/payments/${file}`)));
+  assert.ok(!isProofPath(`/api/billing/payments/proofs/../${file}`));
+  assert.ok(!isProofPath(`https://cdn.example.com/users/u/payments/${file}`));
+  assert.equal(proofKey("u", `../../x/${file}`), null);
 });
 
 test("U2: photos shrink to the longest side, keep their shape and never grow", () => {

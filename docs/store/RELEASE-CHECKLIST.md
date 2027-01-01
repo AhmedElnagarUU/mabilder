@@ -45,6 +45,8 @@ Use with `docs/store/TEST-PLAN.md` and `docs/store/SRS.md`. Tick each item when 
 | `S3_ACCESS_KEY_ID` | S3 access key | For photo uploads |
 | `S3_SECRET_ACCESS_KEY` | S3 secret key | For photo uploads |
 | `S3_PUBLIC_BASE_URL` | Public address of uploaded photos | For photo uploads |
+| `S3_PRIVATE_BUCKET` | Second bucket for payment screenshots, with no public address | For payment screenshots |
+| `BEHIND_CLOUDFLARE` | `no` when the site is not behind Cloudflare | Without Cloudflare |
 | `INQUIRY_HASH_SECRET` | Secret for hashing visitor data | Advised; falls back to `BETTER_AUTH_SECRET` |
 | `EMAIL_TRANSPORT` | `resend` sends real emails; `none` sends nothing | For emails |
 | `RESEND_API_KEY` | Resend key | For emails |

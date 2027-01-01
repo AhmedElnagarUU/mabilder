@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isUserInactive } from "../../auth/inactive";
+import { isAccessEnded } from "../../auth/inactive";
 import { authorizeRequestSchema, type CodeGrant, type RefreshGrant, type RegisterClientInput } from "../types";
 import { appUrl, mcpUrl } from "../urls";
 import { addToRedirectUri, isAllowedRedirectUri, matchesRegisteredUri, returnHost } from "./redirect-uri";
@@ -152,7 +152,7 @@ export async function exchangeCode(grant: CodeGrant): Promise<TokenResult> {
     codeChallenge: hashSecret(grant.code_verifier),
   });
 
-  if (!code || (await isUserInactive(code.userId))) {
+  if (!code || (await isAccessEnded(code.userId, code.createdAt))) {
     return invalidGrant;
   }
 
@@ -169,15 +169,15 @@ export async function exchangeCode(grant: CodeGrant): Promise<TokenResult> {
 
 export async function refreshTokens(grant: RefreshGrant): Promise<TokenResult> {
   const oldHash = hashSecret(grant.refresh_token);
-  const userId = await findRefreshOwner(oldHash, grant.client_id);
+  const owner = await findRefreshOwner(oldHash, grant.client_id);
 
-  if (userId && (await isUserInactive(userId))) {
+  if (owner && (await isAccessEnded(owner.userId, owner.createdAt))) {
     return invalidGrant;
   }
 
   const { tokens, fields } = createTokens();
 
-  if (userId && (await rotateConnection(oldHash, grant.client_id, fields))) {
+  if (owner && (await rotateConnection(oldHash, grant.client_id, fields))) {
     return { ok: true, tokens };
   }
 
@@ -189,7 +189,7 @@ export async function refreshTokens(grant: RefreshGrant): Promise<TokenResult> {
 export async function findUserByToken(accessToken: string): Promise<string | null> {
   const connection = await findUserByAccessHash(hashSecret(accessToken));
 
-  if (!connection || (await isUserInactive(connection.userId))) {
+  if (!connection || (await isAccessEnded(connection.userId, connection.createdAt))) {
     return null;
   }
 

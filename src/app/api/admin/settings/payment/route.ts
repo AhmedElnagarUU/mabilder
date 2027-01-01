@@ -5,7 +5,7 @@ import { getPaymentSettings, updatePaymentSettings } from "@/features/billing/se
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;

@@ -34,6 +34,10 @@ export async function POST(request: Request) {
       return Response.json({ error: "Store not found.", code: "store_not_found" }, { status: 404 });
     }
 
+    if (result.code === "upload_limit") {
+      return Response.json({ error: "Too many uploads today.", code: "upload_limit" }, { status: 429 });
+    }
+
     return Response.json(
       { error: "Uploads are not available.", code: "uploads_unavailable" },
       { status: 503 },

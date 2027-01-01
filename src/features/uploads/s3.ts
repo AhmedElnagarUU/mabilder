@@ -2,6 +2,7 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const UPLOAD_URL_EXPIRES_SECONDS = 5 * 60;
+const READ_URL_EXPIRES_SECONDS = 60;
 const READ_TIMEOUT_MS = 8_000;
 
 export type S3Config = {
@@ -85,10 +86,20 @@ export async function readFile(key: string): Promise<ReadableStream | null> {
   return Body?.transformToWebStream() ?? null;
 }
 
-// Signing the content type and length means the browser cannot send a different type or size.
-export const createUploadUrl: UploadUrlSigner = async (key, contentType, size) => {
+// Payment screenshots: a second bucket without a public address. null means they cannot be kept.
+function readPrivateConfig(): S3Config | null {
   const config = readS3Config();
+  const bucket = process.env.S3_PRIVATE_BUCKET;
 
+  return config && bucket && bucket !== config.bucket ? { ...config, bucket } : null;
+}
+
+export function canKeepProofs(): boolean {
+  return readPrivateConfig() !== null;
+}
+
+// Signing the content type and length means the browser cannot send a different type or size.
+async function signUpload(config: S3Config | null, key: string, contentType: string, size: number): Promise<string> {
   if (!config) {
     throw new Error("S3 is not configured.");
   }
@@ -104,4 +115,17 @@ export const createUploadUrl: UploadUrlSigner = async (key, contentType, size) =
     expiresIn: UPLOAD_URL_EXPIRES_SECONDS,
     signableHeaders: new Set(["content-type", "content-length"]),
   });
-};
+}
+
+export const createUploadUrl: UploadUrlSigner = (key, contentType, size) => signUpload(readS3Config(), key, contentType, size);
+
+export const createProofUploadUrl: UploadUrlSigner = (key, contentType, size) => signUpload(readPrivateConfig(), key, contentType, size);
+
+// Opens one screenshot for a short time.
+export async function createProofReadUrl(key: string): Promise<string | null> {
+  const config = readPrivateConfig();
+
+  return config
+    ? getSignedUrl(createClient(config), new GetObjectCommand({ Bucket: config.bucket, Key: key }), { expiresIn: READ_URL_EXPIRES_SECONDS })
+    : null;
+}

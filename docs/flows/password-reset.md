@@ -17,5 +17,6 @@ flowchart TD
   C -- used, wrong or old token --> X[invalid_link, ask for a new one]
   C -- shorter than 8 --> Y[password_too_short]
   C --> D[Password saved, every session of the account ended]
-  D --> S
+  D --> Z[savePasswordReset: connected AI agents and waiting codes stop working]
+  Z --> S
 ```

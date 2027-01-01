@@ -10,7 +10,7 @@ import { PAYMENT_METHODS, type PaymentMethod } from "../payments/types";
 
 const errorCodes = new Set(["invalid_request", "payment_pending", "payments_unavailable", "unauthorized"]);
 
-export function WalletPaymentForm({ priceEgp }: { priceEgp: number }) {
+export function WalletPaymentForm({ priceEgp, canSendProof }: { priceEgp: number; canSendProof: boolean }) {
   const t = useTranslations("billing.wallet");
   const router = useRouter();
   const [method, setMethod] = useState<PaymentMethod>("vodafone_cash");
@@ -81,28 +81,30 @@ export function WalletPaymentForm({ priceEgp }: { priceEgp: number }) {
         onChange={setReference}
         placeholder={t("referencePlaceholder")}
       />
-      <div>
-        <span className={labelClass}>{t("screenshot")}</span>
-        {proofImageUrl ? (
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={proofImageUrl}
-              alt={t("screenshotAlt")}
-              className="h-16 w-16 rounded-lg border border-line object-cover"
-            />
-            <button
-              type="button"
-              onClick={() => setProofImageUrl("")}
-              className={buttonClass("secondary", "sm")}
-            >
-              {t("screenshotRemove")}
-            </button>
-          </div>
-        ) : (
-          <ImageUploadButton slotId="payments" onUploaded={setProofImageUrl} />
-        )}
-      </div>
+      {canSendProof ? (
+        <div>
+          <span className={labelClass}>{t("screenshot")}</span>
+          {proofImageUrl ? (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={proofImageUrl}
+                alt={t("screenshotAlt")}
+                className="h-16 w-16 rounded-lg border border-line object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setProofImageUrl("")}
+                className={buttonClass("secondary", "sm")}
+              >
+                {t("screenshotRemove")}
+              </button>
+            </div>
+          ) : (
+            <ImageUploadButton slotId="payments" onUploaded={setProofImageUrl} />
+          )}
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className={buttonClass("primary", "md")}>
           {busy ? t("sending") : t("submit")}

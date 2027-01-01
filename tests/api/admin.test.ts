@@ -170,10 +170,38 @@ test("a customer session gives no admin access", async () => {
   assert.ok(page.headers.get("location")?.endsWith("/en/admin/login"));
 });
 
-test("logout clears the admin cookie", async () => {
-  const response = await request("/api/admin/session", { method: "DELETE", cookie: adminCookie });
+test("logout clears the cookie and ends that session on the server, but no other", async () => {
+  const copied = `admin_session=${signAdminSession(sessionSecret, Date.now() + 60 * 60 * 1000)}`;
+  const upperCase = copied.replace(/\.(.+)$/, (signature) => signature.toUpperCase());
+  assert.equal((await request("/api/admin/users", { cookie: copied })).status, 200);
+
+  const response = await request("/api/admin/session", { method: "DELETE", cookie: copied });
   assert.equal(response.status, 200);
   assert.ok(response.headers.getSetCookie()[0].includes("Max-Age=0"));
+
+  for (const cookie of [copied, upperCase]) {
+    assert.equal((await request("/api/admin/users", { cookie })).status, 401);
+  }
+
+  const page = await request("/en/admin", { cookie: copied });
+  assert.ok(page.headers.get("location")?.endsWith("/en/admin/login"));
+  assert.equal((await request("/api/admin/users", { cookie: adminCookie })).status, 200);
+});
+
+test("the login lockout counts a whole IPv6 network, and holds for the right password too", async () => {
+  const attempt = (count: number, password: string) =>
+    request("/api/admin/session", {
+      method: "POST",
+      body: { email: adminEmail, password },
+      headers: { "x-forwarded-for": `9.9.9.${count}, 2001:db8:77:1::${count + 1}` },
+    });
+
+  for (let count = 0; count < 5; count += 1) {
+    assert.equal((await attempt(count, "wrong")).status, 401);
+  }
+
+  assert.equal((await attempt(5, "wrong")).status, 429);
+  assert.equal((await attempt(6, adminPassword)).status, 429);
 });
 
 test("deactivate signs the user out, refuses sign-in and is logged; activate restores", async () => {

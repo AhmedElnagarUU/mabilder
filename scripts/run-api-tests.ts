@@ -20,6 +20,7 @@ const testS3Env = {
   S3_ENDPOINT: "http://127.0.0.1:3101",
   S3_REGION: "us-east-1",
   S3_BUCKET: "test-bucket",
+  S3_PRIVATE_BUCKET: "test-private",
   S3_ACCESS_KEY_ID: "AKIAFAKEFAKEFAKEFAKE",
   S3_SECRET_ACCESS_KEY: "fake-secret-fake-secret-fake-secret-0000",
   S3_PUBLIC_BASE_URL: "https://uploads.test.local",

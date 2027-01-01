@@ -58,9 +58,9 @@ export async function insertCode(code: NewCode): Promise<void> {
 }
 
 // One operation, so a code works once, and a request that does not match leaves it unused.
-export async function takeCode(match: CodeMatch): Promise<CodeDocument | null> {
+export async function takeCode(match: CodeMatch): Promise<(CodeDocument & { createdAt: Date }) | null> {
   await connectToDatabase();
-  return AgentCodeModel.findOneAndDelete({ ...match, expiresAt: { $gt: new Date() } }).lean();
+  return AgentCodeModel.findOneAndDelete({ ...match, expiresAt: { $gt: new Date() } }).lean<CodeDocument & { createdAt: Date }>();
 }
 
 export async function insertConnection(connection: NewConnection): Promise<void> {
@@ -69,10 +69,10 @@ export async function insertConnection(connection: NewConnection): Promise<void>
   await AgentConnectionModel.create(connection);
 }
 
-export async function findConnections(userId: string): Promise<AgentConnection[]> {
+export async function findConnections(userId: string, connectedAfter: Date): Promise<AgentConnection[]> {
   await connectToDatabase();
 
-  const documents = (await AgentConnectionModel.find({ userId, expiresAt: { $gt: new Date() } })
+  const documents = (await AgentConnectionModel.find({ userId, createdAt: { $gt: connectedAfter }, expiresAt: { $gt: new Date() } })
     .sort({ createdAt: -1, _id: -1 })
     .lean()) as unknown as LeanConnection[];
 
@@ -90,16 +90,16 @@ export async function deleteConnection(userId: string, id: string): Promise<bool
 
 export async function findUserByAccessHash(
   accessHash: string,
-): Promise<{ id: string; userId: string } | null> {
+): Promise<{ id: string; userId: string; createdAt: Date } | null> {
   await connectToDatabase();
   const now = new Date();
   const found = await AgentConnectionModel.findOne({
     accessHash,
     accessExpiresAt: { $gt: now },
     expiresAt: { $gt: now },
-  }).lean();
+  }).lean<LeanConnection>();
 
-  return found ? { id: found._id.toString(), userId: found.userId } : null;
+  return found ? { id: found._id.toString(), userId: found.userId, createdAt: found.createdAt } : null;
 }
 
 export async function markUsed(id: string, notAfter: Date): Promise<void> {
@@ -109,15 +109,15 @@ export async function markUsed(id: string, notAfter: Date): Promise<void> {
   );
 }
 
-export async function findRefreshOwner(refreshHash: string, clientId: string): Promise<string | null> {
+export async function findRefreshOwner(refreshHash: string, clientId: string): Promise<{ userId: string; createdAt: Date } | null> {
   await connectToDatabase();
   const found = await AgentConnectionModel.findOne({
     refreshHash,
     clientId,
     expiresAt: { $gt: new Date() },
-  }).lean();
+  }).lean<LeanConnection>();
 
-  return found?.userId ?? null;
+  return found ? { userId: found.userId, createdAt: found.createdAt } : null;
 }
 
 export async function rotateConnection(

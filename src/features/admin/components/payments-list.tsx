@@ -20,6 +20,7 @@ const tabs: Record<PaymentStatus, { label: string; empty: string }> = {
 };
 
 function PaymentCard({ payment, expectedPrice }: { payment: AdminPaymentRow; expectedPrice: number | null }) {
+  const proofHref = `/api/admin/payments/${payment.id}/proof`;
   const wrongAmount = expectedPrice !== null && payment.amount !== expectedPrice;
 
   return (
@@ -43,10 +44,10 @@ function PaymentCard({ payment, expectedPrice }: { payment: AdminPaymentRow; exp
 
       {payment.status === "pending" ? (
         payment.proofImageUrl ? (
-          <a href={payment.proofImageUrl} target="_blank" rel="noopener" aria-label="See the screenshot large">
-            {/* eslint-disable-next-line @next/next/no-img-element -- the seller's own upload, from the photo storage */}
+          <a href={proofHref} target="_blank" rel="noopener" aria-label="See the screenshot large">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the seller's own upload, from the private storage */}
             <img
-              src={payment.proofImageUrl}
+              src={proofHref}
               alt="Payment screenshot"
               loading="lazy"
               className="h-56 w-full rounded-xl border border-line bg-black/40 object-contain"
@@ -74,7 +75,7 @@ function PaymentCard({ payment, expectedPrice }: { payment: AdminPaymentRow; exp
           <PaymentActions paymentId={payment.id} />
         </div>
       ) : payment.proofImageUrl ? (
-        <a href={payment.proofImageUrl} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm text-accent hover:underline">
+        <a href={proofHref} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm text-accent hover:underline">
           See the screenshot
         </a>
       ) : null}

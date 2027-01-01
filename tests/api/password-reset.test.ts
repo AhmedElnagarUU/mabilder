@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { connectToDatabase, disconnectFromDatabase } from "../../src/shared/db/mongoose";
+import { listConnections } from "../../src/features/agents/connections";
+import { codeForm, connect, getCode, mcp, postToken, register } from "./agent-client";
 import { request } from "./client";
+import { createOwner } from "./store-fixtures";
 
 after(disconnectFromDatabase);
 
@@ -53,4 +56,29 @@ test("behind Cloudflare, one visitor's attempts do not block another", async () 
 
   assert.equal((await signIn("198.51.100.40")).status, 429);
   assert.equal((await signIn("198.51.100.41")).status, 401);
+});
+
+test("a connected AI agent loses its access with the old password, and a new one can connect", async () => {
+  const owner = await createOwner("Reset Agent");
+  const agent = await connect(owner);
+  const ping = { jsonrpc: "2.0", id: 1, method: "ping" };
+  const visitor = { "x-forwarded-for": "198.51.100.60" };
+  assert.equal((await mcp(agent.access_token, ping)).status, 200);
+
+  const pending = await register();
+  const waiting = await getCode(owner, pending);
+  const { user } = (await (await request("/api/auth/get-session", { cookie: owner.cookie })).json()) as { user: { email: string } };
+  await post("/request-password-reset", { email: user.email, redirectTo: "/en/reset-password" }, visitor);
+  const done = await post("/reset-password", { newPassword: "new-password-9", token: await readToken() }, visitor);
+  assert.equal(done.status, 200);
+
+  assert.equal((await mcp(agent.access_token, ping)).status, 401);
+  const refresh = { grant_type: "refresh_token", refresh_token: agent.refresh_token, client_id: agent.clientId };
+  assert.equal((await postToken(refresh)).status, 400);
+  assert.equal((await postToken(codeForm(pending, waiting.code, waiting.verifier))).status, 400);
+  assert.deepEqual(await listConnections(owner.id), []);
+
+  const signedIn = await post("/sign-in/email", { email: user.email, password: "new-password-9" }, visitor);
+  const cookie = signedIn.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+  assert.equal((await mcp((await connect({ ...owner, cookie })).access_token, ping)).status, 200);
 });

@@ -1,6 +1,7 @@
 import {
   approvePayment,
   listPayments,
+  openPaymentProof,
   rejectPayment,
 } from "../billing/payments/service";
 import type { ReviewPaymentResult } from "../billing/payments/types";
@@ -20,6 +21,10 @@ export async function listAdminPayments(queryInput: unknown): Promise<AdminPayme
     })),
     expectedPriceEgp: getProPriceEgp(),
   };
+}
+
+export function openUserPaymentProof(paymentId: string): Promise<string | null> {
+  return openPaymentProof(paymentId);
 }
 
 export function approveUserPayment(paymentId: string, input: unknown): Promise<ReviewPaymentResult> {

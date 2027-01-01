@@ -26,6 +26,7 @@ const failureSentence = {
   too_many_changes:
     "This changes more than 3 parts of the design. For a new look call get_design_guide, then save_design_draft.",
   uploads_unavailable: "Photo uploads are not available. Ask the seller for a public photo address.",
+  upload_limit: "Too many photos were uploaded today. Try again tomorrow.",
 } as const;
 
 export function subscriptionSentence(): string {

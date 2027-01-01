@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isProofPath } from "../../uploads/own-proof";
 
 export const PAYMENT_METHODS = ["vodafone_cash", "instapay", "other_wallet"] as const;
 export const PAYMENT_STATUSES = ["pending", "approved", "rejected"] as const;
@@ -12,17 +13,12 @@ const egyptianMobile = z
   .transform((value) => value.replace(/[\s-]/g, ""))
   .pipe(z.string().regex(/^01\d{9}$/));
 
-function isOwnImageUrl(url: string): boolean {
-  const base = process.env.S3_PUBLIC_BASE_URL?.trim().replace(/\/+$/, "");
-  return Boolean(base) && url.startsWith(`${base}/`);
-}
-
 // The amount is never read from the client: the server stores the Pro price itself.
 export const submitPaymentSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   senderPhone: egyptianMobile,
   reference: z.string().trim().max(100).optional(),
-  proofImageUrl: z.string().max(500).refine(isOwnImageUrl).optional(),
+  proofImageUrl: z.string().max(500).refine(isProofPath).optional(),
 });
 
 export type SubmitPaymentInput = z.output<typeof submitPaymentSchema>;

@@ -12,23 +12,24 @@ export function signAdminSession(secret: string, expiresAtMs: number): string {
   return `${expiry}.${sign(secret, expiry).toString("hex")}`;
 }
 
+// Returns the expiry in ms of a valid token, or null.
 export function verifyAdminSession(
   token: string,
   secret: string,
   nowMs: number,
-): boolean {
+): number | null {
   const [expiry, signature, ...rest] = token.split(".");
 
   if (!expiry || !signature || rest.length > 0 || !/^\d+$/.test(expiry)) {
-    return false;
+    return null;
   }
 
   const given = Buffer.from(signature, "hex");
   const expected = sign(secret, expiry);
 
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
-    return false;
+    return null;
   }
 
-  return Number(expiry) > nowMs;
+  return Number(expiry) > nowMs ? Number(expiry) : null;
 }

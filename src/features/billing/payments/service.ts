@@ -1,5 +1,7 @@
 import { recordActivity } from "../../activity/service";
 import { notify, notifyAdmins } from "../../notifications/service";
+import { isProofPath } from "../../uploads/own-proof";
+import { openProof } from "../../uploads/service";
 import { addPaidMonth } from "../manual-plan";
 import { getProPriceEgp } from "../settings/service";
 import {
@@ -104,6 +106,18 @@ async function resultOfMissedClaim(
   }
 
   return existing.status === wanted ? "unchanged" : "conflict";
+}
+
+// Where the screenshot can be opened now. Payments from before the private bucket hold a full address.
+export async function openPaymentProof(paymentId: string): Promise<string | null> {
+  const payment = await findPaymentById(paymentId);
+  const proof = payment?.proofImageUrl;
+
+  if (!payment || !proof) {
+    return null;
+  }
+
+  return isProofPath(proof) ? openProof(payment.userId, proof.split("/").at(-1) ?? "") : proof;
 }
 
 function formatPaidUntil(date: Date): string {

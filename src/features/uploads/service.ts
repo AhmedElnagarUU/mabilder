@@ -3,12 +3,26 @@ import { requireAccess } from "../billing/require-access";
 import { getOwnerStore } from "../stores/service";
 import { fetchPhoto, type FetchFailure } from "./fetch-photo";
 import { ownPhotoKey } from "./own-photo";
+import { proofKey, proofPath } from "./own-proof";
 import type { PhotoFacts } from "./read-photo";
-import { createUploadUrl, missingS3Settings, readFile, readS3Config, storeFile, type S3Config, type UploadUrlSigner } from "./s3";
-import type { UploadContentType, UploadGrant, UploadRequest, UploadSlotId } from "./types";
+import { takeUpload } from "./repository";
+import {
+  canKeepProofs,
+  createProofReadUrl,
+  createProofUploadUrl,
+  createUploadUrl,
+  missingS3Settings,
+  readFile,
+  readS3Config,
+  storeFile,
+  type S3Config,
+  type UploadUrlSigner,
+} from "./s3";
+import { DAILY_UPLOAD_LIMITS, type UploadContentType, type UploadGrant, type UploadRequest, type UploadSlotId } from "./types";
+
 export type UploadResult =
   | ({ ok: true } & UploadGrant)
-  | { ok: false; code: "store_not_found" | "uploads_unavailable" };
+  | { ok: false; code: "store_not_found" | "uploads_unavailable" | "upload_limit" };
 
 const extensionByContentType: Record<UploadContentType, string> = {
   "image/jpeg": "jpg",
@@ -28,19 +42,13 @@ export function buildPublicUrl(publicBaseUrl: string, key: string): string {
   return `${publicBaseUrl.replace(/\/+$/, "")}/${key}`;
 }
 
-function toOwnerPath(request: UploadRequest, userId: string, storeId: string): string {
-  return request.slotId === "payments" ? `users/${userId}` : `stores/${storeId}`;
-}
-
 export async function createUploadGrant(
   request: UploadRequest,
   publicBaseUrl: string,
   signUrl: UploadUrlSigner = createUploadUrl,
-  userId = "",
   storeId = "",
 ): Promise<UploadGrant> {
-  const ownerPath = toOwnerPath(request, userId, storeId);
-  const key = buildUploadKey(ownerPath, request.slotId, request.contentType);
+  const key = buildUploadKey(`stores/${storeId}`, request.slotId, request.contentType);
 
   return {
     uploadUrl: await signUrl(key, request.contentType, request.size),
@@ -70,17 +78,38 @@ function requireConfig(): S3Config | null {
   return config;
 }
 
+// A payment screenshot shows a name and a phone number, so it goes to the private bucket.
+async function requestProofUpload(userId: string, request: UploadRequest): Promise<UploadResult> {
+  if (!canKeepProofs()) {
+    console.error("Payment screenshots are off. S3_PRIVATE_BUCKET is empty or the same as S3_BUCKET, or another S3_ setting is empty.");
+    return { ok: false, code: "uploads_unavailable" };
+  }
+
+  if (!(await takeUpload(userId, "payments", DAILY_UPLOAD_LIMITS.payments))) {
+    return { ok: false, code: "upload_limit" };
+  }
+
+  const key = buildUploadKey(`users/${userId}`, "payments", request.contentType);
+  const uploadUrl = await createProofUploadUrl(key, request.contentType, request.size);
+
+  return { ok: true, uploadUrl, publicUrl: proofPath(key) };
+}
+
+// A link that opens the screenshot for a minute, or null. The caller checks who may see it.
+export async function openProof(userId: string, file: string): Promise<string | null> {
+  const key = proofKey(userId, file);
+  return key ? createProofReadUrl(key) : null;
+}
+
 export async function requestUpload(ownerId: string, request: UploadRequest): Promise<UploadResult> {
-  let storeId = "";
+  if (request.slotId === "payments") {
+    return requestProofUpload(ownerId, request);
+  }
 
-  if (request.slotId === "products") {
-    const found = await findUploadStoreId(ownerId);
+  const storeId = await findUploadStoreId(ownerId);
 
-    if (!found) {
-      return { ok: false, code: "store_not_found" };
-    }
-
-    storeId = found;
+  if (!storeId) {
+    return { ok: false, code: "store_not_found" };
   }
 
   const config = requireConfig();
@@ -89,7 +118,11 @@ export async function requestUpload(ownerId: string, request: UploadRequest): Pr
     return { ok: false, code: "uploads_unavailable" };
   }
 
-  const grant = await createUploadGrant(request, config.publicBaseUrl, createUploadUrl, ownerId, storeId);
+  if (!(await takeUpload(ownerId, "products", DAILY_UPLOAD_LIMITS.products))) {
+    return { ok: false, code: "upload_limit" };
+  }
+
+  const grant = await createUploadGrant(request, config.publicBaseUrl, createUploadUrl, storeId);
   return { ok: true, ...grant };
 }
 
@@ -97,7 +130,7 @@ export type SavedPhoto = { publicUrl: string; size: number } & PhotoFacts;
 
 export type SavePhotoResult =
   | { ok: true; value: SavedPhoto }
-  | { ok: false; code: "store_not_found" | "uploads_unavailable" | FetchFailure };
+  | { ok: false; code: "store_not_found" | "uploads_unavailable" | "upload_limit" | FetchFailure };
 
 // Copies a photo from the internet into the store's own storage, so it stays when the other site removes it.
 export async function savePhotoFromLink(ownerId: string, link: string): Promise<SavePhotoResult> {
@@ -111,6 +144,10 @@ export async function savePhotoFromLink(ownerId: string, link: string): Promise<
 
   if (!config) {
     return { ok: false, code: "uploads_unavailable" };
+  }
+
+  if (!(await takeUpload(ownerId, "products", DAILY_UPLOAD_LIMITS.products))) {
+    return { ok: false, code: "upload_limit" };
   }
 
   const photo = await fetchPhoto(link);

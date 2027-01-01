@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { canKeepProofs } from "../../uploads/s3";
 import type { PaymentItem } from "../payments/types";
 import type { WalletInfo } from "../settings/types";
 import { WalletPaymentForm } from "./wallet-payment-form";
@@ -57,7 +58,7 @@ export async function WalletPayments({
       {hasPending ? (
         <p className="mt-2 text-sm text-ink">{t("pendingNotice")}</p>
       ) : (
-        <WalletPaymentForm priceEgp={wallet.priceEgp} />
+        <WalletPaymentForm priceEgp={wallet.priceEgp} canSendProof={canKeepProofs()} />
       )}
 
       <h3 className="mono-label mt-6 text-[11px] tracking-[0.12em] text-dim">{t("historyTitle")}</h3>

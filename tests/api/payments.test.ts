@@ -100,6 +100,7 @@ test("invalid payments and anonymous requests are refused", async () => {
   assert.equal((await submit(other, { senderPhone: "12345" })).status, 400);
   assert.equal((await submit(other, { senderPhone: "02000000000" })).status, 400);
   assert.equal((await submit(other, { proofImageUrl: "https://evil.example.com/a.png" })).status, 400);
+  assert.equal((await submit(other, { proofImageUrl: `https://uploads.test.local/users/${payer.id}/payments/a.png` })).status, 400);
   assert.equal(await PaymentModel.countDocuments({ userId: other.id }), 0);
 
   assert.equal((await request(PAYMENTS)).status, 401);
@@ -108,7 +109,7 @@ test("invalid payments and anonymous requests are refused", async () => {
 
 test("the phone may contain spaces or dashes, the reference is optional and a client amount is ignored", async () => {
   const user = await createUser("B2 Optional");
-  const proofImageUrl = `https://uploads.test.local/users/${user.id}/payments/proof.png`;
+  const proofImageUrl = "/api/billing/payments/proofs/0b0e7c1e-1111-4222-8333-444455556666.png";
 
   const response = await submit(user, {
     reference: undefined,
@@ -343,4 +344,22 @@ test("saving a wallet list with one wallet removed returns the shorter list", as
     wallets: typeof wallets;
   };
   assert.deepEqual(read.wallets, wallets.slice(1));
+});
+
+test("only the admin opens the screenshot of a payment, old public addresses included", async () => {
+  const user = await createUser("B2 Proof");
+  const proofImageUrl = "/api/billing/payments/proofs/0b0e7c1e-1111-4222-8333-444455556666.png";
+  const sent = await submit(user, { proofImageUrl });
+  const { payment } = (await sent.json()) as { payment: PaymentItem };
+  const open = (cookie?: string) => request(`/api/admin/payments/${payment.id}/proof`, { cookie });
+
+  assert.equal((await open()).status, 401);
+  assert.equal((await open(user.cookie)).status, 401);
+
+  const opened = await open(adminCookie);
+  assert.equal(opened.status, 302);
+  assert.ok(new URL(opened.headers.get("location") ?? "").pathname.startsWith(`/test-private/users/${user.id}/payments/`));
+
+  await PaymentModel.updateOne({ _id: payment.id }, { proofImageUrl: "https://uploads.test.local/old.png" });
+  assert.equal((await open(adminCookie)).headers.get("location"), "https://uploads.test.local/old.png");
 });

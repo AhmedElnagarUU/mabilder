@@ -44,11 +44,22 @@ S3_REGION=auto
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
 S3_PUBLIC_BASE_URL=
+# Payment screenshots: a second bucket with no public address
+S3_PRIVATE_BUCKET=
+
+# "no" when the site is not behind Cloudflare (the orange cloud in its DNS)
+BEHIND_CLOUDFLARE=
 ```
 
 For photos, `S3_ENDPOINT` has no bucket name in it, and `S3_PUBLIC_BASE_URL` is the bucket's custom domain (R2 → bucket →
 Settings). The bucket's CORS rules must allow `PUT` from `NEXT_PUBLIC_APP_URL` with the header `Content-Type`. If the custom
 domain is next to the stores (`image.example.com`), its name must be in `reservedSlugs` (`stores/store-url.ts`).
+
+`S3_PRIVATE_BUCKET` is a second bucket for payment screenshots. Give it **no** custom domain and no public access, the same
+CORS rules, and let the same key read and write it. While it is empty, sellers cannot send a screenshot.
+
+`BEHIND_CLOUDFLARE=no` when visitors reach the server directly. If the site is behind Cloudflare, leave it empty and let the
+firewall accept ports 80 and 443 only from Cloudflare's addresses. Sign-in and order limits count visitors by this.
 
 Payments (`POLAR_*`, `PRO_PRICE_EGP`) are in `.env.example`. `BETTER_AUTH_URL` is filled in by `compose.yaml`.
 

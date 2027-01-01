@@ -5,7 +5,7 @@ import { databaseErrorResponse } from "@/shared/db/errors";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const denied = requireAdminApi(request);
+  const denied = await requireAdminApi(request);
 
   if (denied) {
     return denied;
