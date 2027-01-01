@@ -7,6 +7,7 @@ import { activityLabels, formatDate, formatDateTime } from "./format";
 import { PlanChangeForm } from "./plan-change-form";
 import { UserActions } from "./user-actions";
 
+const outcomeLabels = { done: "Done", partly: "Partly done", refused: "Not done" };
 const planLabels = { trial: "Free trial", active: "Pro", expired: "Expired" };
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -19,7 +20,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function UserDetailView({ detail }: { detail: UserDetail }) {
-  const { user, plan, store, activity, feedback } = detail;
+  const { user, plan, store, activity, agentActions, feedback } = detail;
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
@@ -95,6 +96,35 @@ export function UserDetailView({ detail }: { detail: UserDetail }) {
               <li key={item.id} className="flex justify-between gap-4 py-2 text-sm">
                 <span>{activityLabels[item.type]}</span>
                 <span className="text-muted">{formatDateTime(item.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="p-6 xl:col-span-2">
+        <h2 className="mb-4 text-lg font-semibold">What their AI agent changed</h2>
+        {agentActions.length === 0 ? (
+          <p className="text-sm text-muted">Nothing yet.</p>
+        ) : (
+          <ul className="divide-y divide-line-soft">
+            {agentActions.map((action) => (
+              <li key={action.id} className="grid gap-1 py-2 text-sm">
+                <div className="flex justify-between gap-4">
+                  <span>
+                    {action.tool}
+                    {action.subject ? (
+                      <>
+                        {" · "}
+                        <bdi>{action.subject}</bdi>
+                      </>
+                    ) : null}
+                  </span>
+                  <span className="text-muted">
+                    {outcomeLabels[action.outcome]} · {formatDateTime(action.createdAt)}
+                  </span>
+                </div>
+                {action.reason ? <p className="text-muted">{action.reason}</p> : null}
               </li>
             ))}
           </ul>

@@ -39,7 +39,9 @@ flowchart TD
   C2 --> B
   C --> D[mcp/protocol: read JSON-RPC]
   D -->|bad message or headers| D1[400 error]
-  D --> E[mcp/tools: check arguments with zod]
+  D --> L{A change, and already 60 in the last minute?}
+  L -->|yes| L1[Result with isError: stop and wait]
+  L -->|no| E[mcp/tools: check arguments with zod]
   E -->|unknown tool| E1[error -32602]
   E -->|bad arguments| E2[Result with isError]
   E --> F[Store, product, order or upload service]
@@ -49,6 +51,11 @@ flowchart TD
   G --> I[Result: content and structuredContent]
   H --> I
   I --> A
+  I -->|a change, done or refused| R[recordAction]
+  E2 --> R
+  F1 --> R
+  R --> S[(agent_actions, 90 days)]
+  S --> T[/shop/agents: ActionList, and the user page of the admin/]
 ```
 
 ## A photo from a link
@@ -82,3 +89,19 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
   (needs the exact name)
 - Orders: `list_orders` (also finds one by number, name or phone), `get_sales_summary`, `update_order_status`
 - Designs ([designs.md](designs.md)): `get_design`, `change_design`, `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`
+
+## Checking that the tools work
+
+- Before an image is published, `.github/workflows/docker.yml` runs every test. `tests/pipeline/agents-coverage.test.ts` fails when a
+  tool has no test in which it works, no check in `check-agents.ts`, or no name in the seller's list.
+- On the live server: `npm run check:agents -- https://example.com` (see `docs/deploy.md`).
+
+```mermaid
+flowchart TD
+  A[npm run check:agents] --> B[Sign in as the test account and connect like a real agent]
+  B --> C{Does the account have another store, or a published one?}
+  C -->|yes| C1[Stop: nothing is changed]
+  C -->|no| D[Call every tool on the unpublished store BOCHKE check]
+  D --> E[Delete the products it made, remove the connection]
+  E --> F[OK or FAILED for each tool]
+```

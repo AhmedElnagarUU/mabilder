@@ -1,4 +1,5 @@
 import { listRecentActivity, recordActivity } from "../activity/service";
+import { listActions } from "../agents/actions/service";
 import {
   countFeedbackWithStatus,
   listFeedback,
@@ -159,9 +160,10 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
     return null;
   }
 
-  const [stores, activity, feedback, access] = await Promise.all([
+  const [stores, activity, agentActions, feedback, access] = await Promise.all([
     listStoreNames([user.id]),
     listRecentActivity(user.id, ACTIVITY_LIMIT),
+    listActions(user.id),
     listFeedbackForUser(user.id),
     getUserAccess(user.id),
   ]);
@@ -171,6 +173,7 @@ export async function getUserDetail(userId: string): Promise<UserDetail | null> 
     plan: toUserPlan(access),
     store: stores.get(user.id) ?? null,
     activity,
+    agentActions,
     feedback,
   };
 }

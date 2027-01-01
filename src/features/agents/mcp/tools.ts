@@ -1,4 +1,5 @@
 import { SubscriptionRequiredError } from "../../billing/require-access";
+import { hasTooManyActions, recordAction } from "../actions/service";
 import { subscriptionSentence } from "./failures";
 import {
   applyDesignTool, changeDesignTool, getDesignGuideTool, getDesignTool, listDesignDraftsTool, saveDesignDraftTool,
@@ -15,7 +16,7 @@ import { createStoreTool, getStoreTool, updateStoreTool } from "./store-tools";
 import { refusal, ToolRefusal, type Tool } from "./tool";
 import { photoUploadTool, savePhotosTool } from "./upload-tools";
 
-const tools: Tool[] = [
+export const tools: Tool[] = [
   getStoreTool,
   createStoreTool,
   updateStoreTool,
@@ -69,6 +70,17 @@ async function runTool(tool: Tool, userId: string, args: unknown): Promise<ToolR
   }
 }
 
+// A change is counted, and the seller can see it in the dashboard. Reading is neither.
+async function runChange(tool: Tool, userId: string, args: unknown): Promise<ToolResult> {
+  if (await hasTooManyActions(userId)) {
+    return refusal("Too many changes in one minute. Stop, check what you already did, and continue after a minute.");
+  }
+
+  const result = await runTool(tool, userId, args);
+  await recordAction(userId, tool.definition.name, args, result);
+  return result;
+}
+
 export function storeServer(userId: string): McpServer {
   return {
     info: { name: "bochke", title: "BOCHKE", version: "1.0.0" },
@@ -76,7 +88,12 @@ export function storeServer(userId: string): McpServer {
     tools: tools.map((tool) => tool.definition),
     async callTool(name, args) {
       const tool = tools.find((candidate) => candidate.definition.name === name);
-      return tool ? runTool(tool, userId, args) : null;
+
+      if (!tool) {
+        return null;
+      }
+
+      return tool.definition.annotations.readOnlyHint ? runTool(tool, userId, args) : runChange(tool, userId, args);
     },
   };
 }

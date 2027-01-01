@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { listActions } from "@/features/agents/actions/service";
+import { ActionList } from "@/features/agents/components/action-list";
 import { CodeBlock } from "@/features/agents/components/code-block";
 import { ConnectionList } from "@/features/agents/components/connection-list";
 import { listConnections } from "@/features/agents/connections";
@@ -28,7 +30,10 @@ export default async function ShopAgentsPage({ params }: PageProps<"/[locale]/sh
 
   const user = await requireShopUser(locale, "/shop/agents");
   const t = await getTranslations("agents.list");
-  const loaded = await tryLoad(() => listConnections(user.id));
+  const [loaded, actions] = await Promise.all([
+    tryLoad(() => listConnections(user.id)),
+    tryLoad(() => listActions(user.id)),
+  ]);
 
   return (
     <ShopShell user={user} title={t("title")} subtitle={t("subtitle")}>
@@ -48,6 +53,10 @@ export default async function ShopAgentsPage({ params }: PageProps<"/[locale]/sh
         <section className="space-y-3">
           <h2 className="text-lg font-medium text-ink">{t("connected")}</h2>
           {loaded ? <ConnectionList connections={loaded.data} /> : <LoadFailed />}
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-medium text-ink">{t("actions")}</h2>
+          {actions ? <ActionList actions={actions.data} /> : <LoadFailed />}
         </section>
       </div>
     </ShopShell>

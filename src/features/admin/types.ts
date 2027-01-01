@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActivityItem } from "../activity/types";
+import type { AgentAction } from "../agents/actions/types";
 import type { FeedbackEntry } from "../feedback/types";
 import type { PaymentItem } from "../billing/payments/types";
 import type { AccessState } from "../billing/types";
@@ -137,6 +138,7 @@ export type UserDetail = {
   plan: UserPlan;
   store: { id: string; name: string } | null;
   activity: ActivityItem[];
+  agentActions: AgentAction[];
   feedback: FeedbackEntry[];
 };
 
