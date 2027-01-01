@@ -54,7 +54,7 @@ export function ProductList({
         <li key={product.id}>
           <Link href={`/shop/products/${product.id}`} className={`${panel} flex items-center gap-3 p-3`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={product.photos[0]} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+            <img src={product.photos[0]} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
             <span className="min-w-0 flex-1 space-y-1">
               <span dir="auto" className="block truncate text-base font-medium text-ink">
                 {product.name}

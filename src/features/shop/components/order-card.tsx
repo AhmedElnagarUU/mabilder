@@ -61,7 +61,7 @@ export function OrderCard({
         {order.items.map((item, index) => (
           <li key={index} className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.photo} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+            <img src={item.photo} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
             <div className="min-w-0">
               <p dir="auto" className="truncate text-[15px] text-ink">
                 {item.name}
