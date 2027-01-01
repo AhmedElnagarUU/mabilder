@@ -113,6 +113,18 @@ function runTests(): Promise<number> {
   return new Promise((resolve) => tests.on("exit", (code) => resolve(code ?? 1)));
 }
 
+// The same command the owner runs against the live site, here with a new account.
+async function checkAgents(): Promise<number> {
+  const account = { email: "agent-check@test.local", password: "test-check-password" };
+  const headers = { origin: baseUrl, "content-type": "application/json" };
+  await fetch(`${baseUrl}/api/auth/sign-up/email`, { method: "POST", headers, body: JSON.stringify({ name: "Check", ...account }) });
+
+  const env = { ...process.env, CHECK_EMAIL: account.email, CHECK_PASSWORD: account.password };
+  const check = spawn(process.execPath, [".generator-build/scripts/check-agents.js", baseUrl], { env, stdio: "inherit" });
+
+  return new Promise((resolve) => check.on("exit", (code) => resolve(code ?? 1)));
+}
+
 function stopServer(server: ChildProcess): Promise<void> {
   if (server.exitCode !== null) {
     return Promise.resolve();
@@ -142,7 +154,8 @@ async function main(): Promise<void> {
 
   try {
     await waitForServer(server);
-    process.exitCode = await runTests();
+    const tests = await runTests();
+    process.exitCode = tests || (await checkAgents());
   } finally {
     await stopServer(server);
     await dropTestDatabase(databaseName);

@@ -69,7 +69,7 @@ another app in the same one could mix its users with ours.
 ## 3. Start, and later update
 
 **With the ready image.** Every push to `main` builds the image and sends it to Docker Hub
-(`.github/workflows/docker.yml`). GitHub needs one repository secret for it: `DOCKERHUB_TOKEN`,
+(`.github/workflows/docker.yml`), after every check and test has passed; a failed test stops it. GitHub needs one repository secret for it: `DOCKERHUB_TOKEN`,
 a Docker Hub access token that can read and write. The two public addresses are in that file. The server only
 needs `compose.yaml` and `.env` with `APP_IMAGE=ahmedooelnagar/bochke:latest`:
 
@@ -92,6 +92,20 @@ docker compose logs -f app
 
 `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_STORES_DOMAIN` are fixed when the app is built: after a change, build again
 (for the ready image, change them in the workflow file). For the other values `docker compose up -d` is enough.
+
+### Check that the AI agent tools work
+
+Make an account on the site only for this, and no store in it. Then, on any computer with this repository and Node:
+
+```bash
+npm ci
+read -rs CHECK_PASSWORD; export CHECK_PASSWORD      # type the password of that account
+CHECK_EMAIL=check@example.com npm run check:agents -- https://example.com
+```
+
+It prints `OK` or `FAILED` for each tool. It works in an unpublished store named "BOCHKE check", deletes the products and the
+landing page it made, puts nothing online, and stops before any change if the account has another store. Its trial ends like any
+other: extend it in the admin area.
 
 ## 4. Web server with https
 

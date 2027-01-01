@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:messages": "tsc -p tsconfig.generator.json && node .generator-build/scripts/check-messages.js",
+    "check:agents": "tsc -p tsconfig.generator.json && node .generator-build/scripts/check-agents.js",
     "test": "tsc -p tsconfig.generator.json && node --test \".generator-build/tests/pipeline/*.test.js\"",
     "test:api": "tsc -p tsconfig.generator.json && node --env-file=.env .generator-build/scripts/run-api-tests.js"
   },

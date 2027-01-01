@@ -1,10 +1,9 @@
-# Builds the app image and pushes it to Docker Hub on every push to main. See docs/deploy.md.
+# Checks every push. On main it then builds the app image and pushes it to Docker Hub. See docs/deploy.md.
 # Needs one repository secret: DOCKERHUB_TOKEN, a Docker Hub token that can read and write.
 name: Docker image
 
 on:
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +15,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    # Only for the tests. Nothing here is used anywhere else.
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      MONGODB_URL: mongodb://127.0.0.1:27017
+      MONGODB_DB_NAME: checks
+      BETTER_AUTH_SECRET: only-for-the-tests-0123456789abcdef
+      NEXT_PUBLIC_APP_URL: http://localhost:3100
+      BETTER_AUTH_URL: http://localhost:3100
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check:messages
+      - run: npm test
+      - run: npm run build
+      - run: node .generator-build/scripts/run-api-tests.js
+
   image:
+    needs: check
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
