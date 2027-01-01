@@ -37,8 +37,18 @@ async function readAsset(templateId: string, name: string): Promise<OwnerPreview
   }
 }
 
+// Theme files hold no customer data, and the sandboxed page (next.config.ts) loads them without cookies.
+export async function readTemplateAsset(
+  templateId: string,
+  segments: string[] | undefined,
+): Promise<OwnerPreviewFile | null> {
+  return segments?.length === 2 && segments[0] === "assets" && isTemplateId(templateId)
+    ? readAsset(templateId, segments[1])
+    : null;
+}
+
 // `segments` is the optional catch-all after the template id: [] is the site's first file,
-// ["assets", "site.css"] a theme asset, anything else a rendered page path such as ["en", "about.html"].
+// anything else a rendered page path such as ["en", "about.html"].
 export async function renderOwnerTemplatePreview(
   ownerId: string,
   siteId: string,
@@ -52,10 +62,6 @@ export async function renderOwnerTemplatePreview(
   }
 
   const parts = segments?.filter(Boolean) ?? [];
-
-  if (parts[0] === "assets" && parts.length === 2) {
-    return readAsset(templateId, parts[1]);
-  }
 
   const fileName = parts.length === 0 ? "index.html" : parts.join("/");
   const file = renderSite(applyTemplate(site.content, templateId)).find(

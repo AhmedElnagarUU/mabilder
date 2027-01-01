@@ -14,6 +14,7 @@ import {
 } from "./repository";
 import {
   PAYMENT_CURRENCY,
+  isOwnProofUrl,
   paymentListQuerySchema,
   reviewPaymentSchema,
   submitPaymentSchema,
@@ -57,6 +58,12 @@ export async function submitPayment(
   const parsed = submitPaymentSchema.safeParse(input);
 
   if (!parsed.success) {
+    return { ok: false, code: "invalid_request" };
+  }
+
+  const { proofImageUrl } = parsed.data;
+
+  if (proofImageUrl !== undefined && !isOwnProofUrl(proofImageUrl, user.id)) {
     return { ok: false, code: "invalid_request" };
   }
 

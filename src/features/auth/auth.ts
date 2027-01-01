@@ -5,7 +5,8 @@ import { recordActivity } from "@/features/activity/service";
 import type { ActivityType } from "@/features/activity/types";
 import { notify } from "@/features/notifications/service";
 import { connectToDatabase } from "@/shared/db/mongoose";
-import { ACCOUNT_INACTIVE_CODE, isEmailInactive } from "./inactive";
+import { clientIp, readTrustedProxies } from "@/shared/http/client-ip";
+import { ACCOUNT_INACTIVE_CODE, isUserInactive } from "./inactive";
 
 const authActivityTypes: Record<string, ActivityType> = {
   "/sign-up/email": "signed_up",
@@ -15,10 +16,15 @@ const authActivityTypes: Record<string, ActivityType> = {
 // newSession exists only when the request created a session, so failed sign-ins are not recorded.
 async function recordAuthActivity(ctx: {
   path: string;
+  headers?: Headers;
   context: { newSession?: { user: { id: string; name: string } } | null };
 }): Promise<void> {
   const type = authActivityTypes[ctx.path];
   const user = ctx.context.newSession?.user;
+
+  if (type === "signed_in" && !user) {
+    console.warn("[security] failed sign-in", { ip: clientIp(ctx.headers ?? new Headers()) });
+  }
 
   if (!type || !user) {
     return;
@@ -31,17 +37,9 @@ async function recordAuthActivity(ctx: {
   }
 }
 
-async function refuseInactiveSignIn(ctx: {
-  path: string;
-  body?: { email?: unknown };
-}): Promise<void> {
-  const email = ctx.body?.email;
-
-  if (ctx.path !== "/sign-in/email" || typeof email !== "string") {
-    return;
-  }
-
-  if (await isEmailInactive(email)) {
+// Runs after the password check, so a stranger cannot find out which accounts are deactivated.
+async function refuseInactiveSession(session: { userId: string }): Promise<void> {
+  if (await isUserInactive(session.userId)) {
     throw new APIError("FORBIDDEN", {
       message: "This account is deactivated.",
       code: ACCOUNT_INACTIVE_CODE,
@@ -67,8 +65,9 @@ async function createAuth() {
         inactive: { type: "boolean", required: false, defaultValue: false, input: false },
       },
     },
+    advanced: { ipAddress: { trustedProxies: readTrustedProxies() } },
+    databaseHooks: { session: { create: { before: refuseInactiveSession } } },
     hooks: {
-      before: createAuthMiddleware(refuseInactiveSignIn),
       after: createAuthMiddleware(recordAuthActivity),
     },
   });

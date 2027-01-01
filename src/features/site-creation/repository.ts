@@ -245,6 +245,26 @@ export async function setSiteStatus(
   await SiteModel.updateOne({ _id: siteId, ownerId }, { status, error });
 }
 
+// Marks the site as generating unless a run that is not stale already holds it.
+export async function claimGeneration(
+  ownerId: string,
+  siteId: string,
+  staleBefore: Date,
+): Promise<boolean> {
+  await connectToDatabase();
+
+  const result = await SiteModel.updateOne(
+    {
+      _id: siteId,
+      ownerId,
+      $or: [{ status: { $ne: "generating" } }, { updatedAt: { $lt: staleBefore } }],
+    },
+    { status: "generating", error: null },
+  );
+
+  return result.matchedCount > 0;
+}
+
 export async function deleteSite(
   ownerId: string,
   siteId: string,

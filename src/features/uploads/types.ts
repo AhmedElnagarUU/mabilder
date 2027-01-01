@@ -5,6 +5,9 @@ export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 export const uploadContentTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 export const uploadSlotIds = ["projects", "editor", "payments"] as const;
 
+// Upload URLs one customer can get in 24 hours.
+export const DAILY_UPLOAD_LIMITS = { projects: 300, editor: 300, payments: 10 } as const;
+
 export type UploadContentType = (typeof uploadContentTypes)[number];
 export type UploadSlotId = (typeof uploadSlotIds)[number];
 

@@ -2,6 +2,7 @@ const errorCodes = new Set([
   "invalid_request",
   "site_not_found",
   "project_not_found",
+  "subscription_required",
   "database_unavailable",
   "save_failed",
   "unauthorized",

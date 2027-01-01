@@ -5,6 +5,7 @@ import {
   applyTemplateToSite,
 } from "@/features/site-editor/template-service";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function POST(
       return unauthorizedResponse();
     }
 
-    const body = applyTemplateBodySchema.safeParse(await request.json().catch(() => null));
+    const body = applyTemplateBodySchema.safeParse(await readJson(request).catch(() => null));
 
     if (!body.success) {
       return Response.json({ error: "Unknown template.", code: "invalid_request" }, { status: 400 });

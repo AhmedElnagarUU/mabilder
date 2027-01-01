@@ -1,6 +1,7 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { saveWhatsapp } from "@/features/site-creation/service";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readJson, unreadableBodyResponse } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function PUT(
     }
 
     const { siteId } = await context.params;
-    const result = await saveWhatsapp(user.id, siteId, await request.json());
+    const result = await saveWhatsapp(user.id, siteId, await readJson(request));
 
     if (!result) {
       return Response.json({ error: "Site not found.", code: "site_not_found" }, { status: 404 });
@@ -31,6 +32,12 @@ export async function PUT(
 
     return Response.json({ ok: true, whatsapp: result.site.whatsapp });
   } catch (error) {
+    const unreadable = unreadableBodyResponse(error);
+
+    if (unreadable) {
+      return unreadable;
+    }
+
     const unavailable = databaseErrorResponse(error);
 
     if (unavailable) {

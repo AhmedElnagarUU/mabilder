@@ -3,6 +3,7 @@ import { subscriptionRequiredResponse } from "@/features/billing/require-access"
 import { requestUpload } from "@/features/uploads/service";
 import { uploadRequestSchema } from "@/features/uploads/types";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
       return unauthorizedResponse();
     }
 
-    const parsed = uploadRequestSchema.safeParse(await request.json());
+    const parsed = uploadRequestSchema.safeParse(await readJson(request));
 
     if (!parsed.success) {
       return invalidRequestResponse();
@@ -32,6 +33,13 @@ export async function POST(request: Request) {
 
     if (result.code === "site_not_found") {
       return Response.json({ error: "Site not found.", code: "site_not_found" }, { status: 404 });
+    }
+
+    if (result.code === "upload_limit") {
+      return Response.json(
+        { error: "Too many uploads today. Try again tomorrow.", code: "upload_limit" },
+        { status: 429 },
+      );
     }
 
     return Response.json(

@@ -32,6 +32,20 @@ export async function hasActivitySince(
   return found !== null;
 }
 
+export async function countActivitySince(
+  userId: string,
+  types: ActivityType[],
+  since: Date,
+): Promise<number> {
+  await connectToDatabase();
+
+  return ActivityEventModel.countDocuments({
+    userId,
+    type: { $in: types },
+    createdAt: { $gte: since },
+  });
+}
+
 export async function findRecentActivity(
   userId: string,
   limit: number,

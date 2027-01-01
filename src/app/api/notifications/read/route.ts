@@ -2,11 +2,12 @@ import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { markNotificationsRead } from "@/features/notifications/service";
 import { markReadSchema } from "@/features/notifications/types";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readText } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
 async function readBody(request: Request): Promise<unknown> {
-  const text = await request.text();
+  const text = await readText(request);
   return text ? JSON.parse(text) : {};
 }
 

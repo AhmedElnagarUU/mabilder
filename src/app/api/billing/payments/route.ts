@@ -4,6 +4,7 @@ import { listOwnPayments, submitPayment } from "@/features/billing/payments/serv
 import { submitFailureResponse } from "@/features/billing/payments/responses";
 import { getWalletInfo } from "@/features/billing/settings/service";
 import { billingLocaleSchema } from "@/features/billing/types";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
       return unauthorizedResponse();
     }
 
-    const body: unknown = await request.json().catch(() => null);
+    const body: unknown = await readJson(request).catch(() => null);
     const result = await submitPayment(user, body);
 
     if (!result.ok) {

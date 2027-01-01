@@ -140,7 +140,7 @@ function findOutputProblems(html: string): string[] {
 }
 
 // Classic's document loads these two CDN scripts today; a template may not add any other outside script.
-const legacyScripts = ["https://cdn.tailwindcss.com", "https://unpkg.com/lucide@latest"];
+const legacyScripts = ["https://cdn.tailwindcss.com", "https://unpkg.com/lucide@1.98.0/dist/umd/lucide.min.js"];
 
 function findScriptProblems(html: string): string[] {
   const sources = [...html.matchAll(/<script[^>]*\ssrc="([^"]*)"/g)].map((match) => match[1]);

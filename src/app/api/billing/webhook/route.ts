@@ -1,5 +1,6 @@
 import { billingErrorResponse } from "@/features/billing/errors";
 import { handleWebhookEvent } from "@/features/billing/service";
+import { BodyTooLargeError, readText } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ function readWebhookHeaders(request: Request): Record<string, string> {
 export async function POST(request: Request) {
   try {
     const result = await handleWebhookEvent(
-      await request.text(),
+      await readText(request),
       readWebhookHeaders(request),
     );
 
@@ -34,6 +35,13 @@ export async function POST(request: Request) {
 
     return Response.json({ received: true });
   } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return Response.json(
+        { error: "Invalid webhook payload.", code: "invalid_request" },
+        { status: 400 },
+      );
+    }
+
     return billingErrorResponse(error, "Failed to process the webhook.", "webhook_failed");
   }
 }

@@ -1,6 +1,7 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { inquiryErrorResponse, ownerResultResponse } from "@/features/inquiries/responses";
 import { deleteInquiry, updateInquiryState } from "@/features/inquiries/service";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function PATCH(
     }
 
     const { siteId, inquiryId } = await context.params;
-    const result = await updateInquiryState(user.id, siteId, inquiryId, await request.json());
+    const result = await updateInquiryState(user.id, siteId, inquiryId, await readJson(request));
 
     return ownerResultResponse(result, (inquiry) => ({ inquiry }));
   } catch (error) {

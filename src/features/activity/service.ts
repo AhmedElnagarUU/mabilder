@@ -1,4 +1,5 @@
 import {
+  countActivitySince,
   findRecentActivity,
   hasActivitySince,
   insertActivity,
@@ -8,6 +9,7 @@ import {
   activityEventSchema,
   type ActivityEventInput,
   type ActivityItem,
+  type ActivityType,
 } from "./types";
 
 const LAST_ACTIVE_INTERVAL_MS = 5 * 60 * 1000;
@@ -39,6 +41,14 @@ export async function recordContentSaved(
   }
 
   await recordActivity({ userId, actorId: userId, type: "content_saved", siteId });
+}
+
+export function countRecentActivity(
+  userId: string,
+  types: ActivityType[],
+  since: Date,
+): Promise<number> {
+  return countActivitySince(userId, types, since);
 }
 
 export async function listRecentActivity(

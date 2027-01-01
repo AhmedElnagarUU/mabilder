@@ -25,7 +25,8 @@ export async function GET(
       );
     }
 
-    return Response.json({ site });
+    // The stored reason can hold provider or server details, so the client only gets a code.
+    return Response.json({ site: { ...site, error: site.error ? "generation_failed" : null } });
   } catch (error) {
     const unavailable = databaseErrorResponse(error);
 

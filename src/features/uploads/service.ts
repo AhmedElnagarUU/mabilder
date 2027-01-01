@@ -1,11 +1,21 @@
 import { randomUUID } from "node:crypto";
 import { requireAccess } from "../billing/require-access";
 import { getSite } from "../site-creation/service";
+import { countUploadUses, insertUploadUse } from "./repository";
 import { createUploadUrl, readS3Config, type UploadUrlSigner } from "./s3";
-import type { UploadContentType, UploadGrant, UploadRequest, UploadSlotId } from "./types";
+import {
+  DAILY_UPLOAD_LIMITS,
+  type UploadContentType,
+  type UploadGrant,
+  type UploadRequest,
+  type UploadSlotId,
+} from "./types";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export type UploadResult =
   | ({ ok: true } & UploadGrant)
-  | { ok: false; code: "site_not_found" | "uploads_unavailable" };
+  | { ok: false; code: "site_not_found" | "uploads_unavailable" | "upload_limit" };
 
 const extensionByContentType: Record<UploadContentType, string> = {
   "image/jpeg": "jpg",
@@ -49,6 +59,14 @@ async function checkSiteAccess(ownerId: string, siteId: string | undefined): Pro
   return true;
 }
 
+// The use is stored before it is counted, so parallel requests cannot pass the limit together.
+async function isWithinDailyLimit(ownerId: string, slotId: UploadSlotId): Promise<boolean> {
+  await insertUploadUse(ownerId, slotId);
+  const used = await countUploadUses(ownerId, slotId, new Date(Date.now() - DAY_MS));
+
+  return used <= DAILY_UPLOAD_LIMITS[slotId];
+}
+
 export async function requestUpload(ownerId: string, request: UploadRequest): Promise<UploadResult> {
   if (request.slotId !== "payments" && !(await checkSiteAccess(ownerId, request.siteId))) {
     return { ok: false, code: "site_not_found" };
@@ -58,6 +76,10 @@ export async function requestUpload(ownerId: string, request: UploadRequest): Pr
 
   if (!config) {
     return { ok: false, code: "uploads_unavailable" };
+  }
+
+  if (!(await isWithinDailyLimit(ownerId, request.slotId))) {
+    return { ok: false, code: "upload_limit" };
   }
 
   const grant = await createUploadGrant(request, config.publicBaseUrl, createUploadUrl, ownerId);

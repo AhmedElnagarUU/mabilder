@@ -5,6 +5,11 @@ import { renderWhatsAppButton } from "./whatsapp-button";
 
 const latinFonts =
   "family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600";
+// Pinned with a hash: the browser refuses the file if the CDN ever serves something else.
+const iconScript = {
+  src: "https://unpkg.com/lucide@1.98.0/dist/umd/lucide.min.js",
+  integrity: "sha384-6fDwF+DOvxfQWQ1xqC5NbpEPYK1SElFSue6maBXUR0jmKQv8YINVlon4humjtha9",
+};
 const arabicFont = "&family=IBM+Plex+Sans+Arabic:wght@400;500;600";
 
 export function getDirection(locale: Locale): "rtl" | "ltr" {
@@ -67,7 +72,7 @@ ${headExtra}
 </head>
 <body class="bg-cream text-charcoal font-sans"${renderRuntimeAttributes(context)}>
 ${body}${renderWhatsAppButton(context)}
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="${iconScript.src}" integrity="${iconScript.integrity}" crossorigin="anonymous"></script>
   <script src="${escapeAttribute(rootPath)}assets/site.js"></script>
 </body>
 </html>

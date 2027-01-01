@@ -1,4 +1,5 @@
 import { databaseErrorResponse } from "../../shared/db/errors";
+import { subscriptionRequiredResponse } from "../billing/require-access";
 import type { ProjectResult } from "./service";
 
 const failureStatus = {
@@ -36,6 +37,12 @@ export function projectErrorResponse(error: unknown): Response {
       { error: "Invalid request.", code: "invalid_request" },
       { status: 400 },
     );
+  }
+
+  const expired = subscriptionRequiredResponse(error);
+
+  if (expired) {
+    return expired;
   }
 
   const unavailable = databaseErrorResponse(error);

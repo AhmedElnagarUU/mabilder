@@ -1,6 +1,7 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { projectErrorResponse, projectResultResponse } from "@/features/projects/responses";
 import { reorderProjects } from "@/features/projects/service";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export async function PUT(request: Request) {
       return unauthorizedResponse();
     }
 
-    const result = await reorderProjects(user.id, await request.json());
+    const result = await reorderProjects(user.id, await readJson(request));
     return projectResultResponse(result, () => ({ ok: true }));
   } catch (error) {
     return projectErrorResponse(error);

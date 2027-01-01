@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { requireAccess } from "../billing/require-access";
 import { notify } from "../notifications/service";
-import { recordActivity, recordContentSaved } from "../activity/service";
+import { countRecentActivity, recordActivity, recordContentSaved } from "../activity/service";
 import {
   deleteGeneratedSite,
   generateSite,
@@ -9,8 +9,14 @@ import {
 import { renderTags } from "../tracking/render-tags";
 import { generateSiteContent } from "./build-content";
 import { createGenerationModel, type GenerationModel } from "./generation/index";
+import {
+  GENERATION_STALE_MS,
+  GenerationRefusedError,
+  MAX_GENERATIONS_PER_DAY,
+} from "./generation/limits";
 import type { FetchFunction } from "./images/pexels";
 import {
+  claimGeneration,
   createSite as createSiteRecord,
   deleteSite as deleteSiteRecord,
   getSite as getSiteRecord,
@@ -25,6 +31,8 @@ import {
   type SiteRecord,
   type SiteSummary,
 } from "./types";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type ContentIssue = {
   path: string;
@@ -204,6 +212,24 @@ export async function saveWhatsapp(
   return { ok: true, site };
 }
 
+// Counted per account, so deleting and creating the website again does not reset the limit.
+async function startGeneration(ownerId: string, siteId: string): Promise<void> {
+  const now = Date.now();
+  const runs = await countRecentActivity(
+    ownerId,
+    ["site_generated", "site_generation_failed"],
+    new Date(now - DAY_MS),
+  );
+
+  if (runs >= MAX_GENERATIONS_PER_DAY) {
+    throw new GenerationRefusedError("generation_limit");
+  }
+
+  if (!(await claimGeneration(ownerId, siteId, new Date(now - GENERATION_STALE_MS)))) {
+    throw new GenerationRefusedError("generation_running");
+  }
+}
+
 export async function generateContent(
   ownerId: string,
   siteId: string,
@@ -218,7 +244,7 @@ export async function generateContent(
     return null;
   }
 
-  await setSiteStatus(ownerId, siteId, "generating");
+  await startGeneration(ownerId, siteId);
 
   try {
     const content = await generateSiteContent(

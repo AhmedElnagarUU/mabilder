@@ -7,7 +7,11 @@ flowchart TD
   A[CreateSiteWizard submit] --> B[POST /api/sites -> service.createSite]
   B --> C[(sites: draft record)]
   A --> D[POST /api/sites/:siteId/generate -> service.generateContent]
-  D --> E[setSiteStatus: generating]
+  D --> LIM{5 generations in the last 24 h?}
+  LIM -- yes --> R429[429 generation_limit, no AI call]
+  LIM -- no --> CL{claimGeneration: already generating for under 10 min?}
+  CL -- yes --> R409[409 generation_running, no AI call]
+  CL -- no --> E[status: generating]
   E --> F[generateSiteContent]
   F --> G{current content?}
   G -- no --> H[buildSiteContent -> composeSite]

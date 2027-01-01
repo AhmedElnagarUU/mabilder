@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 type RequestOptions = {
   method?: string;
   cookie?: string;
   body?: unknown;
+  ip?: string;
 };
 
 function getBaseUrl(): string {
@@ -23,6 +24,10 @@ function send(path: string, options: RequestOptions): Promise<Response> {
 
   if (options.cookie) {
     headers.cookie = options.cookie;
+  }
+
+  if (options.ip) {
+    headers["x-forwarded-for"] = options.ip;
   }
 
   if (options.body !== undefined) {
@@ -46,20 +51,15 @@ export function request(path: string, options: RequestOptions = {}): Promise<Res
   return send(path, options);
 }
 
-const RATE_LIMIT_RETRY_MS = 3_000;
-const RATE_LIMIT_ATTEMPTS = 6;
+// better-auth rate-limits sign-ups per IP, so every test user signs up from an address of its own.
+function randomIp(): string {
+  const [a, b, c] = randomBytes(3);
+  return `10.${a}.${b}.${c}`;
+}
 
-// better-auth rate-limits sign-ups per IP and test files run in parallel, so wait and retry on 429.
-async function sendSignUp(name: string): Promise<Response> {
+function sendSignUp(name: string): Promise<Response> {
   const body = { name, email: `q1-${randomUUID()}@test.local`, password: "q1-test-password" };
-  let response = await request("/api/auth/sign-up/email", { method: "POST", body });
-
-  for (let attempt = 1; attempt < RATE_LIMIT_ATTEMPTS && response.status === 429; attempt += 1) {
-    await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_MS));
-    response = await request("/api/auth/sign-up/email", { method: "POST", body });
-  }
-
-  return response;
+  return request("/api/auth/sign-up/email", { method: "POST", body, ip: randomIp() });
 }
 
 export async function signUp(name: string): Promise<string> {

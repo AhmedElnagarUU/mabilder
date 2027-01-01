@@ -12,9 +12,12 @@ const egyptianMobile = z
   .transform((value) => value.replace(/[\s-]/g, ""))
   .pipe(z.string().regex(/^01\d{9}$/));
 
-function isOwnImageUrl(url: string): boolean {
+// Only a screenshot this user uploaded: the admin opens the link, so no other path is accepted.
+export function isOwnProofUrl(url: string, userId: string): boolean {
   const base = process.env.S3_PUBLIC_BASE_URL?.trim().replace(/\/+$/, "");
-  return Boolean(base) && url.startsWith(`${base}/`);
+  const folder = `${base}/users/${userId}/payments/`;
+
+  return Boolean(base) && url.startsWith(folder) && /^[\w-]+\.(jpg|png|webp)$/.test(url.slice(folder.length));
 }
 
 // The amount is never read from the client: the server stores the Pro price itself.
@@ -22,7 +25,7 @@ export const submitPaymentSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   senderPhone: egyptianMobile,
   reference: z.string().trim().max(100).optional(),
-  proofImageUrl: z.string().max(500).refine(isOwnImageUrl).optional(),
+  proofImageUrl: z.string().max(500).optional(),
 });
 
 export type SubmitPaymentInput = z.output<typeof submitPaymentSchema>;

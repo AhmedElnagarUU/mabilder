@@ -1,6 +1,7 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { projectErrorResponse, projectResultResponse } from "@/features/projects/responses";
 import { deleteProject, updateProject } from "@/features/projects/service";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function PUT(
     }
 
     const { projectId } = await context.params;
-    const result = await updateProject(user.id, projectId, await request.json());
+    const result = await updateProject(user.id, projectId, await readJson(request));
     return projectResultResponse(result, (project) => ({ project }));
   } catch (error) {
     return projectErrorResponse(error);

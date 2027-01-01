@@ -2,6 +2,7 @@ import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { subscriptionRequiredResponse } from "@/features/billing/require-access";
 import { createSite, listSites } from "@/features/site-creation/service";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readJson, unreadableBodyResponse } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
       return unauthorizedResponse();
     }
 
-    const result = await createSite(user.id, await request.json());
+    const result = await createSite(user.id, await readJson(request));
 
     if (!result.ok && result.code === "site_exists") {
       return Response.json(
@@ -55,6 +56,12 @@ export async function POST(request: Request) {
 
     return Response.json({ site: result.site }, { status: 201 });
   } catch (error) {
+    const unreadable = unreadableBodyResponse(error);
+
+    if (unreadable) {
+      return unreadable;
+    }
+
     const expired = subscriptionRequiredResponse(error);
 
     if (expired) {

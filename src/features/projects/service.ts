@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { recordActivity } from "../activity/service";
 import type { ActivityType } from "../activity/types";
+import { requireAccess } from "../billing/require-access";
 import { resolveLanguages } from "../site-creation/languages";
 import { refreshFactBlocks } from "../site-creation/refresh-facts";
 import { getSite, listSites, saveContent } from "../site-creation/service";
@@ -129,6 +130,8 @@ export async function createProject(
   ownerId: string,
   body: unknown,
 ): Promise<ProjectResult<Project>> {
+  await requireAccess(ownerId);
+
   const site = await findOwnerSite(ownerId);
 
   if (!site) {
@@ -153,6 +156,8 @@ export async function updateProject(
   projectId: string,
   body: unknown,
 ): Promise<ProjectResult<Project>> {
+  await requireAccess(ownerId);
+
   const site = await findOwnerSite(ownerId);
 
   if (!site) {
@@ -181,6 +186,8 @@ export async function deleteProject(
   ownerId: string,
   projectId: string,
 ): Promise<ProjectResult<true>> {
+  await requireAccess(ownerId);
+
   const site = await findOwnerSite(ownerId);
 
   if (!site) {
@@ -201,6 +208,8 @@ export async function reorderProjects(
   ownerId: string,
   body: unknown,
 ): Promise<ProjectResult<true>> {
+  await requireAccess(ownerId);
+
   const site = await findOwnerSite(ownerId);
 
   if (!site) {

@@ -1,6 +1,7 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { projectErrorResponse, projectResultResponse } from "@/features/projects/responses";
 import { createProject, getProjectsOverview } from "@/features/projects/service";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       return unauthorizedResponse();
     }
 
-    const result = await createProject(user.id, await request.json());
+    const result = await createProject(user.id, await readJson(request));
     return projectResultResponse(result, (project) => ({ project }), 201);
   } catch (error) {
     return projectErrorResponse(error);

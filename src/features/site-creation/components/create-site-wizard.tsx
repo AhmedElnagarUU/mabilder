@@ -84,6 +84,8 @@ const errorCodes = new Set([
   "delete_failed",
   "save_failed",
   "generation_failed",
+  "generation_limit",
+  "generation_running",
   "site_exists",
   "subscription_required",
   "unauthorized",

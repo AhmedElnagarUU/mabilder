@@ -1,5 +1,6 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { subscriptionRequiredResponse } from "@/features/billing/require-access";
+import { generationRefusedResponse } from "@/features/site-creation/generation/limits";
 import { generateContent } from "@/features/site-creation/service";
 import { databaseErrorResponse } from "@/shared/db/errors";
 
@@ -33,6 +34,12 @@ export async function POST(
 
     if (expired) {
       return expired;
+    }
+
+    const refused = generationRefusedResponse(error);
+
+    if (refused) {
+      return refused;
     }
 
     const unavailable = databaseErrorResponse(error);

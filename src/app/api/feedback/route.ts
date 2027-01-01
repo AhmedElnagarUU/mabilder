@@ -2,6 +2,7 @@ import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { sendFeedback } from "@/features/feedback/service";
 import { sendFeedbackSchema } from "@/features/feedback/types";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
       return unauthorizedResponse();
     }
 
-    const parsed = sendFeedbackSchema.safeParse(await request.json().catch(() => null));
+    const parsed = sendFeedbackSchema.safeParse(await readJson(request).catch(() => null));
 
     if (!parsed.success) {
       return Response.json(

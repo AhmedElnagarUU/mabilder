@@ -2,6 +2,7 @@ import { requireSession, unauthorizedResponse } from "@/features/auth/session";
 import { subscriptionRequiredResponse } from "@/features/billing/require-access";
 import { rewriteContent } from "@/features/site-creation/rewrite";
 import { databaseErrorResponse } from "@/shared/db/errors";
+import { readJson } from "@/shared/http/read-body";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -18,7 +19,7 @@ export async function POST(
     }
 
     const { siteId } = await context.params;
-    const body: unknown = await request.json().catch(() => null);
+    const body: unknown = await readJson(request).catch(() => null);
     const result = await rewriteContent(user.id, siteId, body);
 
     if (!result) {

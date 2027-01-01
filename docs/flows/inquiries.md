@@ -9,7 +9,10 @@ flowchart TD
   JS -- no --> FP[Plain form post to data-endpoint]
   SJ --> R[POST /api/public/sites/siteId/inquiries]
   FP --> R
-  R --> S[submitInquiry in inquiries/service.ts]
+  R --> BC{Body over 16 KB, counted while reading?}
+  BC -- yes --> B400
+  BC -- no --> CI[clientIp: last address not in TRUSTED_PROXIES, hashed as the visitor]
+  CI --> S[submitInquiry in inquiries/service.ts]
   S --> O{Site exists and owner active?}
   O -- no --> N404[404 site_not_found, nothing stored]
   O -- yes --> H{Honeypot filled or under 3 s?}
