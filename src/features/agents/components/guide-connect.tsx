@@ -1,37 +1,30 @@
 import { useTranslations } from "next-intl";
 import { CodeBlock } from "./code-block";
-import { GuideList, GuideSection } from "./guide-section";
+import { ConnectSteps, type StepsName } from "./connect-steps";
+import { GuideSection } from "./guide-section";
 
 const OPENAI_HELP_URL = "https://help.openai.com/en/articles/12584461";
 
-function ClaudeGuide() {
-  const t = useTranslations("agents.guide.claude");
-  const steps = ["open", "add", "paste", "connect", "allow"] as const;
+function AppGuide({ app, computer, phone }: { app: "claude" | "chatgpt"; computer: StepsName; phone: StepsName }) {
+  const t = useTranslations("agents.guide");
+  const start = useTranslations("agents.start");
 
   return (
-    <GuideSection title={t("title")}>
-      <GuideList ordered items={steps.map((key) => t(key))} />
-      <p>{t("free")}</p>
-    </GuideSection>
-  );
-}
-
-function ChatGptGuide() {
-  const t = useTranslations("agents.guide.chatgpt");
-  const steps = ["mode", "add", "allow"] as const;
-
-  return (
-    <GuideSection title={t("title")}>
-      <GuideList ordered items={steps.map((key) => t(key))} />
-      <p>{t("changes")}</p>
-      <a
-        href={OPENAI_HELP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center text-accent underline"
-      >
-        {t("help")}
-      </a>
+    <GuideSection title={t(`${app}.title`)}>
+      <h3 className="font-medium text-ink">{start("computer")}</h3>
+      <ConnectSteps name={computer} />
+      <h3 className="pt-2 font-medium text-ink">{start("phone")}</h3>
+      <ConnectSteps name={phone} />
+      {app === "chatgpt" ? (
+        <a
+          href={OPENAI_HELP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center text-accent underline"
+        >
+          {t("chatgpt.help")}
+        </a>
+      ) : null}
     </GuideSection>
   );
 }
@@ -55,8 +48,8 @@ export function GuideConnect({ address }: { address: string }) {
 
   return (
     <>
-      <ClaudeGuide />
-      <ChatGptGuide />
+      <AppGuide app="claude" computer="claudeComputer" phone="claudePhone" />
+      <AppGuide app="chatgpt" computer="chatgptComputer" phone="chatgptPhone" />
       <CodeGuide tool="claudeCode" code={`claude mcp add --transport http bochke ${address}`} after />
       <CodeGuide tool="cursor" code={cursor} after />
       <CodeGuide tool="vscode" code={vscode} after />

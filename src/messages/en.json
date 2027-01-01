@@ -1950,7 +1950,11 @@
     },
     "links": {
       "account": "AI agents",
-      "guide": "Use an AI agent"
+      "guide": "Use an AI agent",
+      "menu": "AI agent",
+      "about": "ChatGPT or Claude helps with your store",
+      "connect": "Connect",
+      "connected": "Connected"
     },
     "copy": {
       "copy": "Copy",
@@ -1986,11 +1990,6 @@
     "list": {
       "title": "AI agents",
       "subtitle": "Run your store by talking to your AI agent.",
-      "address": "Your agent address",
-      "step1": "Copy the address.",
-      "step2": "Add it in your AI agent as a connector (MCP).",
-      "step3": "Sign in to BOCHKE and press Allow.",
-      "guide": "Read the step-by-step guide",
       "connected": "Connected agents",
       "empty": "No agent is connected yet.",
       "created": "Connected:",
@@ -2016,20 +2015,10 @@
         "address": "You need this address. Your agent asks for it."
       },
       "claude": {
-        "title": "Connect Claude",
-        "open": "In Claude, open Customize, then Connectors.",
-        "add": "Choose “Add custom connector”.",
-        "paste": "Paste the address and press Add.",
-        "connect": "Press Connect and sign in to BOCHKE.",
-        "allow": "Press Allow.",
-        "free": "The free Claude plan allows one custom connector."
+        "title": "Connect Claude"
       },
       "chatgpt": {
         "title": "Connect ChatGPT",
-        "mode": "In ChatGPT settings, turn on developer mode (custom MCP apps).",
-        "add": "Add a new app and paste the address.",
-        "allow": "Sign in to BOCHKE and press Allow.",
-        "changes": "Only some ChatGPT plans have this, and menu names change. Check OpenAI’s help page.",
         "help": "Open OpenAI’s help page (in English)"
       },
       "claudeCode": {
@@ -2082,7 +2071,10 @@
         "updatePixels": "Add your advertising and analytics IDs.",
         "smallChange": "Change one colour or one part of your store’s look. You see it before it is used.",
         "restyle": "Design a new look for your store, which you see before it is used.",
-        "landingPages": "Make landing pages for single products, even without a store. They go online only after you say yes."
+        "landingPages": "Make landing pages for single products, even without a store. They go online only after you say yes.",
+        "pageEnd": "Change the ordering help and the bottom of every page: words, colour, address, hours and social links.",
+        "undoPage": "Undo the last change of a landing page.",
+        "deleteDraft": "Delete a saved design you do not need, after you say yes."
       },
       "cannot": {
         "title": "What it cannot do",
@@ -2151,7 +2143,58 @@
         "update_landing_page": "Change a landing page",
         "link_landing_page": "Link a landing page to the store, or unlink it",
         "publish_landing_page": "Publish a landing page, or take it offline",
-        "delete_landing_page": "Delete a landing page"
+        "delete_landing_page": "Delete a landing page",
+        "update_page_end": "Change the ordering help or the bottom of the page",
+        "delete_design_draft": "Delete a saved design",
+        "undo_landing_page": "Undo a change of a landing page"
+      }
+    },
+    "start": {
+      "copy": "1. Copy your link",
+      "copyButton": "Copy link",
+      "add": "2. Add it in your AI app",
+      "try": "3. Try it",
+      "app": "AI app",
+      "device": "Where you connect",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "other": "Other",
+      "computer": "On a computer",
+      "phone": "On a phone",
+      "showComputer": "Show the computer steps",
+      "open": {
+        "claude": "Open this page in Claude",
+        "chatgpt": "Open Plugins in ChatGPT"
+      },
+      "otherBody": "Any agent that supports remote MCP with OAuth sign-in works. Add the link there, sign in to BOCHKE and press Allow. The full guide has the steps for Claude Code, Cursor and VS Code.",
+      "guide": "Open the full guide"
+    },
+    "steps": {
+      "claudeComputer": {
+        "open": "Open Claude. In the side menu press <b>Plugins</b>.<small>Older screens: Customize, then Connectors.</small>",
+        "add": "Press <b>Add</b>, then <b>Add custom connector</b>.",
+        "paste": "Paste the link, press <b>Continue</b>, then <b>Add</b>.",
+        "connect": "Press <b>Connect</b>, sign in to BOCHKE, then press <b>Allow</b>.",
+        "note": "The free Claude plan allows one custom connector."
+      },
+      "claudePhone": {
+        "first": "First add the link one time on a computer.",
+        "open": "In the Claude app open <b>Settings</b>, then <b>Connectors</b>.",
+        "choose": "Choose <b>BOCHKE</b>. If you see <b>Connect</b>, press it and sign in.",
+        "note": "Not in the list? Sign out of the Claude app, then sign in again."
+      },
+      "chatgptComputer": {
+        "open": "Open ChatGPT in the browser, then open <b>Plugins</b>.",
+        "add": "Press <b>+</b>, then <b>Add custom MCP server</b>.",
+        "fill": "Write the name BOCHKE, paste the link, choose <b>OAuth</b>, then create it.",
+        "allow": "Sign in to BOCHKE and press <b>Allow</b>.",
+        "use": "Install it. In a chat, type <b>@</b> and choose BOCHKE.",
+        "note": "OpenAI lists this for Business, Enterprise and Edu plans. On other plans you may not see the button."
+      },
+      "chatgptPhone": {
+        "no": "The ChatGPT phone app cannot add your link.",
+        "instead": "Open ChatGPT in the browser on a computer and follow the computer steps.",
+        "note": "Want to use your phone? Claude works there after you add the link on a computer."
       }
     }
   },

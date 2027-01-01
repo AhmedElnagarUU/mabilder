@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { hasConnection } from "@/features/agents/connections";
 import { countNewOrders, listOrders } from "@/features/orders/service";
 import { getOwnerProducts } from "@/features/products/service";
 import { HomeView } from "@/features/shop/components/home-view";
@@ -20,13 +21,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/shop">):
 export const dynamic = "force-dynamic";
 
 async function loadHome(ownerId: string) {
-  const [owned, orders, newOrders] = await Promise.all([
+  const [owned, orders, newOrders, agentConnected] = await Promise.all([
     getOwnerProducts(ownerId),
     listOrders(ownerId),
     countNewOrders(ownerId),
+    hasConnection(ownerId),
   ]);
 
-  return owned && { ...owned, latestOrders: orders.slice(0, 3), newOrders };
+  return owned && { ...owned, latestOrders: orders.slice(0, 3), newOrders, agentConnected };
 }
 
 export default async function ShopHomePage({ params }: PageProps<"/[locale]/shop">) {

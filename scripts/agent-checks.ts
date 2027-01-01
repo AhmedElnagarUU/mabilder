@@ -91,6 +91,10 @@ export const agentChecks: Record<string, (check: Checker) => Promise<void>> = {
   async remove_logo(check) {
     assert.equal((await works(check, "remove_logo")).store.logo_url, null);
   },
+  async update_page_end(check) {
+    const { page_end } = await works(check, "update_page_end", { footer: { hours: "Check" } });
+    assert.deepEqual([page_end.footer.hours, page_end.notes.hidden], ["Check", false]);
+  },
   async get_design(check) {
     check.ids.accent = (await works(check, "get_design")).design.palette.accent;
   },
@@ -104,6 +108,9 @@ export const agentChecks: Record<string, (check: Checker) => Promise<void>> = {
   },
   async apply_design(check) {
     await works(check, "apply_design", { draft_id: check.ids.draft, seller_approved: true });
+  },
+  async delete_design_draft(check) {
+    await works(check, "delete_design_draft", { draft_id: check.ids.draft, seller_approved: true });
   },
   async get_design_guide(check) {
     assert.ok((await works(check, "get_design_guide")).guide_code);
@@ -138,6 +145,9 @@ export const agentChecks: Record<string, (check: Checker) => Promise<void>> = {
   async update_landing_page(check) {
     const { page } = await works(check, "update_landing_page", { page_id: check.ids.page, version: await pageVersion(check), theme: "ink" });
     assert.equal(page.theme, "ink");
+  },
+  async undo_landing_page(check) {
+    assert.notEqual((await works(check, "undo_landing_page", { page_id: check.ids.page })).page.theme, "ink");
   },
   async link_landing_page(check) {
     const { page } = await works(check, "link_landing_page", { page_id: check.ids.page, version: await pageVersion(check), linked: false });

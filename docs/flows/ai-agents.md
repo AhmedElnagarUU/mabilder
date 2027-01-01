@@ -2,6 +2,22 @@
 
 A seller connects their own AI agent to their store, then runs the store by talking to it.
 
+## Where the seller finds it
+
+```mermaid
+flowchart TD
+  A[Gold AI agent link: side menu, or the card on the home page of phones] --> B[/shop/agents/]
+  A -->|hasConnection| A1[The link says Connected]
+  B --> C[Copy the link: CopyButton]
+  C --> D[ConnectGuide: Claude, ChatGPT or Other, on a computer or a phone]
+  D --> E[Opens the right page of the app, or /help/ai-agents]
+  E --> F[Connecting, below]
+  B --> G[Connected agents, and what the agent did]
+```
+
+The steps are in `connect-steps.tsx` and `agents.steps`; the page and the guide show the same ones. The menus of Claude and
+ChatGPT change, so check them again from time to time (last read in January 2027).
+
 ## Connecting
 
 ```mermaid
@@ -84,13 +100,13 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
 ## Tools
 
 - Store: `get_store`, `create_store`, `update_store`, `suggest_looks` ([designs.md](designs.md)), `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
-  `remove_logo`
+  `remove_logo`, `update_page_end` (the ordering help and the bottom of the page; `get_store` shows them as `page_end`)
 - Products: `list_products`, `add_product`, `add_products`, `update_product`, `update_products`, `delete_product`
   (needs the exact name)
 - Orders: `list_orders` (also finds one by number, name or phone), `get_sales_summary`, `update_order_status`
-- Designs ([designs.md](designs.md)): `get_design`, `change_design`, `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`
+- Designs ([designs.md](designs.md)): `get_design`, `change_design`, `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`, `delete_design_draft` (needs the seller's yes)
 - Landing pages ([landing-pages.md](landing-pages.md)), also without a store: `list_page_templates`, `list_landing_pages`, `get_landing_page`, `create_landing_page` (a draft),
-  `update_landing_page`, `link_landing_page`, `publish_landing_page` (needs the seller's yes), `delete_landing_page` (needs the exact name)
+  `update_landing_page`, `link_landing_page`, `publish_landing_page` (needs the seller's yes), `undo_landing_page` (the last change), `delete_landing_page` (needs the exact name)
 
 ## A landing page through an agent
 

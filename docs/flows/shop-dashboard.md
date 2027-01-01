@@ -11,6 +11,7 @@ flowchart TD
   S -- all hidden --> SP[Show a product]
   S -- draft --> PU[Publish]
   S -- published --> SH[Share the link]
+  W --> AG[Gold AI agent link, and a card on Home on phones: ai-agents.md]
   B --> M[Bottom menu: Home, Orders, Add, Products, My store]
   M --> E[Edit a product: the save sends the stock the owner saw]
   E --> K[Server applies only the difference, never below 0]

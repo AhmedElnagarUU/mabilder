@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { listActions } from "@/features/agents/actions/service";
 import { ActionList } from "@/features/agents/components/action-list";
-import { CodeBlock } from "@/features/agents/components/code-block";
+import { ConnectGuide } from "@/features/agents/components/connect-guide";
 import { ConnectionList } from "@/features/agents/components/connection-list";
+import { CopyButton } from "@/features/agents/components/copy-button";
 import { listConnections } from "@/features/agents/connections";
 import { mcpUrl } from "@/features/agents/urls";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopShell } from "@/features/shop/components/shop-shell";
-import { panel, secondaryButton } from "@/features/shop/components/styles";
+import { panel } from "@/features/shop/components/styles";
 import { tryLoad } from "@/features/shop/load";
 import { requireShopUser } from "@/features/shop/page-user";
-import { Link } from "@/shared/i18n/navigation";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop/agents">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,42 +22,46 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/shop/age
 
 export const dynamic = "force-dynamic";
 
-const steps = ["step1", "step2", "step3"] as const;
-
 export default async function ShopAgentsPage({ params }: PageProps<"/[locale]/shop/agents">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
   const user = await requireShopUser(locale, "/shop/agents");
-  const t = await getTranslations("agents.list");
-  const [loaded, actions] = await Promise.all([
+  const [t, start, guide, loaded, actions] = await Promise.all([
+    getTranslations("agents.list"),
+    getTranslations("agents.start"),
+    getTranslations("agents.guide"),
     tryLoad(() => listConnections(user.id)),
     tryLoad(() => listActions(user.id)),
   ]);
 
   return (
     <ShopShell user={user} title={t("title")} subtitle={t("subtitle")}>
-      <div className="max-w-xl space-y-8">
-        <section className={`${panel} space-y-4`}>
-          <h2 className="text-lg font-medium text-ink">{t("address")}</h2>
-          <CodeBlock code={mcpUrl()} />
-          <ol className="list-decimal space-y-2 ps-5 text-[15px] leading-[1.6] text-soft">
-            {steps.map((key) => (
-              <li key={key}>{t(key)}</li>
-            ))}
-          </ol>
-          <Link href="/help/ai-agents" className={`${secondaryButton} w-full`}>
-            {t("guide")}
-          </Link>
+      <div className="grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
+        <section className="gold-edge min-w-0 space-y-3 rounded-panel p-4 sm:p-5 lg:col-span-2">
+          <h2 className="text-lg font-medium text-ink">{start("copy")}</h2>
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <p dir="ltr" className="grid min-h-[52px] items-center overflow-x-auto rounded-xl border border-line bg-white/[0.04] px-4 font-mono text-[13px] whitespace-nowrap text-accent sm:text-[15px]">
+              {mcpUrl()}
+            </p>
+            <CopyButton text={mcpUrl()} label={start("copyButton")} strong />
+          </div>
         </section>
-        <section className="space-y-3">
-          <h2 className="text-lg font-medium text-ink">{t("connected")}</h2>
-          {loaded ? <ConnectionList connections={loaded.data} /> : <LoadFailed />}
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-lg font-medium text-ink">{t("actions")}</h2>
-          {actions ? <ActionList actions={actions.data} /> : <LoadFailed />}
-        </section>
+        <ConnectGuide />
+        <div className="min-w-0 space-y-6">
+          <section className={`${panel} space-y-1`}>
+            <h2 className="text-lg font-medium text-ink">{start("try")}</h2>
+            <p className="text-base text-accent">{guide("examples.look")}</p>
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-lg font-medium text-ink">{t("connected")}</h2>
+            {loaded ? <ConnectionList connections={loaded.data} /> : <LoadFailed />}
+          </section>
+          <section className="space-y-3">
+            <h2 className="text-lg font-medium text-ink">{t("actions")}</h2>
+            {actions ? <ActionList actions={actions.data} /> : <LoadFailed />}
+          </section>
+        </div>
       </div>
     </ShopShell>
   );

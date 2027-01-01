@@ -2,6 +2,7 @@
 
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
+import { AgentMenuLink } from "@/features/agents/components/agent-link";
 import { usePathname } from "@/shared/i18n/navigation";
 import { SidebarLink } from "@/shared/ui/sidebar-link";
 import { generalPath, isInStore, storePath } from "../store-path";
@@ -19,7 +20,7 @@ function StoreMenu({ pathname }: { pathname: string }) {
   );
 }
 
-export function SidebarNav({ newOrders }: { newOrders: number }) {
+export function SidebarNav({ newOrders, agentConnected }: { newOrders: number; agentConnected: boolean }) {
   const t = useTranslations("shop.nav");
   const pages = useTranslations("shop.pages");
   const pathname = usePathname();
@@ -40,6 +41,7 @@ export function SidebarNav({ newOrders }: { newOrders: number }) {
               active={open ? pathname === storePath : isCurrent(item.key, item.href, pathname)}
               badge={item.key === "orders" ? newOrders : 0}
             />
+            {item.key === "home" ? <AgentMenuLink connected={agentConnected} active={pathname === "/shop/agents"} /> : null}
             {open ? <StoreMenu pathname={pathname} /> : null}
             {/* Not in the phone menu, which is full: phones open them from My store and from the home page. */}
             {item.key === "products" ? (

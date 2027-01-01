@@ -2,7 +2,7 @@ import { z } from "zod";
 import { saveDraftSchema, type Draft, type Issue } from "../../designs/types";
 import { designChangeSchema, MAX_CHANGED_PARTS } from "../../designs/small-change";
 import {
-  applyDraft, getCurrentDesign, getDesignGuide, listDrafts, saveDraft, saveSmallChange, type DesignResult,
+  applyDraft, deleteDraft, getCurrentDesign, getDesignGuide, listDrafts, saveDraft, saveSmallChange, type DesignResult,
 } from "../../designs/service";
 import { appUrl } from "../urls";
 import { toSnakeCase } from "./convert";
@@ -144,5 +144,23 @@ export const applyDesignTool = defineTool({
     const { store, warnings } = read(await applyDraft(userId, draft_id));
 
     return { store: toStoreOutput(store), warnings: warnings.map((issue) => `${toSnakeCase(issue.path)}: ${issue.message}`) };
+  },
+});
+
+export const deleteDesignDraftTool = defineTool({
+  name: "delete_design_draft",
+  description:
+    "Delete a saved design for good. The look of the store does not change, but a deleted earlier look cannot be brought back. " +
+    "Only after the seller said yes to deleting this one.",
+  schema: z
+    .object({
+      draft_id: z.string().describe("The id in list_design_drafts"),
+      seller_approved: z.literal(true).describe("true only if the seller agreed to delete this design"),
+    })
+    .strict(),
+  hints: { destructiveHint: true },
+  async run(userId, { draft_id }) {
+    read(await deleteDraft(userId, draft_id));
+    return { deleted: true, draft_id };
   },
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createPage, deletePage, getPage, linkPage, listPages, updatePage } from "../../landing-pages/service";
+import { createPage, deletePage, getPage, linkPage, listPages, undoPage, updatePage } from "../../landing-pages/service";
 import { defaultTheme, starterSections } from "../../landing-pages/starters";
 import {
   MAX_PAGES, pageSectionSchema, pageTemplates, pageThemes, updatePageSchema,
@@ -425,6 +425,17 @@ export const publishLandingPageTool = defineTool({
   hints: { idempotentHint: true },
   async run(userId, { page_id, version, published }) {
     return { page: toPageOutput(unwrap(await updatePage(userId, page_id, { version, published }))) };
+  },
+});
+
+export const undoLandingPageTool = defineTool({
+  name: "undo_landing_page",
+  description:
+    "Bring back what a landing page showed before its last change. Only that one change can be undone. " +
+    "Stock and being online stay as they are. Ask the seller first when the page is published.",
+  schema: z.object({ page_id: pageId }).strict(),
+  async run(userId, { page_id }) {
+    return { page: toPageOutput(unwrap(await undoPage(userId, page_id))) };
   },
 });
 

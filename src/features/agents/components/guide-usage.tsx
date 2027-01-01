@@ -20,6 +20,9 @@ const tools = [
   "smallChange",
   "restyle",
   "landingPages",
+  "pageEnd",
+  "undoPage",
+  "deleteDraft",
 ] as const;
 const limits = ["payments", "password", "stores", "deleteStore"] as const;
 const safety = ["trust", "data", "check", "remove"] as const;

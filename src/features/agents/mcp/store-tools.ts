@@ -77,6 +77,7 @@ export const getStoreTool = defineTool({
     return {
       has_store: true,
       store: toStoreOutput(owned.store),
+      page_end: owned.store.ending,
       suited_styles: stylesFor(owned.store.category),
       plan,
       product_count: owned.products.length,

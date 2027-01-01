@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { hasConnection } from "@/features/agents/connections";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { PlanBadge } from "@/features/billing/components/plan-badge";
 import { SendFeedbackButton } from "@/features/feedback/components/send-feedback-button";
@@ -67,13 +68,13 @@ export async function ShopShell({
   action?: ReactNode;
   children: ReactNode;
 }) {
-  const newOrders = await loadNewOrders(user.id);
+  const [newOrders, agentConnected] = await Promise.all([loadNewOrders(user.id), hasConnection(user.id)]);
 
   return (
     <div className="relative min-h-dvh">
       <div aria-hidden className="studio-grid pointer-events-none fixed inset-0 z-0" />
       <div className="relative z-10 flex min-h-dvh">
-        <ShopSidebar user={user} newOrders={newOrders} />
+        <ShopSidebar user={user} newOrders={newOrders} agentConnected={agentConnected} />
         <div className="min-w-0 flex-1 px-4 sm:px-6 lg:px-8">
           <ShopHeader userId={user.id} crumb={crumb ?? title} />
           <main className="max-w-5xl pb-[calc(7rem+env(safe-area-inset-bottom))] text-base md:pb-12">

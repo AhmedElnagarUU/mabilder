@@ -2,11 +2,11 @@ import { SubscriptionRequiredError } from "../../billing/require-access";
 import { hasTooManyActions, recordAction } from "../actions/service";
 import { subscriptionSentence } from "./failures";
 import {
-  applyDesignTool, changeDesignTool, getDesignGuideTool, getDesignTool, listDesignDraftsTool, saveDesignDraftTool,
+  applyDesignTool, changeDesignTool, deleteDesignDraftTool, getDesignGuideTool, getDesignTool, listDesignDraftsTool, saveDesignDraftTool,
 } from "./design-tools";
 import {
   createLandingPageTool, deleteLandingPageTool, getLandingPageTool, linkLandingPageTool, listLandingPagesTool,
-  listPageTemplatesTool, publishLandingPageTool, updateLandingPageTool,
+  listPageTemplatesTool, publishLandingPageTool, undoLandingPageTool, updateLandingPageTool,
 } from "./landing-page-tools";
 import { suggestLooksTool } from "./look-tools";
 import { removeLogoTool, setLogoTool } from "./logo-tools";
@@ -15,6 +15,7 @@ import { listOrdersTool, salesSummaryTool, updateOrderStatusTool } from "./order
 import {
   addProductsTool, addProductTool, deleteProductTool, listProductsTool, updateProductsTool, updateProductTool,
 } from "./product-tools";
+import { updatePageEndTool } from "./page-end-tools";
 import type { McpServer, ToolResult } from "./protocol";
 import { createStoreTool, getStoreTool, updateStoreTool } from "./store-tools";
 import { refusal, ToolRefusal, type Tool } from "./tool";
@@ -38,6 +39,7 @@ export const tools: Tool[] = [
   savePhotosTool,
   setLogoTool,
   removeLogoTool,
+  updatePageEndTool,
   updateSeoTool,
   updatePixelsTool,
   getDesignTool,
@@ -46,6 +48,7 @@ export const tools: Tool[] = [
   saveDesignDraftTool,
   listDesignDraftsTool,
   applyDesignTool,
+  deleteDesignDraftTool,
   listPageTemplatesTool,
   listLandingPagesTool,
   getLandingPageTool,
@@ -53,6 +56,7 @@ export const tools: Tool[] = [
   updateLandingPageTool,
   linkLandingPageTool,
   publishLandingPageTool,
+  undoLandingPageTool,
   deleteLandingPageTool,
 ];
 

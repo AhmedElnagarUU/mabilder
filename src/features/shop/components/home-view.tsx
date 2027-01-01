@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { AgentCard } from "@/features/agents/components/agent-link";
 import type { Order } from "@/features/orders/types";
 import type { Product } from "@/features/products/types";
 import { formatMoney } from "@/features/stores/money";
@@ -80,12 +81,14 @@ export function HomeView({
   products,
   latestOrders,
   newOrders,
+  agentConnected,
   locale,
 }: {
   store: Store;
   products: Product[];
   latestOrders: Order[];
   newOrders: number;
+  agentConnected: boolean;
   locale: StoreLocale;
 }) {
   const t = useTranslations("shop.home");
@@ -94,6 +97,7 @@ export function HomeView({
 
   return (
     <div className="space-y-4">
+      <AgentCard connected={agentConnected} />
       {store.closedReason ? (
         <ClosedNotice reason={store.closedReason} />
       ) : (

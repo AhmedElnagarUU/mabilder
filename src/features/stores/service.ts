@@ -5,7 +5,7 @@ import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { clearStoreCache } from "./cache";
 import { storeDesignSchema, type DesignChoices } from "./design";
-import { storeEndingSchema } from "./ending";
+import { storeEndingSchema, type StoreEnding } from "./ending";
 import { storeLogoSchema, type StoreLogo } from "./logo";
 import {
   findStoreById,
@@ -222,9 +222,9 @@ export async function setStoreDesign(ownerId: string, body: unknown): Promise<St
   return { ok: true, value: updated };
 }
 
-export async function setStoreLogo(ownerId: string, logo: StoreLogo | null): Promise<StoreResult<Store>> {
+async function setStorePart(ownerId: string, part: Pick<Partial<Store>, "logo" | "ending">): Promise<StoreResult<Store>> {
   await requireAccess(ownerId);
-  const updated = await updateStoreRecord(ownerId, { logo });
+  const updated = await updateStoreRecord(ownerId, part);
 
   if (updated === "slug_taken" || !updated) {
     return { ok: false, code: "store_not_found" };
@@ -233,6 +233,15 @@ export async function setStoreLogo(ownerId: string, logo: StoreLogo | null): Pro
   clearStoreCache(updated.slug);
 
   return { ok: true, value: updated };
+}
+
+export function setStoreLogo(ownerId: string, logo: StoreLogo | null): Promise<StoreResult<Store>> {
+  return setStorePart(ownerId, { logo });
+}
+
+export async function setStoreEnding(ownerId: string, ending: StoreEnding): Promise<StoreResult<Store>> {
+  const parsed = storeEndingSchema.safeParse(ending);
+  return parsed.success ? setStorePart(ownerId, { ending: parsed.data }) : invalidFromZod(parsed.error);
 }
 
 // Always above usedBefore: the numbers the seller's landing pages used while there was no store.

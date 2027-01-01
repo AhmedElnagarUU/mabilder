@@ -273,3 +273,13 @@ optgroup {
     transition-delay: 0s !important;
   }
 }
+
+/* The gold edge with a soft glow: only for the AI agent link and the address to copy. */
+.gold-edge {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(160deg, rgba(227, 201, 160, 0.13), rgba(227, 201, 160, 0.03)) padding-box,
+    linear-gradient(#0d0d11, #0d0d11) padding-box,
+    linear-gradient(115deg, #fff1d6, #e3c9a0 40%, #8d6c3c) border-box;
+  box-shadow: 0 0 22px -5px rgba(227, 201, 160, 0.55);
+}
