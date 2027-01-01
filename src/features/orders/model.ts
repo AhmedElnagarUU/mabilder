@@ -6,6 +6,7 @@ const customerSchema = new Schema(
   {
     name: { type: String, required: true },
     phone: { type: String, required: true },
+    governorate: { type: String, default: null },
     city: { type: String, required: true },
     address: { type: String, required: true },
     note: { type: String, default: "" },

@@ -3,8 +3,10 @@
 import { useTranslations } from "next-intl";
 import type { CheckoutField } from "./order-request";
 
+type TypedField = Exclude<CheckoutField, "governorate">;
+
 // Limits mirror placeOrderSchema; the server checks them again.
-const fieldRules: Record<CheckoutField, { autoComplete: string; min?: number; max: number }> = {
+const fieldRules: Record<TypedField, { autoComplete: string; min?: number; max: number }> = {
   name: { autoComplete: "name", min: 2, max: 80 },
   phone: { autoComplete: "tel", min: 7, max: 20 },
   city: { autoComplete: "address-level2", min: 2, max: 80 },
@@ -12,7 +14,7 @@ const fieldRules: Record<CheckoutField, { autoComplete: string; min?: number; ma
   note: { autoComplete: "off", max: 500 },
 };
 
-export function Field({ name, invalid }: { name: CheckoutField; invalid: boolean }) {
+export function Field({ name, invalid }: { name: TypedField; invalid: boolean }) {
   const t = useTranslations("storefront.checkout");
   const { autoComplete, min, max } = fieldRules[name];
   const id = `checkout-${name}`;

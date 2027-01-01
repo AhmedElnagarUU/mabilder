@@ -14,6 +14,7 @@ import { storeHref } from "../links";
 import { track } from "../pixels/track";
 import { CartLines } from "./cart-lines";
 import { Field, Honeypot } from "./checkout-fields";
+import { DeliveryLine, PlaceField, useDelivery } from "./delivery";
 import { checkoutFields, sendOrder, type CheckoutField, type OrderResult } from "./order-request";
 import { ThankYou } from "./thank-you";
 
@@ -35,6 +36,7 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [sending, setSending] = useState(false);
+  const { places, place, choose, feeOf } = useDelivery(store);
   // Reused when the same cart is sent again, so a lost answer never creates a second order.
   const attempt = useRef<{ cart: string; requestId: string } | null>(null);
 
@@ -51,10 +53,10 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
 
     if (lines.length > 0 && !checkoutTracked.current) {
       checkoutTracked.current = true;
-      const { total } = cartTotals(lines, products, store.deliveryFee);
+      const { total } = cartTotals(lines, products, feeOf);
       track({ name: "start_checkout", amount: total, ids: productIds(lines) });
     }
-  }, [stored, products, store.deliveryFee]);
+  }, [stored, products, feeOf]);
 
   if (placed) {
     return <ThankYou order={placed} slug={store.slug} whatsapp={store.whatsapp} locale={store.locale} />;
@@ -65,7 +67,7 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
   }
 
   const lines = dropMissing(stored, products);
-  const totals = cartTotals(lines, products, store.deliveryFee);
+  const totals = cartTotals(lines, products, feeOf);
   const hasSoldOut = lines.some((line) => products.find((item) => item.id === line.productId)?.soldOut);
   const invalid: CheckoutField[] = problem?.code === "invalid_request" ? problem.fields : [];
   const money = (amount: number) => formatMoney(amount, store.currency, store.locale);
@@ -101,12 +103,14 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const customer = Object.fromEntries(
-      checkoutFields.map((field) => [field, readText(data, field)]),
-    ) as PlaceOrderInput["customer"];
+    const customer = {
+      ...Object.fromEntries(checkoutFields.map((field) => [field, readText(data, field)])),
+      governorate: place,
+    } as PlaceOrderInput["customer"];
+    const fields: CheckoutField[] = [...(normalizePhone(customer.phone) ? [] : ["phone" as const]), ...(places && !place ? ["governorate" as const] : [])];
 
-    if (!normalizePhone(customer.phone)) {
-      setProblem({ code: "invalid_request", fields: ["phone"] });
+    if (fields.length > 0) {
+      setProblem({ code: "invalid_request", fields });
       return;
     }
 
@@ -152,9 +156,13 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
         />
         <form onSubmit={submit} data-clarity-mask="true" className="s-panel flex flex-col gap-4">
           <h2 className="font-display text-2xl">{t("checkout.title")}</h2>
-          {checkoutFields.map((field) => (
-            <Field key={field} name={field} invalid={invalid.includes(field)} />
-          ))}
+          {checkoutFields.map((field) =>
+            field !== "governorate" ? (
+              <Field key={field} name={field} invalid={invalid.includes(field)} />
+            ) : places ? (
+              <PlaceField key={field} terms={store} places={places} place={place} fee={totals.delivery} invalid={invalid.includes(field)} onChoose={choose} />
+            ) : null,
+          )}
           <Honeypot />
 
           <dl className="s-summary">
@@ -162,10 +170,7 @@ export function Checkout({ store, products }: { store: PublicStore; products: Ca
               <dt>{t("cart.subtotal")}</dt>
               <dd>{money(totals.subtotal)}</dd>
             </div>
-            <div>
-              <dt>{t("cart.delivery")}</dt>
-              <dd>{totals.delivery === 0 ? t("cart.free") : money(totals.delivery)}</dd>
-            </div>
+            <DeliveryLine terms={store} fee={totals.delivery} />
             <div className="s-summary-total">
               <dt>{t("cart.total")}</dt>
               <dd>{money(totals.total)}</dd>

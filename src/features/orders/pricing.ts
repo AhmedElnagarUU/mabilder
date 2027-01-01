@@ -27,7 +27,7 @@ export function quantitiesByProduct(items: { productId: string; quantity: number
 }
 
 // A product the browser asks for but `products` lacks is deleted or hidden: it cannot be bought.
-export function priceOrder(lines: Lines, products: PricingProduct[], deliveryFee: number): PricingResult {
+export function priceOrder(lines: Lines, products: PricingProduct[], deliveryOf: (subtotal: number) => number): PricingResult {
   const byId = new Map(products.map((product) => [product.id, product]));
   const missing = [...new Set(lines.map((line) => line.productId).filter((id) => !byId.has(id)))];
 
@@ -65,6 +65,7 @@ export function priceOrder(lines: Lines, products: PricingProduct[], deliveryFee
 
   const merged = [...items.values()];
   const subtotal = merged.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const deliveryFee = deliveryOf(subtotal);
 
   return { ok: true, items: merged, subtotal, deliveryFee, total: subtotal + deliveryFee };
 }

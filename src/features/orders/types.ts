@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { governorates } from "../stores/shipping";
 import { MAX_MONEY, type StoreCurrency } from "../stores/types";
 import { MAX_LINE_QUANTITY, MAX_ORDER_LINES } from "./limits";
 
@@ -24,6 +25,8 @@ export const placeOrderSchema = z
       .object({
         name: z.string().trim().min(2).max(80),
         phone: z.string().trim().min(7).max(20),
+        // Asked only when the price depends on it.
+        governorate: z.enum(governorates).nullable().default(null),
         city: z.string().trim().min(2).max(80),
         address: z.string().trim().min(5).max(300),
         note: z.string().trim().max(500).default(""),

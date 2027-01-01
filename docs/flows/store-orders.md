@@ -5,7 +5,7 @@ A customer places a cash-on-delivery order on a store; the server checks, prices
 ```mermaid
 flowchart TD
   C["Customer submits checkout form"] --> R["POST /api/public/stores/slug/orders"]
-  R --> V{"Fields valid? 1-20 lines, qty 1-10, phone, size"}
+  R --> V{"Fields valid? 1-20 lines, qty 1-10, phone, size, a governorate the store delivers to when prices depend on it"}
   V -- no --> E400["400 invalid_request, nothing saved"]
   V -- yes --> H{"Honeypot filled?"}
   H -- yes --> D200["Silent drop, nothing saved"]
@@ -13,7 +13,7 @@ flowchart TD
   Q -- yes --> OLD["Return the first order again, no new order"]
   Q -- no --> RL{"Under 5 orders per visitor per hour per store?"}
   RL -- no --> E429["429 rate_limited, nothing saved"]
-  RL -- yes --> P["Prices and stock read from the database"]
+  RL -- yes --> P["Prices and stock read from the database, delivery from the store (shipping.md)"]
   P --> PC{"expectedTotal equals server total?"}
   PC -- no --> E409P["409 price_changed, nothing saved"]
   PC -- yes --> RS["reserveStock: atomic update per product"]

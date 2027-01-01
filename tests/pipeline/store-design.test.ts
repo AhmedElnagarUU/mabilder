@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readyShipping } from "../../src/features/stores/shipping";
 import { readyEnding } from "../../src/features/stores/ending";
 import { overlayDraft } from "../../src/features/designs/overlay";
 import { contrastRatio, designColors } from "../../src/features/storefront/colors";
@@ -83,7 +84,7 @@ test("a preview lays the draft's look and words over the store and changes nothi
     headline: "Old",
     tagline: "Old line",
     coverUrl: "https://example.com/old.jpg",
-    deliveryFee: 5000,
+    deliveryFee: 5000, shipping: readyShipping,
     seo: emptySeo,
     pixels: noPixels,
     design: null,

@@ -1,4 +1,3 @@
-import { moneyToInput, parseMoney } from "../stores/money";
 import { updateStoreSchema, type Store, type UpdateStoreInput } from "../stores/types";
 import { changedFields } from "./changed-fields";
 import { toFieldNames } from "./request";
@@ -11,7 +10,6 @@ export type SettingsDraft = {
   name: string;
   category: Store["category"];
   whatsapp: string;
-  deliveryFee: string;
   slug: string;
 };
 
@@ -24,7 +22,6 @@ export function toSettingsDraft(store: Store): SettingsDraft {
     name: store.name,
     category: store.category,
     whatsapp: store.whatsapp,
-    deliveryFee: moneyToInput(store.deliveryFee, store.currency),
     slug: store.slug,
   };
 }
@@ -38,10 +35,6 @@ export function readSettingsDraft(
 
   if ("coverUrl" in changes) {
     changes.coverUrl = draft.coverUrl.trim() || null;
-  }
-
-  if ("deliveryFee" in changes) {
-    changes.deliveryFee = parseMoney(draft.deliveryFee.trim() || "0", store.currency);
   }
 
   const result = updateStoreSchema.safeParse(changes);

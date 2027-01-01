@@ -1,5 +1,6 @@
 import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
+import { governorates } from "../stores/shipping";
 import type { StoreCurrency } from "../stores/types";
 import { OrderBookModel, OrderModel, type OrderDocument } from "./model";
 import { ORDER_LIST_LIMIT, orderStatuses, type Order, type OrderStatus, type SalesSummary } from "./types";
@@ -20,6 +21,7 @@ function toOrder(document: LeanOrder): Order {
     customer: {
       name: document.customer.name,
       phone: document.customer.phone,
+      governorate: governorates.find((place) => place === document.customer.governorate) ?? null,
       city: document.customer.city,
       address: document.customer.address,
       note: document.customer.note ?? "",

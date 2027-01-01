@@ -1,5 +1,6 @@
 // What the seller and the customers see of a saved page.
 import type { Product } from "../products/types";
+import { readyShipping } from "../stores/shipping";
 import { storeState } from "../stores/state";
 import { storeUrl } from "../stores/store-url";
 import type { Store } from "../stores/types";
@@ -25,9 +26,15 @@ export function productOf(page: SavedPage, { product }: StoreSide): PageProduct 
   return { name, description, price, oldPrice, stock, sizes, photos };
 }
 
-function sellingTerms(page: SavedPage, { store }: StoreSide): Pick<LandingPage, "currency" | "whatsapp" | "deliveryFee"> {
-  const { currency, whatsapp, deliveryFee } = page.productId !== null && store ? store : page;
-  return { currency, whatsapp, deliveryFee };
+function sellingTerms(page: SavedPage, { store }: StoreSide): Pick<LandingPage, "currency" | "whatsapp" | "deliveryFee" | "shipping"> {
+  if (page.productId !== null && store) {
+    const { currency, whatsapp, deliveryFee, shipping } = store;
+    return { currency, whatsapp, deliveryFee, shipping };
+  }
+
+  // A page of its own has one price.
+  const { currency, whatsapp, deliveryFee } = page;
+  return { currency, whatsapp, deliveryFee, shipping: readyShipping };
 }
 
 // A product the seller hid in the store cannot be bought, so it counts as gone.
@@ -78,7 +85,7 @@ export function toLandingPage(page: SavedPage, side: StoreSide): LandingPage {
 // Fields are listed one by one, so a new field is never published by accident.
 export function toPublicPage(page: SavedPage, side: StoreSide): PublicPage {
   const { stock, ...product } = productOf(page, side);
-  const { currency, whatsapp, deliveryFee } = sellingTerms(page, side);
+  const { currency, whatsapp, deliveryFee, shipping } = sellingTerms(page, side);
   const store = page.productId !== null && side.store && storeState(side.store) === "open" ? side.store : null;
 
   return {
@@ -92,6 +99,7 @@ export function toPublicPage(page: SavedPage, side: StoreSide): PublicPage {
     locale: page.locale,
     currency,
     deliveryFee,
+    shipping,
     showWhatsapp: page.showWhatsapp,
     sections: page.sections,
     pixels: page.pixels,

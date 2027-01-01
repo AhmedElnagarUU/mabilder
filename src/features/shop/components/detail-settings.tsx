@@ -1,16 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { StoreCurrency } from "@/features/stores/types";
 import { CategoryPicker } from "./category-picker";
 import { FormField } from "./form-field";
-import { NumberInput } from "./number-input";
 import type { SectionProps } from "./look-settings";
 import { shopInput } from "./styles";
 
-export function DetailSettings({ draft, set, fieldError, currency }: SectionProps & { currency: StoreCurrency }) {
+export function DetailSettings({ draft, set, fieldError }: SectionProps) {
   const t = useTranslations("shop.settings");
-  const currencies = useTranslations("shop.currencies");
   const categories = useTranslations("shop.categories");
 
   return (
@@ -31,9 +28,6 @@ export function DetailSettings({ draft, set, fieldError, currency }: SectionProp
       </FormField>
       <FormField label={t("whatsapp")} error={fieldError("whatsapp")}>
         <input className={shopInput} type="tel" dir="ltr" value={draft.whatsapp} onChange={(event) => set("whatsapp", event.target.value)} />
-      </FormField>
-      <FormField label={t("deliveryFee", { currency: currencies(currency) })} hint={t("deliveryFeeHint")} error={fieldError("deliveryFee")}>
-        <NumberInput inputMode="decimal" value={draft.deliveryFee} onChange={(value) => set("deliveryFee", value)} />
       </FormField>
       <FormField label={t("address")} hint={t("addressHint")} error={fieldError("slug")}>
         <input

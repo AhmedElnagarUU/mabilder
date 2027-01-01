@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isSafeImageUrl } from "../../shared/html";
 import { normalizePhone } from "../../shared/phone";
 import { pixelsSchema, type StorePixels } from "../stores/marketing";
+import type { StoreShipping } from "../stores/shipping";
 import { MAX_MONEY, slugSchema, storeCurrencies, storeLocales, type StoreCurrency, type StoreLocale } from "../stores/types";
 
 // Drafts count too.
@@ -133,13 +134,14 @@ export type LandingPage = {
   accent: string | null;
   locale: StoreLocale;
   published: boolean;
-  // Linked: product, currency, whatsapp and deliveryFee below are the store's, and productId is set.
+  // Linked: product, currency, whatsapp, deliveryFee and shipping below are the store's, and productId is set.
   linked: boolean;
   productId: string | null;
   product: PageProduct;
   currency: StoreCurrency;
   whatsapp: string | null;
   deliveryFee: number;
+  shipping: StoreShipping;
   showWhatsapp: boolean;
   sections: PageSection[];
   pixels: StorePixels;
@@ -154,7 +156,7 @@ export type LandingPage = {
 // What customers may see: whether it can be bought, never how many are left.
 export type PublicPage = Pick<
   LandingPage,
-  "id" | "slug" | "url" | "name" | "template" | "theme" | "accent" | "locale" | "currency" | "deliveryFee" | "showWhatsapp" | "sections" | "pixels"
+  "id" | "slug" | "url" | "name" | "template" | "theme" | "accent" | "locale" | "currency" | "deliveryFee" | "shipping" | "showWhatsapp" | "sections" | "pixels"
 > & {
   product: Omit<PageProduct, "stock"> & { soldOut: boolean };
   whatsapp: string;

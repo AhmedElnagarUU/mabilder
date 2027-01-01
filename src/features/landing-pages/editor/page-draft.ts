@@ -147,6 +147,7 @@ export function toPreviewPage(page: LandingPage, draft: PageDraft, store: Public
     locale: draft.locale,
     currency: page.linked ? page.currency : draft.currency,
     deliveryFee: page.linked ? page.deliveryFee : Math.max(readMoney(draft.deliveryFee, draft.currency), 0),
+    shipping: page.shipping,
     showWhatsapp: draft.showWhatsapp,
     sections: withFinishedItems(draft.sections),
     pixels: page.pixels,

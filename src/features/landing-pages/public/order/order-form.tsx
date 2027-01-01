@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { normalizePhone } from "../../../../shared/phone";
 import type { PlacedOrder, PlaceOrderInput } from "../../../orders/types";
+import type { Governorate } from "../../../stores/shipping";
 import { Field, Honeypot } from "../../../storefront/components/checkout-fields";
+import { DeliveryLine, PlaceField, useDelivery } from "../../../storefront/components/delivery";
 import { checkoutFields, sendOrderTo, type CheckoutField, type OrderResult } from "../../../storefront/components/order-request";
 import { QuantityStepper } from "../../../storefront/components/quantity-stepper";
 import { track } from "../../../storefront/pixels/track";
@@ -18,13 +20,18 @@ import { SizeChoice } from "./size-choice";
 
 type Problem = Exclude<OrderResult, { code: "placed" }>;
 
-function readCustomer(data: FormData): PlaceOrderInput["customer"] {
-  return Object.fromEntries(checkoutFields.map((field) => [field, String(data.get(field) ?? "").trim()])) as PlaceOrderInput["customer"];
+function readCustomer(data: FormData, governorate: Governorate | null): PlaceOrderInput["customer"] {
+  const typed = Object.fromEntries(checkoutFields.map((field) => [field, String(data.get(field) ?? "").trim()]));
+  return { ...typed, governorate } as PlaceOrderInput["customer"];
 }
 
 // The same checks as the server's, so the customer hears about all of them at once and in the page's language.
 function wrongFields(form: HTMLFormElement, customer: PlaceOrderInput["customer"]): CheckoutField[] {
   return checkoutFields.filter((field) => {
+    if (field === "governorate") {
+      return form.elements.namedItem(field) !== null && !customer.governorate;
+    }
+
     const { minLength, required } = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement;
     return field === "phone" ? !normalizePhone(customer.phone) : required && customer[field].length < minLength;
   });
@@ -41,6 +48,7 @@ export function OrderForm({ page, live }: { page: PublicPage; live: boolean }) {
   const words = useTranslations("storefront");
   const router = useRouter();
   const { size, quantity, setQuantity } = useOrderChoice();
+  const { places, place, choose, feeOf } = useDelivery(page);
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [sizeMissing, setSizeMissing] = useState(false);
@@ -51,7 +59,8 @@ export function OrderForm({ page, live }: { page: PublicPage; live: boolean }) {
 
   const { sizes, price } = page.product;
   const subtotal = price * quantity;
-  const total = subtotal + page.deliveryFee;
+  const fee = feeOf(subtotal);
+  const total = subtotal + (fee ?? 0);
   const invalid = problem?.code === "invalid_request" ? problem.fields : [];
   const money = (amount: number) => formatMoney(amount, page.currency, page.locale);
 
@@ -83,7 +92,7 @@ export function OrderForm({ page, live }: { page: PublicPage; live: boolean }) {
 
     const form = event.currentTarget;
     const data = new FormData(form);
-    const customer = readCustomer(data);
+    const customer = readCustomer(data, place);
     const noSize = sizes.length > 0 && !size;
     const fields = wrongFields(form, customer);
 
@@ -97,7 +106,7 @@ export function OrderForm({ page, live }: { page: PublicPage; live: boolean }) {
 
     setSending(true);
     const result = await sendOrderTo(`/api/public/pages/${encodeURIComponent(page.slug)}/orders`, {
-      requestId: requestIdFor(JSON.stringify([size, quantity, total])),
+      requestId: requestIdFor(JSON.stringify([size, quantity, place, total])),
       customer,
       size,
       quantity,
@@ -132,9 +141,13 @@ export function OrderForm({ page, live }: { page: PublicPage; live: boolean }) {
       </div>
 
       <div className="lp-fields">
-        {checkoutFields.map((field) => (
-          <Field key={field} name={field} invalid={invalid.includes(field)} />
-        ))}
+        {checkoutFields.map((field) =>
+          field !== "governorate" ? (
+            <Field key={field} name={field} invalid={invalid.includes(field)} />
+          ) : places ? (
+            <PlaceField key={field} terms={page} places={places} place={place} fee={fee} invalid={invalid.includes(field)} onChoose={choose} />
+          ) : null,
+        )}
         <div className="lp-sr">
           <Honeypot />
         </div>
@@ -145,10 +158,7 @@ export function OrderForm({ page, live }: { page: PublicPage; live: boolean }) {
           <dt>{words("cart.subtotal")}</dt>
           <dd>{money(subtotal)}</dd>
         </div>
-        <div>
-          <dt>{words("cart.delivery")}</dt>
-          <dd>{page.deliveryFee === 0 ? words("cart.free") : money(page.deliveryFee)}</dd>
-        </div>
+        <DeliveryLine terms={page} fee={fee} />
         <div className="lp-total">
           <dt>{words("cart.total")}</dt>
           <dd>{money(total)}</dd>

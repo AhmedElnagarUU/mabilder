@@ -238,6 +238,14 @@ test("AI-5: an agent runs the store through the tools", async () => {
 
   const published = await succeed(token, "update_store", { published: true, delivery_fee: 50 });
   assert.deepEqual([published.store.published, published.store.delivery_fee], [true, 50]);
+
+  const shipping = { by_governorate: true, prices: { cairo: 40.5, aswan: null }, free_from: 900, delivery_days: "2-4" };
+  const shipped = await succeed(token, "update_store", { shipping });
+  assert.deepEqual(shipped.store.shipping, shipping);
+  // Only what is sent changes.
+  const changed = await succeed(token, "update_store", { shipping: { prices: { giza: 30 }, free_from: null } });
+  assert.deepEqual(changed.store.shipping, { ...shipping, prices: { ...shipping.prices, giza: 30 }, free_from: null });
+  await succeed(token, "update_store", { shipping: { by_governorate: false } });
   assert.ok((published.store.url as string).startsWith("http"));
 
   const ordered = await postOrder(published.store.slug, orderBody([{ productId, quantity: 2 }], 55_100));

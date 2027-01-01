@@ -42,7 +42,8 @@ screens the same five items move to the side.
 - **Home:** what to do next, new orders, store link, publish.
 - **Orders:** newest first, filter by status, call or WhatsApp the customer, change status.
 - **Add / Products:** photos, name, price, old price, stock, sizes, category, description, show or hide.
-- **My store:** name, text, main photo, style, colour, WhatsApp, delivery fee, link, publish or unpublish.
+- **My store:** name, text, main photo, style, colour, WhatsApp, link, publish or unpublish.
+- **Shipping:** one delivery price, or a price for each governorate of Egypt (any can be off); free delivery from an amount; delivery time.
 
 ### 4.3 The store [v1]
 - Home (main banner, categories, products), product page, cart, checkout, thank-you message.
@@ -51,7 +52,7 @@ screens the same five items move to the side.
 - Address: `name.<stores domain>`, or `/store/name` when no stores domain is configured.
 
 ### 4.4 Orders [v1]
-- Cash on delivery. Name, phone, city, address, note.
+- Cash on delivery. Name, phone, governorate (when the price depends on it), city, address, note.
 - The server decides price and stock. The customer is told if a price changed or an item ran out.
 - The owner gets a notification. Statuses: new, confirmed, shipped, delivered, cancelled.
   Cancelling puts the stock back.
@@ -66,7 +67,7 @@ online and keeps receiving orders.
 |---|---|
 | AI writes the store text and product descriptions from photos | M5 |
 | Better photos: crop, clean background | M5 |
-| Stock per size, colours, discount codes, delivery fee per city | later |
+| Stock per size, colours, discount codes | later |
 | Online card payment (each seller connects their own account) | later |
 | Owner's own domain (Pro), two languages in one store | later |
 

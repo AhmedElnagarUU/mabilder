@@ -103,12 +103,14 @@ export function countItems(lines: CartLine[]): number {
   return lines.reduce((count, line) => count + line.quantity, 0);
 }
 
-// Sold-out and missing products are never counted.
-export function cartTotals(lines: CartLine[], products: CartProduct[], deliveryFee: number) {
+// Sold-out and missing products are never counted. delivery is null, and not in the total, until the customer chose a place.
+export function cartTotals(lines: CartLine[], products: CartProduct[], deliveryOf: (subtotal: number) => number | null) {
   const subtotal = lines.reduce((sum, line) => {
     const product = products.find((item) => item.id === line.productId);
     return product && !product.soldOut ? sum + product.price * line.quantity : sum;
   }, 0);
 
-  return { subtotal, delivery: deliveryFee, total: subtotal + deliveryFee };
+  const delivery = deliveryOf(subtotal);
+
+  return { subtotal, delivery, total: subtotal + (delivery ?? 0) };
 }

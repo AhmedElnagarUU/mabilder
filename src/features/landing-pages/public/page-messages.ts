@@ -4,8 +4,8 @@
 import type { Messages } from "next-intl";
 
 export function pageMessages({ offer, storefront }: Messages) {
-  const { checkout, product, cart, info } = storefront;
-  return { offer, storefront: { checkout, product, cart, info } };
+  const { checkout, product, cart, info, governorates } = storefront;
+  return { offer, storefront: { checkout, product, cart, info, governorates } };
 }
 
 export type PageMessages = ReturnType<typeof pageMessages>;

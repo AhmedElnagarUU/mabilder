@@ -1,6 +1,7 @@
 // Example pages for the template gallery and its pictures. Example words only: no customer ever sees these, and there
 // are no reviews in them, because reviews are never invented.
 import { noPixels } from "../../stores/pixels";
+import { readyShipping } from "../../stores/shipping";
 import type { StoreLocale } from "../../stores/types";
 import type { PageSection, PageTemplate, PageTheme, PublicPage } from "../types";
 
@@ -182,6 +183,7 @@ export function samplePage(template: PageTemplate, theme: PageTheme, locale: Sto
     locale,
     currency: "EGP",
     deliveryFee: 6000,
+    shipping: readyShipping,
     showWhatsapp: true,
     sections: sample.sections(text),
     pixels: noPixels,

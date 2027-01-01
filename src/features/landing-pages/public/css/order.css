@@ -16,13 +16,16 @@
 .lp .s-label { display: block; margin-bottom: 0.375rem; padding: 0; font-size: 0.95rem; font-weight: 600; }
 .lp .s-input {
   width: 100%; min-height: 3.125rem; padding: 0.625rem 0.875rem; border: 1px solid color-mix(in srgb, var(--lp-ink) 55%, var(--lp-bg)); border-radius: var(--lp-control-corner);
-  background: var(--lp-surface); color: var(--lp-ink); font-size: 1rem; text-align: start; resize: vertical;
+  background: var(--lp-surface); color: var(--lp-ink); font-size: 1rem; text-align: start; resize: vertical; font-family: inherit;
 }
 .lp .s-input:focus { outline: 2px solid var(--lp-accent-text); outline-offset: 0; }
 .lp .s-input[aria-invalid] { border: 2px solid var(--lp-error); }
 /* The number is typed left to right but sits on the Arabic start side. */
 .lp[dir="rtl"] input[type="tel"] { text-align: right; }
 .lp .s-error { margin-top: 0.25rem; color: var(--lp-error); font-size: 0.9rem; font-weight: 600; }
+
+.lp .s-note { display: block; margin-top: 0.25rem; font-size: 0.9rem; }
+.lp .s-note:empty { display: none; }
 
 .lp-sizes > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .lp-sizes label { position: relative; cursor: pointer; }
@@ -38,6 +41,7 @@
 
 .lp-sum { display: grid; gap: 0.25rem; padding-top: 1rem; border-top: 1px solid var(--lp-line); font-variant-numeric: tabular-nums; }
 .lp-sum > div { display: flex; justify-content: space-between; gap: 1rem; }
+.lp-sum dd { text-align: end; }
 .lp-total { align-items: baseline; font-weight: 700; }
 .lp-total dd { font-size: 1.5rem; }
 .lp-problem { padding: 0.875rem 1rem; border: 2px solid var(--lp-error); border-radius: var(--lp-control-corner); color: var(--lp-error); font-weight: 600; }
@@ -81,7 +85,7 @@
   .lp-order-about { position: sticky; top: 2.5rem; }
   .lp-form, .lp-state { padding: 2.25rem; }
   .lp-fields { grid-template-columns: 1fr 1fr; }
-  .lp-fields > div:first-child, .lp-fields > div:has(textarea) { grid-column: 1 / -1; }
+  .lp-fields > div:first-child, .lp-fields > div:has(textarea), .lp-fields > div:has(select) + div { grid-column: 1 / -1; }
   .lp-order-product { grid-template-columns: 7rem 1fr; }
   .lp-order-product .lp-photo { height: 8.5rem; }
   [data-template="beauty"] .lp-form { padding-top: 0; }

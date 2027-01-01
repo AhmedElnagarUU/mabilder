@@ -9,6 +9,7 @@ import { storeCategories, storeCurrencies, offeredStyles, storeLocales, type Sto
 import { appUrl } from "../urls";
 import { renameKeys, toCamelCase, toMoney } from "./convert";
 import { refuse, unwrap } from "./failures";
+import { readShippingArgs, shippingArgs, toShippingOutput } from "./shipping-args";
 import { defineTool, readPrice } from "./tool";
 
 function toPublicAddress(slug: string): string {
@@ -31,6 +32,7 @@ export function toStoreOutput(store: Store) {
     cover_url: store.coverUrl,
     logo_url: store.logo?.url ?? null,
     delivery_fee: toMoney(store.deliveryFee, store.currency),
+    shipping: toShippingOutput(store),
     slug: store.slug,
     url: toPublicAddress(store.slug),
     published: store.published,
@@ -111,7 +113,7 @@ export const updateStoreTool = defineTool({
   description:
     "Change store settings; send only what changes. published: true puts the store online (ask the seller first; " +
     "it needs a visible product), false takes it offline. delivery_fee is in normal money (50 means 50 of the " +
-    "currency). Changing slug changes the store address and breaks links already shared.",
+    "currency); it is the price everywhere, unless shipping has a price for each governorate. Changing slug changes the store address and breaks links already shared.",
   schema: z
     .object({
       name: z.string(),
@@ -123,6 +125,7 @@ export const updateStoreTool = defineTool({
       tagline: z.string().describe("Up to 200 characters; empty shows the default"),
       cover_url: z.string().nullable().describe("Public http(s) image address"),
       delivery_fee: z.number().min(0),
+      shipping: shippingArgs,
       slug: z.string(),
       published: z.boolean(),
       show_whatsapp: z.boolean().describe("The round WhatsApp icon on every store page"),
@@ -130,12 +133,16 @@ export const updateStoreTool = defineTool({
     .partial()
     .strict(),
   hints: { idempotentHint: true },
-  async run(userId, { delivery_fee, ...changes }) {
+  async run(userId, { delivery_fee, shipping, ...changes }) {
     const store = (await getOwnerStore(userId)) ?? refuse("store_not_found");
     const body = renameKeys(changes, toCamelCase);
 
     if (delivery_fee !== undefined) {
       body.deliveryFee = readPrice(delivery_fee, store.currency, "delivery_fee");
+    }
+
+    if (shipping) {
+      body.shipping = readShippingArgs(store, shipping);
     }
 
     return { store: toStoreOutput(unwrap(await updateStore(userId, body, hasActiveProducts))) };

@@ -67,6 +67,8 @@ const storeSchema = new Schema(
     tagline: { type: String, default: "" },
     coverUrl: { type: String, default: null },
     deliveryFee: { type: Number, min: 0, default: 0 },
+    // null: one price everywhere. Checked and read by stores/shipping.ts.
+    shipping: { type: Schema.Types.Mixed, default: null },
     published: { type: Boolean, default: false },
     // Set only by the admin: why BOCHKE closed the store. null: not closed.
     closedReason: { type: String, default: null },

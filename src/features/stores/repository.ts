@@ -3,6 +3,7 @@ import { isValidObjectId } from "mongoose";
 import { designChoiceNames, storeDesignSchema, type DesignChoices, type StoreDesign } from "./design";
 import { emptySeo, noPixels, pixelNames, type StorePixels, type StoreSeo } from "./marketing";
 import { toEnding, type StoreEnding } from "./ending";
+import { toShipping } from "./shipping-schema";
 import { toLogo, type StoreLogo } from "./logo";
 import { StoreModel, type StoreDocument } from "./model";
 import type { StoreState } from "./state";
@@ -70,6 +71,7 @@ function toStore(document: LeanStore): Store {
     tagline: document.tagline ?? "",
     coverUrl: document.coverUrl ?? null,
     deliveryFee: document.deliveryFee,
+    shipping: toShipping(document.shipping),
     published: document.published,
     closedReason: document.closedReason ?? null,
     showWhatsapp: document.showWhatsapp ?? true,

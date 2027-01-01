@@ -1,5 +1,7 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { nichePhoto } from "@/features/stores/niches";
+import { formatMoney } from "@/features/stores/money";
+import { deliverySummary, placesOf } from "@/features/stores/shipping";
 import type { Store } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import { Icon } from "@/shared/ui/icon";
@@ -27,7 +29,19 @@ function CustomizeCard({ photo }: { photo: string }) {
   );
 }
 
-function StorePages({ themeName }: { themeName: string }) {
+// "26 governorates, from EGP 50", or the one price.
+function useShippingWords(store: Store): string {
+  const t = useTranslations("shop.shipping");
+  const info = useTranslations("storefront.info");
+  const locale = useLocale() === "ar" ? "ar" : "en";
+  const summary = deliverySummary(store);
+  const places = placesOf(store);
+  const price = "fee" in summary ? info(summary.text, { fee: formatMoney(summary.fee, store.currency, locale) }) : info(summary.text);
+
+  return places ? t("summary", { count: places.length, price }) : price;
+}
+
+function StorePages({ themeName, shipping }: { themeName: string; shipping: string }) {
   const t = useTranslations("shop.overview");
   const nav = useTranslations("shop.nav");
 
@@ -40,7 +54,7 @@ function StorePages({ themeName }: { themeName: string }) {
               <Icon name={item.icon} className="h-5 w-5 shrink-0 text-accent" />
               <span className="min-w-0 flex-1">
                 <span className="block text-base text-ink">{nav(item.key)}</span>
-                <span className="block text-[14px] break-words text-muted">{t(`about.${item.key}`, { theme: themeName })}</span>
+                <span className="block text-[14px] break-words text-muted">{t(`about.${item.key}`, { theme: themeName, shipping })}</span>
               </span>
               <Icon name="chevron" className="h-4 w-4 shrink-0 -rotate-90 text-muted rtl:rotate-90" />
             </Link>
@@ -54,13 +68,14 @@ function StorePages({ themeName }: { themeName: string }) {
 // The first page of My store: Customize, then a list of the store's other pages.
 export function StoreOverview({ store }: { store: Store }) {
   const styles = useTranslations("shop.styles");
+  const shipping = useShippingWords(store);
 
   return (
     <div className="space-y-4">
       {store.closedReason ? <ClosedNotice reason={store.closedReason} /> : null}
       <CustomizeCard photo={store.coverUrl ?? nichePhoto(store.category)} />
       {/* Isolated, so that a name in the other language does not move the words around it. */}
-      <StorePages themeName={`\u2068${store.design?.name ?? styles(`${store.style}.name`)}\u2069`} />
+      <StorePages themeName={`\u2068${store.design?.name ?? styles(`${store.style}.name`)}\u2069`} shipping={shipping} />
     </div>
   );
 }

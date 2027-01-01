@@ -33,6 +33,7 @@ flowchart TD
   O --> C[/shop/customize/]
   O --> G[/shop/settings/general: StoreSettingsForm/]
   O --> T[/shop/settings/themes/]
+  O --> SHP[/shop/settings/shipping/]
   O --> F[/shop/settings/features/]
   O --> S[/shop/settings/seo/]
   O --> X[/shop/settings/pixels/]

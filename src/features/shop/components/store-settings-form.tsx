@@ -118,7 +118,7 @@ export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
           <LookSettings draft={draft} set={set} fieldError={fieldError} style={store.style} designName={store.design?.name ?? null} />
         </Section>
         <Section title={t("details")}>
-          <DetailSettings draft={draft} set={set} fieldError={fieldError} currency={store.currency} />
+          <DetailSettings draft={draft} set={set} fieldError={fieldError} />
         </Section>
         <SaveBar>
           <ErrorMessage code={failure?.from === "save" ? failure.code : null} />

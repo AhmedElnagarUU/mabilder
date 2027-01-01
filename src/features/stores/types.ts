@@ -4,8 +4,11 @@ import { isSafeImageUrl } from "../../shared/html";
 import type { StoreDesign } from "./design";
 import type { StoreEnding } from "./ending";
 import type { StoreLogo } from "./logo";
+import { MAX_MONEY } from "./max-money";
 import { storeCategories, type StoreCategory } from "./niches";
 import { pixelsSchema, seoSchema, type StorePixels, type StoreSeo } from "./marketing";
+import type { StoreShipping } from "./shipping";
+import { storeShippingSchema } from "./shipping-schema";
 
 export const storeCurrencies = ["EGP", "SAR", "AED", "KWD", "USD"] as const;
 export const storeStyles = [
@@ -23,7 +26,7 @@ export type StoreCurrency = (typeof storeCurrencies)[number];
 export type StoreStyle = (typeof storeStyles)[number];
 export type StoreLocale = (typeof storeLocales)[number];
 
-export const MAX_MONEY = 100_000_000;
+export { MAX_MONEY };
 
 const phoneSchema = z.string().trim().transform((value, context) => {
   const phone = normalizePhone(value);
@@ -73,6 +76,7 @@ export const updateStoreSchema = z
     tagline: z.string().trim().max(200),
     coverUrl: imageUrlSchema.nullable(),
     deliveryFee: z.number().int().min(0).max(MAX_MONEY),
+    shipping: storeShippingSchema,
     slug: slugSchema,
     published: z.boolean(),
     showWhatsapp: z.boolean(),
@@ -102,7 +106,9 @@ export type Store = {
   headline: string;
   tagline: string;
   coverUrl: string | null;
+  // The price everywhere. shipping may have a price for each governorate instead.
   deliveryFee: number;
+  shipping: StoreShipping;
   published: boolean;
   // Why BOCHKE closed the store, or null. The seller sees it and cannot open the store again.
   closedReason: string | null;

@@ -44,7 +44,7 @@ export const agentChecks: Record<string, (check: Checker) => Promise<void>> = {
     assert.equal((await works(check, "get_store")).store.name, CHECK_STORE);
   },
   async update_store(check) {
-    const { store } = await works(check, "update_store", { tagline: "Only a check", delivery_fee: 50 });
+    const { store } = await works(check, "update_store", { tagline: "Only a check", delivery_fee: 50, shipping: { delivery_days: "2-4" } });
     assert.deepEqual([store.tagline, store.delivery_fee, store.published], ["Only a check", 50, false]);
   },
   async add_product(check) {

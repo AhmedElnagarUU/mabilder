@@ -34,6 +34,7 @@ export function OrderCard({
   onMove: (status: OrderStatus) => void;
 }) {
   const t = useTranslations("shop.orders");
+  const places = useTranslations("storefront.governorates");
   const moves = nextStatuses[order.status];
   const forward = moves.find((status) => status !== "cancelled");
   const money = (amount: number) => formatMoney(amount, order.currency, locale);
@@ -84,6 +85,7 @@ export function OrderCard({
         <summary className="flex min-h-11 cursor-pointer items-center text-[15px] text-accent">{t("address")}</summary>
         <div className="space-y-1 text-[15px] text-soft">
           <p dir="auto">
+            {order.customer.governorate ? `${places(order.customer.governorate)} — ` : ""}
             {order.customer.city} — {order.customer.address}
           </p>
           {order.customer.note ? <p dir="auto">{t("note", { note: order.customer.note })}</p> : null}

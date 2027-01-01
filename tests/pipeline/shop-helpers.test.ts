@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readyShipping } from "../../src/features/stores/shipping";
 import { readyEnding } from "../../src/features/stores/ending";
 import { changedFields } from "../../src/features/shop/changed-fields";
 import { isDeleteWord } from "../../src/features/shop/delete-word";
@@ -28,7 +29,7 @@ const store: Store = {
   headline: "",
   tagline: "",
   coverUrl: null,
-  deliveryFee: 5000,
+  deliveryFee: 5000, shipping: readyShipping,
   published: false,
   closedReason: null,
   seo: emptySeo,
@@ -54,13 +55,13 @@ test("only changed fields are kept", () => {
 test("settings send only what changed, converted for the API", () => {
   const draft = toSettingsDraft(store);
   assert.deepEqual(readSettingsDraft(store, draft), { ok: true, changes: {} });
-  assert.deepEqual(readSettingsDraft(store, { ...draft, deliveryFee: "", headline: "Hi" }), {
+  assert.deepEqual(readSettingsDraft(store, { ...draft, headline: "Hi" }), {
     ok: true,
-    changes: { deliveryFee: 0, headline: "Hi" },
+    changes: { headline: "Hi" },
   });
-  assert.deepEqual(readSettingsDraft(store, { ...draft, deliveryFee: "abc" }), {
+  assert.deepEqual(readSettingsDraft(store, { ...draft, slug: "a b" }), {
     ok: false,
-    fields: ["deliveryFee"],
+    fields: ["slug"],
   });
 });
 

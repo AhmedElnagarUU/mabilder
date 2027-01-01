@@ -5,8 +5,9 @@ import { FormField } from "@/features/shop/components/form-field";
 import { NumberInput } from "@/features/shop/components/number-input";
 import { chipClass, secondaryButton, shopInput } from "@/features/shop/components/styles";
 import { Toggle } from "@/features/shop/components/toggle";
-import { generalPath } from "@/features/shop/store-path";
+import { generalPath, shippingPath } from "@/features/shop/store-path";
 import { formatMoney } from "@/features/stores/money";
+import { deliverySummary } from "@/features/stores/shipping";
 import { storeCurrencies } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import type { LandingPage } from "../types";
@@ -17,10 +18,12 @@ function StoreSettings({ page }: { page: LandingPage }) {
   const t = useTranslations("shop.pages.order");
   const common = useTranslations("shop");
   const locale = useLocale() === "ar" ? "ar" : "en";
+  const info = useTranslations("storefront.info");
+  const delivery = deliverySummary(page);
   const rows = [
     [t("currency"), common(`currencies.${page.currency}`)],
     [t("whatsapp"), <bdi key="phone" dir="ltr">{page.whatsapp}</bdi>],
-    [t("delivery"), page.deliveryFee > 0 ? formatMoney(page.deliveryFee, page.currency, locale) : t("free")],
+    [t("delivery"), "fee" in delivery ? info(delivery.text, { fee: formatMoney(delivery.fee, page.currency, locale) }) : info(delivery.text)],
   ];
 
   return (
@@ -36,6 +39,9 @@ function StoreSettings({ page }: { page: LandingPage }) {
       <p className="text-[15px] text-muted">{t("fromStore")}</p>
       <Link href={generalPath} className={`${secondaryButton} w-full`}>
         {t("editInStore")}
+      </Link>
+      <Link href={shippingPath} className={`${secondaryButton} w-full`}>
+        {t("editShipping")}
       </Link>
     </>
   );

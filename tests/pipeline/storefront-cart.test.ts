@@ -46,7 +46,9 @@ test("lines for missing products or sizes are dropped", () => {
 test("totals use current prices, add delivery and skip sold-out products", () => {
   const lines = [line("shirt", "M", 2), line("cream", null, 1)];
 
-  assert.deepEqual(cartTotals(lines, [shirt, cream], 5000), { subtotal: 59000, delivery: 5000, total: 64000 });
-  assert.equal(cartTotals(lines, [shirt, { ...cream, soldOut: true }], 0).total, 50000);
+  assert.deepEqual(cartTotals(lines, [shirt, cream], () => 5000), { subtotal: 59000, delivery: 5000, total: 64000 });
+  assert.equal(cartTotals(lines, [shirt, { ...cream, soldOut: true }], () => 0).total, 50000);
+  // No place is chosen yet, so delivery is not in the total.
+  assert.deepEqual(cartTotals(lines, [shirt, cream], () => null), { subtotal: 59000, delivery: null, total: 59000 });
   assert.equal(countItems(lines), 3);
 });

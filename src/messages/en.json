@@ -503,17 +503,19 @@
       "seo": "SEO",
       "pixels": "Pixels",
       "features": "Features",
-      "customize": "Customize"
+      "customize": "Customize",
+      "shipping": "Shipping"
     },
     "overview": {
       "customizeTitle": "Customize your store",
       "customizeText": "Photos, words, colours and sections",
       "about": {
-        "general": "Name, link, WhatsApp, delivery",
+        "general": "Name, link and WhatsApp",
         "themes": "{theme} is in use",
-        "features": "WhatsApp icon",
+        "features": "WhatsApp icon and top line",
         "seo": "How your store looks in Google",
-        "pixels": "Facebook, TikTok and others"
+        "pixels": "Facebook, TikTok and others",
+        "shipping": "{shipping}"
       }
     },
     "common": {
@@ -1580,11 +1582,11 @@
         "whatsapp": "WhatsApp number",
         "whatsappHint": "Outside Egypt, start with the country code.",
         "delivery": "Delivery",
-        "free": "Free",
         "fromStore": "These come from your store.",
         "editInStore": "Change them in my store",
         "showWhatsapp": "WhatsApp button",
-        "showWhatsappHint": "Customers can ask you a question before ordering."
+        "showWhatsappHint": "Customers can ask you a question before ordering.",
+        "editShipping": "Change the delivery price"
       },
       "link": {
         "noStore": "With a store, a page can follow a product in it: one price and one stock for both. This page works without a store too.",
@@ -1680,6 +1682,28 @@
         "not_ready": "Something is missing before this page can be online.",
         "nothing_to_undo": "There is no earlier version."
       }
+    },
+    "shipping": {
+      "subtitle": "Choose where you deliver and what each place costs. Customers see the right price before they order.",
+      "price": "Delivery price",
+      "same": "Same price everywhere",
+      "byPlace": "Price for each governorate",
+      "places": "Governorates",
+      "placesCount": "You deliver to {count} of {all}",
+      "setAll": "Set all to",
+      "apply": "Apply",
+      "off": "You don't deliver here",
+      "priceOf": "Delivery price for {place}",
+      "showAll": "Show all {all} governorates",
+      "noPlaces": "Turn on at least one governorate.",
+      "free": "Free delivery for big orders",
+      "freeHint": "Free when the products cost this much or more.",
+      "freeFrom": "Free from ({currency})",
+      "time": "Delivery time",
+      "timeHint": "Customers see it when they order.",
+      "days": "{days} days",
+      "noTime": "Don't show",
+      "summary": "{count, plural, one {# governorate} other {# governorates}}. {price}"
     }
   },
   "storefront": {
@@ -1920,7 +1944,9 @@
       "cod": "Cash on delivery",
       "codText": "Pay when your order arrives.",
       "questions": "Questions?",
-      "questionsAction": "Chat with us on WhatsApp"
+      "questionsAction": "Chat with us on WhatsApp",
+      "deliveryFrom": "Delivery from {fee}",
+      "deliveryByPlace": "Delivery price depends on your governorate"
     },
     "footer": {
       "shop": "Shop",
@@ -1950,7 +1976,7 @@
       "title": "Delivery details",
       "name": "Full name",
       "phone": "Phone number",
-      "city": "City",
+      "city": "City or area",
       "address": "Address",
       "note": "Note (optional)",
       "cod": "Cash on delivery",
@@ -1962,7 +1988,8 @@
         "phone": "Enter a valid phone number.",
         "city": "Enter your city.",
         "address": "Enter your full address.",
-        "note": "Keep the note shorter."
+        "note": "Keep the note shorter.",
+        "governorate": "Choose your governorate."
       },
       "errors": {
         "price_changed": "Some prices changed. Check the new total, then place your order again.",
@@ -1972,7 +1999,13 @@
         "store_not_found": "This store is not taking orders right now.",
         "network": "We could not reach the store. Check your connection and try again.",
         "failed": "Something went wrong. Please try again."
-      }
+      },
+      "governorate": "Governorate",
+      "chooseGovernorate": "Choose your governorate",
+      "choosePlace": "Choose a governorate",
+      "deliveryPrice": "Delivery {price}",
+      "arrives": "Arrives in {days} days",
+      "freeFrom": "Free when you buy {price} or more"
     },
     "thanks": {
       "title": "Thank you!",
@@ -2029,6 +2062,35 @@
           "answer": "We contact you on the phone number you write in your order."
         }
       }
+    },
+    "governorates": {
+      "cairo": "Cairo",
+      "giza": "Giza",
+      "alexandria": "Alexandria",
+      "qalyubia": "Qalyubia",
+      "sharqia": "Sharqia",
+      "dakahlia": "Dakahlia",
+      "gharbia": "Gharbia",
+      "monufia": "Monufia",
+      "beheira": "Beheira",
+      "kafr_el_sheikh": "Kafr El Sheikh",
+      "damietta": "Damietta",
+      "port_said": "Port Said",
+      "ismailia": "Ismailia",
+      "suez": "Suez",
+      "faiyum": "Faiyum",
+      "beni_suef": "Beni Suef",
+      "minya": "Minya",
+      "asyut": "Asyut",
+      "sohag": "Sohag",
+      "qena": "Qena",
+      "luxor": "Luxor",
+      "aswan": "Aswan",
+      "red_sea": "Red Sea",
+      "new_valley": "New Valley",
+      "matrouh": "Matrouh",
+      "north_sinai": "North Sinai",
+      "south_sinai": "South Sinai"
     }
   },
   "agents": {

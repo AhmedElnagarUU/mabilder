@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readyShipping } from "../../src/features/stores/shipping";
 import { groupOf, hasChanges, readPageDraft, toDraftField, toPageDraft, toPreviewPage } from "../../src/features/landing-pages/editor/page-draft";
 import { absentTypes, addSection, canMove, emptyItem, moveSection, patchSection } from "../../src/features/landing-pages/editor/sections";
 import { templatesFor } from "../../src/features/landing-pages/editor/template-kinds";
@@ -11,7 +12,7 @@ const page: LandingPage = {
   id: "p1", slug: "blue-cup", url: "https://go.example.com/blue-cup", previewUrl: "https://example.com/offer/preview/k",
   name: "Blue cup", template: "beauty", theme: "rose", accent: null, locale: "en", published: false, linked: false, productId: null,
   product: { name: "Blue cup", description: "", price: 15050, oldPrice: null, stock: 4, sizes: [], photos: ["https://example.com/a.jpg"] },
-  currency: "EGP", whatsapp: "+201012345678", deliveryFee: 0, showWhatsapp: true, sections: starterSections("beauty", "en"), pixels: noPixels,
+  currency: "EGP", whatsapp: "+201012345678", deliveryFee: 0, shipping: readyShipping, showWhatsapp: true, sections: starterSections("beauty", "en"), pixels: noPixels,
   missing: ["headline"], canUndo: false, version: 3, createdAt: "2027-01-01T00:00:00.000Z", updatedAt: "2027-01-01T00:00:00.000Z",
 };
 const draft = toPageDraft(page);

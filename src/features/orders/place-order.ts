@@ -7,6 +7,7 @@ import { findOrderableProducts } from "../products/service";
 import { formatMoney } from "../stores/money";
 import { duplicateKeyFields } from "../stores/repository";
 import { getOwnerStore, getPublishedStore, invalidFromZod, toInvalid, type InvalidResult } from "../stores/service";
+import { deliveryFor, placesOf, type DeliveryTerms } from "../stores/shipping";
 import type { Store, StoreCurrency, StoreLocale } from "../stores/types";
 import { bookOf, takeNumber } from "./book";
 import { priceOrder, quantitiesByProduct, type PricingProduct } from "./pricing";
@@ -38,7 +39,7 @@ type OrderPlace = {
   store: Store | null;
   page?: { id: string; name: string };
   currency: StoreCurrency;
-  deliveryFee: number;
+  delivery: DeliveryTerms;
   locale: StoreLocale;
   findProducts: (ids: string[]) => Promise<StockedProduct[]>;
 };
@@ -151,6 +152,13 @@ async function placeIn(place: OrderPlace, input: PlaceOrderInput, ip: string): P
     return toInvalid([{ path: "customer.phone", message: "Enter a valid phone number." }]);
   }
 
+  const places = placesOf(place.delivery);
+  const governorate = places?.find((name) => name === customer.governorate) ?? null;
+
+  if (places && !governorate) {
+    return toInvalid([{ path: "customer.governorate", message: "Choose a governorate the store delivers to." }]);
+  }
+
   const visitorHash = hashVisitor(ip, place.bookId);
 
   if ((await countRecentOrders(place.bookId, visitorHash)) >= ORDERS_PER_VISITOR_HOUR) {
@@ -158,7 +166,7 @@ async function placeIn(place: OrderPlace, input: PlaceOrderInput, ip: string): P
   }
 
   const products = await place.findProducts(items.map((item) => item.productId));
-  const priced = priceOrder(items, products, place.deliveryFee);
+  const priced = priceOrder(items, products, (subtotal) => deliveryFor(place.delivery, governorate, subtotal) ?? place.delivery.deliveryFee);
 
   if (!priced.ok) {
     return priced.code === "out_of_stock" ? outOfStock(place.bookId, requestId, priced.productIds) : priced;
@@ -178,7 +186,7 @@ async function placeIn(place: OrderPlace, input: PlaceOrderInput, ip: string): P
   const draft: OrderDraft = {
     requestId,
     visitorHash,
-    customer: { ...customer, phone },
+    customer: { ...customer, governorate, phone },
     items: priced.items,
     subtotal: priced.subtotal,
     deliveryFee: priced.deliveryFee,
@@ -208,7 +216,7 @@ export async function placeOrder(slug: string, body: unknown, ip: string): Promi
     bookId: store.id,
     store,
     currency: store.currency,
-    deliveryFee: store.deliveryFee,
+    delivery: store,
     locale: store.locale,
     findProducts: (ids) => findOrderableProducts(store.id, ids),
   };
@@ -226,7 +234,7 @@ async function toPagePlace({ ownerId, page, productId, product }: PageSale): Pro
     store,
     page: { id: page.id, name: page.name },
     currency: page.currency,
-    deliveryFee: page.deliveryFee,
+    delivery: page,
     locale: page.locale,
     findProducts: async () => [{ id: productId, ...product }],
   };

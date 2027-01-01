@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { CashIcon, TruckIcon } from "../../../storefront/components/icons";
 import { formatMoney } from "../../../stores/money";
+import { deliverySummary } from "../../../stores/shipping";
 import type { PublicPage } from "../../types";
 
 export const ORDER_ID = "order";
@@ -19,6 +20,7 @@ export function OrderLink({ page }: { page: PublicPage }) {
 // What the order form really does and charges.
 export function OrderFacts({ page }: { page: PublicPage }) {
   const t = useTranslations("storefront.info");
+  const summary = deliverySummary(page);
 
   return (
     <ul className="lp-facts">
@@ -28,7 +30,7 @@ export function OrderFacts({ page }: { page: PublicPage }) {
       </li>
       <li>
         <TruckIcon />
-        {page.deliveryFee === 0 ? t("freeDelivery") : t("deliveryFee", { fee: formatMoney(page.deliveryFee, page.currency, page.locale) })}
+        {"fee" in summary ? t(summary.text, { fee: formatMoney(summary.fee, page.currency, page.locale) }) : t(summary.text)}
       </li>
     </ul>
   );

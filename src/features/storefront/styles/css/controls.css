@@ -19,6 +19,8 @@
   /* The number itself is typed left to right but sits on the Arabic start side. */
   [dir="rtl"] input[type="tel"] { text-align: right; }
 
+  .s-note { display: block; margin-top: 0.25rem; font-size: 0.875rem; }
+  .s-note:empty { display: none; }
   .s-error { color: var(--s-error); font-size: 0.9rem; font-weight: 600; }
   .s-notice { margin-bottom: 0.75rem; padding: 0.75rem 1rem; border: 1px solid currentColor; border-radius: var(--s-control-radius); }
 
@@ -53,6 +55,7 @@
   .s-panel { position: relative; padding: 1.25rem; border-radius: var(--s-radius); background: var(--s-surface); border: 1px solid var(--s-line); }
   .s-summary { display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid var(--s-line); padding-top: 1rem; font-variant-numeric: tabular-nums; }
   .s-summary > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .s-summary dd { text-align: end; }
   .s-summary-total { font-size: 1.2rem; font-weight: 600; }
   .s-cod { display: flex; flex-direction: column; padding: 0.875rem 1rem; border-radius: var(--s-control-radius); background: var(--s-soft); color: var(--s-on-soft); font-size: 0.95rem; }
 

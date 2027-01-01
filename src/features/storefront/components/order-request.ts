@@ -1,7 +1,7 @@
 // Sends one order and turns every answer into one of the results the checkout can show.
 import type { PlacedOrder, PlaceOrderInput } from "../../orders/types";
 
-export const checkoutFields = ["name", "phone", "city", "address", "note"] as const;
+export const checkoutFields = ["name", "phone", "governorate", "city", "address", "note"] as const;
 export type CheckoutField = (typeof checkoutFields)[number];
 
 export type OrderResult =
