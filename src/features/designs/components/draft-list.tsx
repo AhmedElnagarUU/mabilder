@@ -16,12 +16,13 @@ type Action = "apply" | "delete";
 
 function DraftRow({ draft, onAsk }: { draft: DraftSummary; onAsk: (action: Action) => void }) {
   const t = useTranslations("shop.designs");
+  const styles = useTranslations("shop.styles");
 
   return (
     <li className={`${panel} space-y-3`}>
       <div>
         <p className="font-medium break-words text-ink">
-          {draft.beforeName ? t.rich("before", { name: () => <bdi>{draft.beforeName}</bdi> }) : <bdi>{draft.name}</bdi>}
+          {draft.beforeName ? t.rich("before", { name: () => <bdi>{draft.beforeName}</bdi> }) : <bdi>{draft.style ? styles(`${draft.style}.name`) : draft.name}</bdi>}
           {draft.inUse ? <span className="ms-2 text-[14px] text-ok">{t("inUse")}</span> : null}
         </p>
         {draft.idea ? (

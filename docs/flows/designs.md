@@ -6,7 +6,7 @@ The seller changes the look by hand on `/shop/customize`, or their agent designs
 
 ```mermaid
 flowchart TD
-  A[Seller picks what the store sells] --> B[stylesFor: 4 looks that suit it, the first one chosen]
+  A[New store: seller picks what it sells] --> B[stylesFor: 4 looks that suit it, the first one chosen]
   B --> C{Show all looks?}
   C -->|yes| D[offeredStyles: every look but the retired ones]
   C -->|no| E[The 4, and the look in use]
@@ -30,7 +30,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A[My store, or the agent tool suggest_looks] --> B[getShowcase: number of products, photo of the first that can be bought]
+  A[Themes page, or the agent tool suggest_looks] --> B[getShowcase: number of products, photo of the first that can be bought]
   B --> C{No product and no main photo?}
   C -->|yes| C1[No suggestion: the looks of the niche]
   C -->|no, in the browser| D[measurePhoto: size, and hasPlainBackground from a 64 pixel copy]
@@ -39,11 +39,43 @@ flowchart TD
   E --> F
   F --> G[3 looks, each with its reason]
   F -->|main photo under 1000 pixels| H[Message: it may look blurry]
-  G --> I[Seller picks one and saves: PATCH /api/store]
+  G --> I[Seller picks one: see The Themes page. An agent: update_store]
 ```
 
 - Only a suggestion: nothing changes by itself, and every other look can still be chosen.
 - A photo on another site can be measured but not read, so its background stays unknown and nothing is said about it.
+
+## The Themes page
+
+Every offered look with the seller's own store in it, on `/shop/settings/themes`.
+
+```mermaid
+flowchart TD
+  A[Store menu: Themes, or My store: Change theme] --> B[ShopThemesPage: store and getShowcase]
+  B -->|no store| B1[/shop/new/]
+  B --> C[ThemesView: bestThemes first, filters by themeTone]
+  C --> D[ThemePicture: near the screen, three at a time by takeTurn]
+  D --> E[/preview/theme.STYLE.picture: openPreview/]
+  C -->|Preview| F[ThemePreview: whole store, computer or phone, next and previous]
+  F --> G[/preview/theme.STYLE: openPreview/]
+  E --> H{Signed in?}
+  G --> H
+  H -->|no| H1[Not found]
+  H -->|yes| I[previewTheme: own store, overlayDraft, products from the cache. Nothing is saved]
+  C -->|Use| J[ConfirmDialog]
+  F -->|Use this theme| J
+  J --> K[POST /api/designs/theme: applyTheme]
+  K -->|trial ended| K1[402 subscription_required]
+  K -->|not an offered look| K2[400 invalid_request]
+  K -->|already in use| K3[Nothing changes]
+  K --> L[keepCurrentLook, setStoreDesign, clearStoreCache]
+  L --> M[Your store now uses it, with Go back]
+  M -->|Go back| N[POST /api/designs/beforeId/apply: applyDraft]
+```
+
+- A theme comes with its own colours: the main colour and a design of the seller are replaced, and come back with Go back or from `/shop/designs`.
+- Words, photos, logo, page end, products and prices never change.
+- A picture is the same page made light: 4 products, no footer, and no scripts (`sandbox`). A filter hides cards instead of removing them, so nothing loads twice.
 
 ## From question to preview
 
@@ -95,7 +127,7 @@ flowchart TD
   F --> G[Undo: apply the Before draft, never checked]
   G --> C
   H[/shop/designs: Delete/] --> I[DELETE /api/designs/draftId: deleteDraft]
-  J[My store: Go back to a ready style] --> K[PATCH /api/store with style: design removed]
+  J[/shop/settings/themes: Use a theme/] --> K[applyTheme: design replaced, kept as an earlier look]
 ```
 
 ## By hand: the Customize page

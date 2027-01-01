@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { listPublicProducts } from "../products/service";
@@ -165,6 +164,7 @@ function toSummary(draft: Draft, currentKey: string): DraftSummary {
   return {
     id: draft.id,
     name: draft.design?.name ?? "",
+    style: draft.style,
     beforeName: draft.beforeName,
     idea: draft.idea,
     previewPath: `/preview/${draft.token}`,
@@ -188,16 +188,16 @@ export async function listDrafts(ownerId: string): Promise<DesignResult<DraftSum
 }
 
 // The look the store has now is saved first, so it can always be brought back.
-async function keepCurrentLook(store: Store, applied: Draft): Promise<void> {
+export async function keepCurrentLook(store: Store, beforeName: string, keepIds: string[]): Promise<Draft> {
   const current = lookOfStore(store);
-  // Going back to a saved look replaces a design that has a name of its own.
-  const beforeName = current.design && applied.saved ? "" : (applied.design?.name ?? applied.beforeName);
   const kept = await keepLook(
     { ...current, storeId: store.id, idea: "", warnings: [], beforeName },
     lookKey(current),
   );
 
-  await pruneDrafts(store.id, [kept.id, applied.id], KEPT_DRAFTS);
+  await pruneDrafts(store.id, [kept.id, ...keepIds], KEPT_DRAFTS);
+
+  return kept;
 }
 
 // A saved earlier look is never checked. A draft the seller saw is not refused for what other stores did since.
@@ -251,7 +251,9 @@ export async function applyDraft(
 
   // The logo and the end of the page are not part of a look, so a new logo or footer alone leaves nothing to go back to.
   if (!sameLook) {
-    await keepCurrentLook(store, draft);
+    // Going back to a saved look replaces a design that has a name of its own.
+    const beforeName = store.design && draft.saved ? "" : (draft.design?.name ?? draft.beforeName);
+    await keepCurrentLook(store, beforeName, [draft.id]);
   }
 
   const { design, headline, tagline, coverUrl, style, accent } = draft;
@@ -282,9 +284,10 @@ export function previewPaths(token: string): { previewPath: string; nowPath: str
   return { previewPath: `/preview/${token}`, nowPath: `/preview/${token}${NOW}` };
 }
 
+export type StorePreview = { store: PublicStore; products: PublicProduct[] };
+
 // A preview shows an unpublished store too: the unguessable token is what gives access.
-// The layout and the page both ask for it; cache reads it once per request.
-export const getPreview = cache(async (token: string): Promise<{ store: PublicStore; products: PublicProduct[] } | null> => {
+export async function getPreview(token: string): Promise<StorePreview | null> {
   const now = token.endsWith(NOW);
   const draft = await findDraftByToken(now ? token.slice(0, -NOW.length) : token);
   const store = draft && (await getStoreById(draft.storeId));
@@ -299,4 +302,4 @@ export const getPreview = cache(async (token: string): Promise<{ store: PublicSt
     store: now ? shown : { ...overlayDraft(shown, draft), ...(draft.customizedFrom && { logo: draft.logo, ending: draft.ending }) },
     products: await listPublicProducts(store.id),
   };
-});
+}

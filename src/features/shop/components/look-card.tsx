@@ -2,12 +2,11 @@ import type { StoreCategory, StoreStyle } from "@/features/stores/types";
 import { StylePreview } from "./style-preview";
 
 export function LookCard({
-  style, category, name, reason, selected, onPick,
+  style, category, name, selected, onPick,
 }: {
   style: StoreStyle;
   category: StoreCategory;
   name: string;
-  reason?: string;
   selected: boolean;
   onPick: () => void;
 }) {
@@ -22,7 +21,6 @@ export function LookCard({
     >
       <StylePreview style={style} category={category} />
       <span className={`mt-1.5 mb-0.5 block text-[15px] ${selected ? "text-accent" : "text-soft"}`}>{name}</span>
-      {reason ? <span className="block px-1 pb-1 text-[13px] leading-snug text-muted">{reason}</span> : null}
     </button>
   );
 }

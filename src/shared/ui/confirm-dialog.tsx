@@ -38,6 +38,8 @@ export function ConfirmDialog({
   useEffect(() => {
     function dismissOnEscape(event: KeyboardEvent): void {
       if (event.key === "Escape" && !busy) {
+        // Only the question closes, not a full-screen dialog under it.
+        event.preventDefault();
         onDismiss();
       }
     }

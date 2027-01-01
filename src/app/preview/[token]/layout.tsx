@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
-import { getPreview } from "@/features/designs/service";
+import { openPreview } from "@/features/designs/open-preview";
 import { PreviewSync } from "@/features/designs/components/preview-sync";
 import { StoreHeader } from "@/features/storefront/components/header";
 import { Footer } from "@/features/storefront/components/footer";
@@ -22,7 +22,7 @@ export default async function PreviewLayout({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const { store, products = [] } = (await getPreview(token)) ?? {};
+  const { store, products = [], kind = "design" } = (await openPreview(token)) ?? {};
   const locale = store?.locale ?? "en";
 
   setRequestLocale(locale);
@@ -37,13 +37,18 @@ export default async function PreviewLayout({
         <NextIntlClientProvider locale={locale} messages={{ storefront: messages.storefront }}>
           {store ? (
             <>
-              <PreviewSync />
-              <p className="s-preview-bar">{t("bar")}</p>
+              {/* The Themes page says it itself, and the store in it works like the real one. */}
+              {kind !== "design" ? null : (
+                <>
+                  <PreviewSync />
+                  <p className="s-preview-bar">{t("bar")}</p>
+                </>
+              )}
               <StoreHeader store={store} products={products} base={`/preview/${token}`} />
             </>
           ) : null}
           <main>{children}</main>
-          {store ? <Footer store={store} products={products} base={`/preview/${token}`} /> : null}
+          {store && kind !== "picture" ? <Footer store={store} products={products} base={`/preview/${token}`} /> : null}
         </NextIntlClientProvider>
       </body>
     </html>

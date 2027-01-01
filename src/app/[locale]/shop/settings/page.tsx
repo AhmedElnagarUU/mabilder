@@ -6,7 +6,6 @@ import { ShopShell } from "@/features/shop/components/shop-shell";
 import { StoreSettingsForm } from "@/features/shop/components/store-settings-form";
 import { tryLoad } from "@/features/shop/load";
 import { requireShopUser } from "@/features/shop/page-user";
-import { getShowcase } from "@/features/products/service";
 import { getOwnerStore } from "@/features/stores/service";
 import { redirect } from "@/shared/i18n/navigation";
 
@@ -25,10 +24,7 @@ export default async function ShopSettingsPage({ params }: PageProps<"/[locale]/
 
   const user = await requireShopUser(locale, "/shop/settings");
   const t = await getTranslations("shop.settings");
-  const loaded = await tryLoad(async () => {
-    const store = await getOwnerStore(user.id);
-    return store && { store, showcase: await getShowcase(store.id) };
-  });
+  const loaded = await tryLoad(() => getOwnerStore(user.id));
 
   if (loaded && !loaded.data) {
     return redirect({ href: "/shop/new", locale });
@@ -37,7 +33,7 @@ export default async function ShopSettingsPage({ params }: PageProps<"/[locale]/
   return (
     <ShopShell user={user} title={t("title")}>
       <div className="space-y-8">
-        {loaded?.data ? <StoreSettingsForm initialStore={loaded.data.store} showcase={loaded.data.showcase} /> : <LoadFailed />}
+        {loaded?.data ? <StoreSettingsForm initialStore={loaded.data} /> : <LoadFailed />}
         <AccountSection />
       </div>
     </ShopShell>

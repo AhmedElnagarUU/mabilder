@@ -4,7 +4,6 @@ import { changedFields } from "./changed-fields";
 import { toFieldNames } from "./request";
 
 export type SettingsDraft = {
-  style: Store["style"];
   accent: string | null;
   headline: string;
   tagline: string;
@@ -18,7 +17,6 @@ export type SettingsDraft = {
 
 export function toSettingsDraft(store: Store): SettingsDraft {
   return {
-    style: store.style,
     accent: store.accent,
     headline: store.headline,
     tagline: store.tagline,

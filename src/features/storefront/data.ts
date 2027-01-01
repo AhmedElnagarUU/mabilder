@@ -60,12 +60,20 @@ export async function loadClosedStoreLocale(slug: string): Promise<StoreLocale |
   })();
 }
 
+// For the signed-in seller's own views of their store, published or not.
+export function loadStoreProducts({ id, slug }: Pick<Store, "id" | "slug">): Promise<PublicProduct[]> {
+  return unstable_cache(() => listPublicProducts(id), ["store-products", "v1", id], {
+    tags: [storeTag(slug)],
+    revalidate: 300,
+  })();
+}
+
 export const loadStorefront = cache(async (slug: string): Promise<Storefront | null> => {
   if (!isSlug(slug)) {
     return null;
   }
 
-  // Raise the number when PublicStore or PublicProduct changes: pages would read data saved in the old shape.
+  // Raise the number, and the one in loadStoreProducts, when PublicStore or PublicProduct changes: pages would read data saved in the old shape.
   return unstable_cache(() => readStorefront(slug), ["storefront", "v7", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,

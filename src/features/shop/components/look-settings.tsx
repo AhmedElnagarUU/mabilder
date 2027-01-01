@@ -1,14 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { Showcase } from "@/features/products/service";
+import type { StoreStyle } from "@/features/stores/types";
 import { Icon } from "@/shared/ui/icon";
 import type { SettingsDraft } from "../settings-draft";
-import { DesignInUse, DesignsLink } from "./design-in-use";
 import { FormField } from "./form-field";
+import { LookInUse } from "./look-in-use";
 import { LookTextFields } from "./look-texts";
 import { chipClass } from "./styles";
-import { StoreStylePicker } from "./style-picker";
 
 const accents = ["#b4532a", "#c2185b", "#6d28d9", "#1d4ed8", "#0f766e", "#b8860b"] as const;
 
@@ -18,55 +17,42 @@ export type SectionProps = {
   fieldError: (field: keyof SettingsDraft) => string | undefined;
 };
 
-type DesignProps = { showcase: Showcase; designName: string | null; busy: boolean; onLeaveDesign: () => Promise<void> };
-
-function ReadyStylePickers({ draft, set, fieldError, showcase }: SectionProps & Pick<DesignProps, "showcase">) {
+function AccentPicker({ draft, set, fieldError }: SectionProps) {
   const t = useTranslations("shop.settings");
 
   return (
-    <>
-      <FormField group label={t("style")}>
-        <StoreStylePicker value={draft.style} category={draft.category} coverUrl={draft.coverUrl} showcase={showcase} onChange={(style) => set("style", style)} />
-      </FormField>
-
-      <FormField group label={t("accent")} error={fieldError("accent")}>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" aria-pressed={draft.accent === null} onClick={() => set("accent", null)} className={chipClass(draft.accent === null)}>
-            {t("noAccent")}
+    <FormField group label={t("accent")} error={fieldError("accent")}>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" aria-pressed={draft.accent === null} onClick={() => set("accent", null)} className={chipClass(draft.accent === null)}>
+          {t("noAccent")}
+        </button>
+        {accents.map((accent, index) => (
+          <button
+            key={accent}
+            type="button"
+            aria-pressed={draft.accent === accent}
+            aria-label={t(`accents.${index}`)}
+            onClick={() => set("accent", accent)}
+            style={{ backgroundColor: accent }}
+            className={`grid h-11 w-11 place-items-center rounded-full border-2 text-white ${
+              draft.accent === accent ? "border-white" : "border-transparent"
+            }`}
+          >
+            {draft.accent === accent ? <Icon name="check" className="h-5 w-5" /> : null}
           </button>
-          {accents.map((accent, index) => (
-            <button
-              key={accent}
-              type="button"
-              aria-pressed={draft.accent === accent}
-              aria-label={t(`accents.${index}`)}
-              onClick={() => set("accent", accent)}
-              style={{ backgroundColor: accent }}
-              className={`grid h-11 w-11 place-items-center rounded-full border-2 text-white ${
-                draft.accent === accent ? "border-white" : "border-transparent"
-              }`}
-            >
-              {draft.accent === accent ? <Icon name="check" className="h-5 w-5" /> : null}
-            </button>
-          ))}
-        </div>
-      </FormField>
-    </>
+        ))}
+      </div>
+    </FormField>
   );
 }
 
-export function LookSettings({ designName, busy, onLeaveDesign, showcase, ...props }: SectionProps & DesignProps) {
+export function LookSettings({ style, designName, ...props }: SectionProps & { style: StoreStyle; designName: string | null }) {
   const { draft, set, fieldError } = props;
 
   return (
     <>
-      {designName ? (
-        <DesignInUse name={designName} busy={busy} onLeave={onLeaveDesign} />
-      ) : (
-        <ReadyStylePickers {...props} showcase={showcase} />
-      )}
-      <DesignsLink />
-
+      <LookInUse style={style} designName={designName} />
+      {designName ? null : <AccentPicker {...props} />}
       <LookTextFields values={draft} category={draft.category} set={set} fieldError={fieldError} />
     </>
   );

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { getPreview } from "@/features/designs/service";
+import { openPreview } from "@/features/designs/open-preview";
 import { ProductView } from "@/features/storefront/components/views/product-view";
 
 export default async function PreviewProductPage({
@@ -9,7 +9,7 @@ export default async function PreviewProductPage({
   params: Promise<{ token: string; productId: string }>;
 }) {
   const { token, productId } = await params;
-  const preview = await getPreview(token);
+  const preview = await openPreview(token);
   const product = preview?.products.find((item) => item.id === productId);
 
   if (!preview || !product) {

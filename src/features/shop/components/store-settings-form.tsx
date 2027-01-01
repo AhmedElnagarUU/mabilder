@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import type { Showcase } from "@/features/products/service";
 import { storeUrl } from "@/features/stores/store-url";
 import type { Store } from "@/features/stores/types";
 import { useRouter } from "@/shared/i18n/navigation";
@@ -28,7 +27,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function StoreSettingsForm({ initialStore, showcase }: { initialStore: Store; showcase: Showcase }) {
+export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
   const t = useTranslations("shop.settings");
   const common = useTranslations("shop");
   const router = useRouter();
@@ -69,11 +68,6 @@ export function StoreSettingsForm({ initialStore, showcase }: { initialStore: St
   // Publishing keeps the unsaved text in the form.
   async function setPublished(published: boolean): Promise<void> {
     await patch("publish", { published });
-  }
-
-  // Saving the ready style is what ends a design.
-  async function leaveDesign(): Promise<void> {
-    await patch("save", { style: store.style });
   }
 
   async function save(event: FormEvent): Promise<void> {
@@ -121,15 +115,7 @@ export function StoreSettingsForm({ initialStore, showcase }: { initialStore: St
 
       <form onSubmit={(event) => void save(event)} noValidate className="space-y-6">
         <Section title={t("look")}>
-          <LookSettings
-            draft={draft}
-            set={set}
-            fieldError={fieldError}
-            designName={store.design?.name ?? null}
-            busy={busy}
-            onLeaveDesign={leaveDesign}
-            showcase={showcase}
-          />
+          <LookSettings draft={draft} set={set} fieldError={fieldError} style={store.style} designName={store.design?.name ?? null} />
         </Section>
         <Section title={t("details")}>
           <DetailSettings draft={draft} set={set} fieldError={fieldError} currency={store.currency} />

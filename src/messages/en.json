@@ -500,7 +500,8 @@
       "plan": "Plan and payment",
       "back": "Back",
       "general": "General",
-      "seo": "Google (SEO)",
+      "themes": "Themes",
+      "seo": "Google",
       "pixels": "Pixels",
       "features": "Features",
       "customize": "Customize"
@@ -735,8 +736,6 @@
         "description": "Yellow and white, like a page of a tools book."
       },
       "example": "The pictures show example products. Your store shows your own.",
-      "best": "Best for your store",
-      "bestHint": "Picked from what you sell, your photos and your products. Your look changes only when you choose one and save.",
       "bestWait": "Looking at your photos…",
       "smallCover": "Your main photo is small, so it may look blurry. Use one that is at least 1000 pixels on its long side.",
       "reasons": {
@@ -895,7 +894,6 @@
       "publishedOn": "Customers can see it and order.",
       "publishedOff": "Only you know about it. Customers cannot open it yet.",
       "look": "Look",
-      "style": "Store look",
       "accent": "Main colour",
       "noAccent": "None",
       "headline": "Big title",
@@ -921,13 +919,9 @@
         "4": "Green",
         "5": "Gold"
       },
-      "designInUse": "Your store uses the design “<name></name>”.",
-      "leaveDesign": "Go back to a ready style",
-      "leaveDesignTitle": "Go back to a ready style?",
-      "leaveDesignBody": "Customers will see the ready style at once. Saved designs are kept for 30 days.",
-      "cancel": "Cancel",
       "sampleCover": "This is a sample photo. Add your own to make the store yours.",
-      "changeCategory": "Change"
+      "changeCategory": "Change",
+      "changeTheme": "Change theme"
     },
     "marketing": {
       "search": "How people find you",
@@ -1006,6 +1000,43 @@
       "connect": "Connect an AI agent",
       "byHand": "Or change your store yourself: colours, letters, logo and parts.",
       "customize": "Customize my store"
+    },
+    "themes": {
+      "pageTitle": "Themes",
+      "subtitle": "Change how your store looks. Your products, prices and words stay the same.",
+      "inUse": "In use now",
+      "ownDesign": "Your own design, made for your store.",
+      "customize": "Customize",
+      "earlier": "Designs and earlier looks",
+      "choose": "Choose a theme",
+      "chooseHint": "Every picture shows your store, with your products and words.",
+      "filters": {
+        "label": "Show",
+        "best": "Best for you",
+        "all": "All {count}",
+        "light": "Light",
+        "dark": "Dark",
+        "colourful": "Colourful"
+      },
+      "showAll": "Show all {count} themes",
+      "preview": "Preview",
+      "previewOf": "Preview {name}",
+      "use": "Use",
+      "useNamed": "Use {name}",
+      "useTheme": "Use this theme",
+      "useShort": "Use theme",
+      "back": "All themes",
+      "onlyYou": "Your own store in this theme. Customers still see the old one.",
+      "onlyYouShort": "Only you see this",
+      "previous": "Previous theme",
+      "next": "Next theme",
+      "place": "{place} of {count}",
+      "askTitle": "Use {name} in your store?",
+      "askBody": "Customers will see it right away. Your products, prices, words, photos and logo stay the same. The theme brings its own colours. Your old look is saved, so you can go back.",
+      "cancel": "Cancel",
+      "done": "Your store now uses {name}.",
+      "goBack": "Go back",
+      "wentBack": "Done. Your store has its earlier look again."
     },
     "categoryGroups": {
       "wear": "Wear",

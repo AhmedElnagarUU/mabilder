@@ -59,6 +59,8 @@ export const saveOwnSchema = z
 export type DraftSummary = {
   id: string;
   name: string;
+  // Set for an earlier ready look, which has no name of its own.
+  style: StoreStyle | null;
   beforeName: string;
   idea: string;
   previewPath: string;
