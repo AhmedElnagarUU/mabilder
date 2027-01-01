@@ -60,7 +60,7 @@ export function ThemePicture({ choice, size, background }: { choice: ThemeChoice
           sandbox="allow-same-origin"
           scrolling="no"
           onLoad={finish}
-          className={`pointer-events-none absolute start-0 top-0 origin-top-left border-0 transition-opacity rtl:origin-top-right ${loaded ? "" : "opacity-0"}`}
+          className={`pointer-events-none absolute start-0 top-0 origin-top-left border-0 rtl:origin-top-right ${loaded ? "" : "invisible"}`}
           style={{ ...size, transform: `scale(${width / size.width})` }}
         />
       ) : null}

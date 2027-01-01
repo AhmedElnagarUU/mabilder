@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ErrorMessage } from "@/features/shop/components/error-message";
 import { chipClass, quietButton, secondaryButton } from "@/features/shop/components/styles";
@@ -53,6 +53,7 @@ export function ThemesView({ store, showcase }: Props) {
   const t = useTranslations("shop.themes");
   const styles = useTranslations("shop.styles");
   const { busy, failure, applied, use, goBack } = useApplyTheme();
+  const news = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<ThemeFilter>("best");
   const [previewed, setPreviewed] = useState<StoreStyle | null>(null);
   const [asked, setAsked] = useState<StoreStyle | null>(null);
@@ -68,12 +69,19 @@ export function ThemesView({ store, showcase }: Props) {
     (action === "preview" ? setPreviewed : setAsked)(style);
   }, []);
 
-  // What happened is told at the top of the page. Closing a dialog scrolls back to the button that opened it, so this waits for it.
+  // What happened is told at the top of the page. A closing dialog gives the focus, and the scroll, back to the button
+  // that opened it, so this comes after it.
+  useEffect(() => {
+    if ((applied || failure) && !asked && !previewed) {
+      news.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [applied, failure, asked, previewed]);
+
   async function finish(work: Promise<void>): Promise<void> {
     await work;
     setAsked(null);
     setPreviewed(null);
-    requestAnimationFrame(() => window.scrollTo({ top: 0 }));
   }
 
   const question = asked ? (
@@ -90,8 +98,8 @@ export function ThemesView({ store, showcase }: Props) {
 
   return (
     <div className="space-y-6">
-      <ErrorMessage code={failure} />
-      <div aria-live="polite" className="empty:hidden">
+      <div ref={news} tabIndex={-1} aria-live="polite" className="outline-none empty:hidden">
+        <ErrorMessage code={failure} />
         {applied ? <AppliedNotice applied={applied} busy={busy} onGoBack={(beforeId) => void finish(goBack(beforeId))} /> : null}
       </div>
 
