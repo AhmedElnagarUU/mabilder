@@ -24,8 +24,8 @@ export type CustomizeStart = {
   // Changes that were not put on the store yet, if the store still looks as it did then.
   unfinished: OwnContent | null;
   starters: Starters;
-  // What the first screen says while the seller wrote nothing, in the language of the store.
-  defaults: { headline: string; tagline: string; button: string; notes: Record<NoteName, { title: string; text: string }> };
+  // What the store says while the seller wrote nothing, in the language of the store.
+  defaults: { headline: string; tagline: string; button: string; top: string; menu: string; whatsapp: string; notes: Record<NoteName, { title: string; text: string }> };
 };
 
 export type SavedPreview = { id: string; previewPath: string; nowPath: string };
@@ -68,8 +68,10 @@ async function readTexts(store: Store) {
     questions: { title: t("info.questions"), text: t("info.questionsAction") },
   };
 
+  const top = [notes.delivery.text, t("info.cod")].join(" · ");
+
   return {
-    defaults: { headline, tagline, button: t("banner.shop"), notes },
+    defaults: { headline, tagline, button: t("banner.shop"), top, menu: t("nav.whatsapp"), whatsapp: t("footer.whatsapp"), notes },
     starterTexts: {
       headline,
       storyTitle: t("starters.storyTitle", { name: store.name }).slice(0, 80),

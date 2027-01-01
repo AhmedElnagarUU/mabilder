@@ -18,7 +18,8 @@ export function isHidden(section: DesignSection): boolean {
 type Props = {
   content: OwnContent;
   storeName: string;
-  headline: string;
+  // What the store says while the seller wrote nothing.
+  defaults: { headline: string; top: string };
   products: PublicProduct[];
   samplePhoto: string;
   // The parts that need the seller.
@@ -27,10 +28,11 @@ type Props = {
 };
 
 // The whole store from top to bottom, with what each part is now.
-export function PartList({ content, storeName, headline, products, samplePhoto, problems, onOpen }: Props) {
+export function PartList({ content, storeName, defaults, products, samplePhoto, problems, onOpen }: Props) {
   const t = useTranslations("shop.customize");
   const { design, logo, coverUrl, ending } = content;
   const { sections, palette } = design;
+  const whatsapp = (hidden: boolean) => t(hidden ? "values.whatsappOff" : "values.whatsappOn");
   const photo = (url: string) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={url} alt="" className="h-full w-full object-cover" />
@@ -38,6 +40,12 @@ export function PartList({ content, storeName, headline, products, samplePhoto, 
 
   return (
     <ul className="space-y-2.5">
+      <EditRow
+        name={t("screens.top")}
+        value={ending.top.hidden ? t("values.hidden") : ending.top.text || defaults.top}
+        picture={<IconPicture icon="top-line" />}
+        onOpen={() => onOpen({ name: "top" })}
+      />
       <EditRow
         name={t("screens.logo")}
         value={logo ? t("logo.mine") : storeName}
@@ -55,13 +63,13 @@ export function PartList({ content, storeName, headline, products, samplePhoto, 
       />
       <EditRow
         name={t("screens.menu")}
-        value={t("values.categories", { count: categoriesOf(products).length })}
+        value={t("values.pair", { first: t("values.categories", { count: categoriesOf(products).length }), second: whatsapp(ending.menu.hidden) })}
         picture={<IconPicture icon="menu" />}
         onOpen={() => onOpen({ name: "menu" })}
       />
       <EditRow
         name={t("screens.first")}
-        value={content.headline || headline}
+        value={content.headline || defaults.headline}
         picture={photo(coverUrl ?? samplePhoto)}
         onOpen={() => onOpen({ name: "first" })}
       />
@@ -97,7 +105,7 @@ export function PartList({ content, storeName, headline, products, samplePhoto, 
       />
       <EditRow
         name={t("screens.footer")}
-        value={t(`ending.tones.${ending.footer.tone}`)}
+        value={t("values.pair", { first: t(`ending.tones.${ending.footer.tone}`), second: whatsapp(!ending.footer.help || ending.footer.whatsapp.hidden) })}
         picture={<IconPicture icon="rows" />}
         onOpen={() => onOpen({ name: "footer" })}
       />

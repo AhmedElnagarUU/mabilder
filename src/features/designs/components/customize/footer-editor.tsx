@@ -12,14 +12,17 @@ type Props = {
   ending: StoreEnding;
   // The words under the name while the seller wrote none.
   about: string;
+  // The words of the WhatsApp link, in the same case.
+  whatsapp: string;
   palette: DesignPalette;
   onChange: (ending: StoreEnding, field?: string) => void;
 };
 
 const socialLabels = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
 
-export function FooterEditor({ ending, about, palette, onChange }: Props) {
+export function FooterEditor({ ending, about, whatsapp, palette, onChange }: Props) {
   const t = useTranslations("shop.customize.ending");
+  const link = useTranslations("shop.customize.whatsapp");
   const { footer } = ending;
   const colors = designColors(palette);
   const tones: Record<Footer["tone"], [string, string]> = {
@@ -59,6 +62,14 @@ export function FooterEditor({ ending, about, palette, onChange }: Props) {
       <div className="border-t border-line-soft pt-2">
         <Toggle label={t("groups")} checked={footer.groups} onChange={(groups) => change({ groups })} />
         <Toggle label={t("help")} checked={footer.help} onChange={(help) => change({ help })} />
+        {footer.help ? (
+          <div className="space-y-3 pt-1">
+            <Toggle label={link("show")} hint={link("inFooter")} checked={!footer.whatsapp.hidden} onChange={(shown) => change({ whatsapp: { ...footer.whatsapp, hidden: !shown } })} />
+            {footer.whatsapp.hidden ? null : (
+              <TextField label={link("words")} value={footer.whatsapp.text} placeholder={whatsapp} max={40} onChange={(text) => change({ whatsapp: { ...footer.whatsapp, text } }, "whatsapp")} />
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

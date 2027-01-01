@@ -14,7 +14,7 @@ export function StoreMenu({
 }: {
   links: MenuLink[];
   name: string;
-  contact: MenuLink;
+  contact?: MenuLink;
   labels: { open: string; close: string };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -49,9 +49,11 @@ export function StoreMenu({
               ))}
             </ul>
           </nav>
-          <a href={contact.href} target="_blank" rel="noopener noreferrer" className="s-menu-contact">
-            {contact.label}
-          </a>
+          {contact ? (
+            <a href={contact.href} target="_blank" rel="noopener noreferrer" className="s-menu-contact">
+              {contact.label}
+            </a>
+          ) : null}
         </div>
       </dialog>
     </>

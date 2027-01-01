@@ -156,7 +156,8 @@ export async function updateStore(
     return invalidFromZod(parsed.error);
   }
 
-  const { slug, published } = parsed.data;
+  const { showTopLine, ...settings } = parsed.data;
+  const { slug, published } = settings;
 
   if (slug !== undefined && slug !== store.slug && isReservedSlug(slug)) {
     return { ok: false, code: "slug_reserved" };
@@ -172,8 +173,9 @@ export async function updateStore(
   }
 
   // Choosing a ready style means leaving the design.
-  const changes = parsed.data.style ? { ...parsed.data, design: null } : parsed.data;
-  const updated = await updateStoreRecord(ownerId, changes);
+  const changes = settings.style ? { ...settings, design: null } : settings;
+  const ending = showTopLine === undefined ? {} : { ending: { ...store.ending, top: { ...store.ending.top, hidden: !showTopLine } } };
+  const updated = await updateStoreRecord(ownerId, { ...changes, ...ending });
 
   if (updated === "slug_taken") {
     return { ok: false, code: "slug_taken" };

@@ -1,6 +1,6 @@
 // What the settings of the Customize page show: one of the two lists, or the settings of one part.
 export type Screen =
-  | { name: "page" | "style" | "logo" | "menu" | "first" | "info" | "footer" | "add" | "colors" | "letters" }
+  | { name: "page" | "style" | "top" | "logo" | "menu" | "first" | "info" | "footer" | "add" | "colors" | "letters" }
   | { name: "part"; index: number };
 
 export const pageList: Screen = { name: "page" };
@@ -17,6 +17,7 @@ export function partOf(screen: Screen | null): string | null {
       return String(screen.index);
     case "first":
       return "hero";
+    case "top":
     case "logo":
     case "menu":
     case "info":
@@ -31,6 +32,7 @@ export function screenOf(part: string): Screen {
   switch (part) {
     case "hero":
       return { name: "first" };
+    case "top":
     case "logo":
     case "menu":
     case "info":

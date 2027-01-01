@@ -100,7 +100,7 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
 ## Tools
 
 - Store: `get_store`, `create_store`, `update_store`, `suggest_looks` ([designs.md](designs.md)), `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
-  `remove_logo`, `update_page_end` (the ordering help and the bottom of the page; `get_store` shows them as `page_end`)
+  `remove_logo`, `update_page_end` (the top line, WhatsApp links, the ordering help and the bottom of the page; `get_store` shows them as `page_end`)
 - Products: `list_products`, `add_product`, `add_products`, `update_product`, `update_products`, `delete_product`
   (needs the exact name)
 - Orders: `list_orders` (also finds one by number, name or phone), `get_sales_summary`, `update_order_status`

@@ -31,7 +31,7 @@ export default async function ShopFeaturesPage({ params }: PageProps<"/[locale]/
 
   return (
     <ShopShell user={user} title={t("nav.features")}>
-      {loaded?.data ? <FeatureList showWhatsapp={loaded.data.showWhatsapp} whatsapp={loaded.data.whatsapp} /> : <LoadFailed />}
+      {loaded?.data ? <FeatureList store={loaded.data} /> : <LoadFailed />}
     </ShopShell>
   );
 }

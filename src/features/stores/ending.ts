@@ -1,4 +1,5 @@
-// The end of every page of a store: the ordering help and the footer. Empty words mean the ready ones are shown.
+// What stands around every page of a store: the line on top, WhatsApp in the menu, the ordering help and the footer.
+// Empty words mean the ready ones are shown.
 import { z } from "zod";
 
 export const noteNames = ["delivery", "payment", "questions"] as const;
@@ -11,8 +12,15 @@ export type SocialName = (typeof socialNames)[number];
 const words = (max: number) => z.string().trim().max(max);
 const noteSchema = z.object({ hidden: z.boolean(), title: words(40), text: words(120) }).strict();
 
+// A line or link the seller can reword or take away. Saved endings from before it existed do not have it.
+const lineSchema = (max: number) => z.object({ hidden: z.boolean(), text: words(max) }).strict().default({ hidden: false, text: "" });
+
 export const storeEndingSchema = z
   .object({
+    // Without words of the seller: the delivery price and how to pay.
+    top: lineSchema(80),
+    // The WhatsApp link in the menu.
+    menu: lineSchema(40),
     notes: z.object({ hidden: z.boolean(), delivery: noteSchema, payment: noteSchema, questions: noteSchema }).strict(),
     footer: z
       .object({
@@ -20,6 +28,8 @@ export const storeEndingSchema = z
         about: words(300),
         groups: z.boolean(),
         help: z.boolean(),
+        // The WhatsApp link in the ordering help.
+        whatsapp: lineSchema(40),
         address: words(160),
         hours: words(120),
         // As the seller typed it: a name or a link. socialUrl reads it.
@@ -35,9 +45,13 @@ export type StoreEnding = z.infer<typeof storeEndingSchema>;
 
 const note = () => ({ hidden: false, title: "", text: "" });
 
+const line = () => ({ hidden: false, text: "" });
+
 export const readyEnding: StoreEnding = {
+  top: line(),
+  menu: line(),
   notes: { hidden: false, delivery: note(), payment: note(), questions: note() },
-  footer: { tone: "dark", about: "", groups: true, help: true, address: "", hours: "", instagram: "", facebook: "", tiktok: "" },
+  footer: { tone: "dark", about: "", groups: true, help: true, whatsapp: line(), address: "", hours: "", instagram: "", facebook: "", tiktok: "" },
 };
 
 // Stores saved before this existed, and anything no longer understood, show the ready ending.

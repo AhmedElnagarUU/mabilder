@@ -76,6 +76,8 @@ export const updateStoreSchema = z
     slug: slugSchema,
     published: z.boolean(),
     showWhatsapp: z.boolean(),
+    // The line above the name of the store: ending.top, which also has its words.
+    showTopLine: z.boolean(),
     seo: seoSchema,
     pixels: pixelsSchema,
   })
@@ -112,7 +114,7 @@ export type Store = {
   design: StoreDesign | null;
   // null: the store shows its name.
   logo: StoreLogo | null;
-  // The ordering help and the footer under every page.
+  // The top line, WhatsApp in the menu, the ordering help and the footer.
   ending: StoreEnding;
   createdAt: string;
 };

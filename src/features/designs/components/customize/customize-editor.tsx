@@ -17,6 +17,7 @@ import { FooterEditor } from "./footer-editor";
 import { LetterTool } from "./letter-tool";
 import { LogoTool } from "./logo-tool";
 import { HeaderTool } from "./header-tool";
+import { MenuWhatsapp, TopLineTool } from "./line-tools";
 import { InfoEditor } from "./info-editor";
 import { PageTabs, StartBar } from "./page-tabs";
 import { PartList } from "./part-list";
@@ -133,7 +134,7 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
           <PartList
             content={content}
             storeName={store.name}
-            headline={defaults.headline}
+            defaults={defaults}
             products={products}
             samplePhoto={samplePhoto}
             problems={sections.flatMap((section, index) => (sectionProblem(section, starters) ? [index] : []))}
@@ -142,10 +143,17 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
         );
       case "style":
         return <StyleList store={store} design={content.design} photo={photo} onOpen={open} />;
+      case "top":
+        return <TopLineTool ending={content.ending} ready={defaults.top} onChange={editEnding} />;
       case "logo":
         return <LogoTool content={content} storeName={store.name} onChange={edit} />;
       case "menu":
-        return <HeaderTool design={content.design} photo={photo} onChange={editDesign} />;
+        return (
+          <div className="space-y-5">
+            <MenuWhatsapp ending={content.ending} ready={defaults.menu} onChange={editEnding} />
+            <HeaderTool design={content.design} photo={photo} onChange={editDesign} />
+          </div>
+        );
       case "first":
         return <FirstScreenTool content={content} category={store.category} products={products} defaults={defaults} onChange={edit} />;
       case "colors":
@@ -155,7 +163,7 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
       case "info":
         return <InfoEditor ending={content.ending} ready={defaults.notes} onChange={editEnding} />;
       case "footer":
-        return <FooterEditor ending={content.ending} about={content.tagline || defaults.tagline} palette={content.design.palette} onChange={editEnding} />;
+        return <FooterEditor ending={content.ending} about={content.tagline || defaults.tagline} whatsapp={defaults.whatsapp} palette={content.design.palette} onChange={editEnding} />;
       case "add":
       case "part":
         return (

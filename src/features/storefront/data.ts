@@ -74,7 +74,7 @@ export const loadStorefront = cache(async (slug: string): Promise<Storefront | n
   }
 
   // Raise the number, and the one in loadStoreProducts, when PublicStore or PublicProduct changes: pages would read data saved in the old shape.
-  return unstable_cache(() => readStorefront(slug), ["storefront", "v7", slug], {
+  return unstable_cache(() => readStorefront(slug), ["storefront", "v8", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,
   })();

@@ -193,6 +193,29 @@ test("the ordering help and the footer are the seller's own after a publish", as
   assert.equal((await put({ ...same, ending: { ...own, footer: { ...own.footer, tone: "red" } } })).status, 400);
 });
 
+test("the top line and the WhatsApp links have the seller's words, or are left out", async () => {
+  const start = await readStore();
+  const own = structuredClone(start.ending);
+  own.top.text = "New this week";
+  own.menu.text = "Ask us anything";
+  own.footer.whatsapp.hidden = true;
+
+  const words = { headline: start.headline, tagline: start.tagline, coverUrl: start.coverUrl, logo: start.logo };
+  const { id } = await save({ ...words, design: start.design ?? design, ending: own });
+  assert.equal((await apply(id)).status, 200);
+
+  const page = await (await request(`/store/${start.slug}`)).text();
+  assert.match(page, /<p class="hd-news"><span>New this week<\/span><\/p>/);
+  assert.match(page, /class="s-menu-contact">Ask us anything/);
+  assert.doesNotMatch(page, />WhatsApp<\/a>/);
+
+  const off = await request("/api/store", { method: "PATCH", cookie: owner.cookie, body: { showTopLine: false } });
+  const { store } = (await off.json()) as { store: Store };
+  // Hidden only: the words wait for when it is shown again.
+  assert.deepEqual(store.ending, { ...own, top: { hidden: true, text: "New this week" } });
+  assert.doesNotMatch(await (await request(`/store/${start.slug}`)).text(), /hd-news/);
+});
+
 test("an ended trial cannot customize", async () => {
   await updateUser(owner, { $set: { createdAt: new Date(Date.now() - 400 * 24 * 60 * 60 * 1000) } });
   assert.equal((await put(content)).status, 402);

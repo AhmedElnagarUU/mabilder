@@ -2,7 +2,7 @@
 
 // A button the preview draws on a part of the store.
 export type PreviewPencil = { part: string; label: string };
-// part: "logo", "menu", "hero", "info", "footer" or the place of a section. covered: how much of the bottom the open settings hide.
+// part: "top", "logo", "menu", "hero", "info", "footer" or the place of a section. covered: how much of the bottom the open settings hide.
 export type PreviewView = { part: string | null; label: string; covered: number; pencils: PreviewPencil[] };
 export type PreviewUpdate = { type: "bochke-preview"; view: PreviewView; refresh: boolean; scroll: boolean };
 export type PreviewEvent = { type: "bochke-preview-ready" } | { type: "bochke-preview-tap"; part: string };

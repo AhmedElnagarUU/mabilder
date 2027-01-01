@@ -25,6 +25,7 @@ export type IconName =
   | "sofa"
   | "brush"
   | "pencil"
+  | "top-line"
   | "alert"
   | "bell"
   | "upgrade"
@@ -144,6 +145,12 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   pencil: <path d="m15 5 4 4L8 20H4v-4L15 5ZM13 7l4 4" />,
+  "top-line": (
+    <>
+      <rect x="3" y="5" width="18" height="6" rx="1" />
+      <path d="M7 8h10" />
+    </>
+  ),
   brush: (
     <>
       <path d="M14 4h6v6l-9 9-6-6 9-9Z" />

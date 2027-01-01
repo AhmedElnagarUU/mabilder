@@ -62,6 +62,9 @@ test("the agent changes the end of the page, and what it leaves out stays", asyn
   assert.match(shop, /instagram\.com\/cairo\.shirts/);
   assert.ok(!shop.includes("<b>Cairo</b>"));
 
+  const lines = await succeed(token, "update_page_end", { top_line: { text: "New this week" }, menu_whatsapp: { hidden: true }, footer: { whatsapp: { text: "Ask us" } } });
+  assert.deepEqual([lines.page_end.top, lines.page_end.menu], [{ hidden: false, text: "New this week" }, { hidden: true, text: "" }]);
+  assert.deepEqual([lines.page_end.footer.whatsapp, lines.page_end.footer.tone], [{ hidden: false, text: "Ask us" }, "accent"]);
   await refused(token, "update_page_end", { footer: { facebook: "https://example.com/me" } }, /footer\.facebook/);
   await refused(token, "update_page_end", { footer: { about: "x".repeat(301) } }, /about/);
   await refused(token, "update_page_end", { html: "x" }, /Invalid arguments/);

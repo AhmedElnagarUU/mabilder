@@ -14,11 +14,15 @@ const UNDER_HEADING = 90;
 const HEAD_PENCILS = 64;
 
 // Parts of the top of the store: always in sight, so there is nothing to scroll to.
-const headParts = ["logo", "menu"];
+const headParts = ["top", "logo", "menu"];
 
 function findPart(part: string): Element | null {
   if (part === "menu") {
     return document.querySelector(".hd-links");
+  }
+
+  if (part === "top") {
+    return document.querySelector(".hd-news");
   }
 
   return part === "logo" ? document.querySelector(".hd-row") : (document.querySelector(`[data-part="${CSS.escape(part)}"]`)?.firstElementChild ?? null);
@@ -41,6 +45,10 @@ function partAt(target: EventTarget | null): string | null {
     return pencil;
   }
 
+  if (element?.closest(".hd-news")) {
+    return "top";
+  }
+
   if (element?.closest(".hd-start")) {
     return "menu";
   }
@@ -53,16 +61,22 @@ function showMenu(shown: boolean): void {
   const menu = document.querySelector<HTMLDialogElement>("dialog.s-menu");
   const hasButton = (menu?.previousElementSibling?.getClientRects().length ?? 0) > 0;
 
-  if (!menu || menu.open === (shown && hasButton)) {
+  if (!menu) {
     return;
   }
 
-  if (menu.open) {
+  if (!shown || !hasButton) {
     menu.close();
-  } else {
+    return;
+  }
+
+  if (!menu.open) {
     menu.showModal();
     (document.activeElement as HTMLElement | null)?.blur();
   }
+
+  // What can be changed in it is at its end.
+  menu.scrollTop = menu.scrollHeight;
 }
 
 // Where the buttons stand: two under the header, one on the photo, the others beside the title of their part.
@@ -103,11 +117,11 @@ export function PreviewSync() {
 
   const draw = useCallback(() => {
     const { part, label, covered } = view.current;
-    showMenu(part === "menu");
     const element = part === null ? null : findPart(part);
     const box = element?.getBoundingClientRect();
 
     document.documentElement.style.setProperty("--covered", `${covered}px`);
+    showMenu(part === "menu");
     setPencils(part === null ? placePencils(view.current.pencils) : []);
     setMark(box && box.height > 0 ? { top: box.top + window.scrollY, height: box.height, label } : null);
 

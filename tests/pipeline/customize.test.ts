@@ -9,6 +9,7 @@ import { readPixels } from "../../src/features/designs/components/customize/logo
 import type { PublicProduct } from "../../src/features/products/types";
 import { isLogoFaint, plateColor, storeIcon } from "../../src/features/storefront/logo";
 import type { DesignSection, StoreDesign } from "../../src/features/stores/design";
+import { readyEnding, toEnding } from "../../src/features/stores/ending";
 import type { StoreLogo } from "../../src/features/stores/logo";
 import { storeCategories } from "../../src/features/stores/niches";
 import { readyDesigns } from "../../src/features/stores/ready-designs";
@@ -119,7 +120,7 @@ test("a section moves by one place and never out of the list", () => {
 });
 
 test("a part tapped on the store opens its own settings, and the settings mark that part", () => {
-  for (const part of ["logo", "menu", "hero", "info", "footer", "0", "7"]) {
+  for (const part of ["top", "logo", "menu", "hero", "info", "footer", "0", "7"]) {
     assert.equal(partOf(screenOf(part)), part);
     assert.equal(listOf(screenOf(part)), "page");
   }
@@ -134,4 +135,14 @@ test("product lists that look the same on a phone are offered once", () => {
   assert.equal(offeredGrids(5).includes("lead"), true);
   assert.equal(offeredGrids(6).includes("lead"), false);
   assert.equal(offeredGrids(5).includes("mosaic"), false);
+});
+
+test("the end of a page saved before the top line existed is kept as it was", () => {
+  const { top, menu, footer, notes } = structuredClone(readyEnding);
+  const { whatsapp, ...olderFooter } = { ...footer, about: "Since 2019" };
+  const read = toEnding({ notes, footer: olderFooter });
+
+  assert.equal(read.footer.about, "Since 2019");
+  assert.deepEqual([read.top, read.menu, read.footer.whatsapp], [top, menu, whatsapp]);
+  assert.equal(JSON.stringify(toEnding(readyEnding)), JSON.stringify(readyEnding));
 });

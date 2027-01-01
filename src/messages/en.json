@@ -1059,7 +1059,11 @@
       "subtitle": "Turn extras on or off. Customers see the change at once.",
       "whatsapp": "WhatsApp icon",
       "whatsappOn": "On. It stays on your store pages and opens a chat with {phone}.",
-      "whatsappOff": "Off. Your number still shows in the menu and at the end of the page."
+      "whatsappOff": "Off. WhatsApp in the menu and at the bottom of the page is changed in Customize.",
+      "topLine": "Top line",
+      "topLineOn": "On. The line above your store name.",
+      "topLineOff": "Off. Customers do not see the line above your store name.",
+      "words": "Change its words in Customize"
     },
     "customize": {
       "pageTitle": "Customize",
@@ -1304,7 +1308,8 @@
         "add": "Add something new",
         "theme": "Theme",
         "colors": "Colours",
-        "letters": "Letters"
+        "letters": "Letters",
+        "top": "Top line"
       },
       "hints": {
         "page": "Your page, from top to bottom.",
@@ -1316,7 +1321,8 @@
         "letters": "Pick how your words look.",
         "add": "Pick one. It comes ready, you only change the words.",
         "info": "The lines under your products that say how ordering works.",
-        "footer": "The last part of every page."
+        "footer": "The last part of every page.",
+        "top": "The thin line above your store name."
       },
       "values": {
         "hidden": "Hidden",
@@ -1324,7 +1330,9 @@
         "categories": "{count, plural, =0 {All products} one {# category} other {# categories}}",
         "photos": "{count, plural, one {# photo} other {# photos}}",
         "inUse": "{name} is in use",
-        "pair": "{first}, {second}"
+        "pair": "{first}, {second}",
+        "whatsappOn": "WhatsApp on",
+        "whatsappOff": "WhatsApp off"
       },
       "menu": {
         "top": "Top of the store",
@@ -1371,6 +1379,20 @@
           "circles": "Circles",
           "arches": "Arches"
         }
+      },
+      "topLine": {
+        "show": "Show the top line",
+        "showHint": "At the top of every page",
+        "says": "What it says",
+        "price": "Delivery price",
+        "own": "My own words",
+        "words": "Your words"
+      },
+      "whatsapp": {
+        "show": "Show WhatsApp",
+        "inMenu": "A link at the end of the menu",
+        "inFooter": "A link at the bottom of the page",
+        "words": "WhatsApp words"
       }
     },
     "closed": {
@@ -2212,7 +2234,7 @@
         "link_landing_page": "Link a landing page to the store, or unlink it",
         "publish_landing_page": "Publish a landing page, or take it offline",
         "delete_landing_page": "Delete a landing page",
-        "update_page_end": "Change the ordering help or the bottom of the page",
+        "update_page_end": "Change the top line, WhatsApp words, ordering help or the bottom of the page",
         "delete_design_draft": "Delete a saved design",
         "undo_landing_page": "Undo a change of a landing page"
       }

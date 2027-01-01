@@ -171,5 +171,6 @@ flowchart TD
 - A part that is switched off stays in the design with `hidden: true`; the store does not draw it. Products cannot be switched off.
 - The logo is a field of the store, not of a design: only the working draft carries one, so other designs and earlier looks never change it.
 - The ordering help and the footer (`stores/ending.ts`) are fields of the store in the same way: a new look or an agent's design never changes them. Empty words show the ready ones, so older stores look as before.
+- The top line and the WhatsApp links (menu, footer) are part of the same `ending`: words of the seller, the ready ones, or hidden. Endings saved earlier get the ready ones by schema defaults.
 - The real delivery price is always in the delivery line: the seller can only add words to it or switch the line off.
 - A square logo is the browser icon; for a long one the first letter of the name is drawn (`storeIcon`).

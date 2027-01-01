@@ -1,4 +1,4 @@
-// The top of every store page: true delivery facts, then the menu, the name and the cart.
+// The top of every store page: true delivery facts or the seller's own line, then the menu, the name and the cart.
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { PublicProduct } from "../../products/types";
@@ -16,6 +16,7 @@ type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
 
 export async function StoreHeader({ store, products, base }: Props) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+  const { top, menu } = store.ending;
   const home = pageHref(store.slug, base);
   const links: MenuLink[] = [
     { href: `${home}#products`, label: t("nav.all") },
@@ -24,16 +25,24 @@ export async function StoreHeader({ store, products, base }: Props) {
 
   return (
     <div className="hd">
-      <p className="hd-news">
-        <span>{await deliveryText(store)}</span>
-        <span>{t("info.cod")}</span>
-      </p>
+      {top.hidden ? null : (
+        <p className="hd-news">
+          {top.text ? (
+            <span>{top.text}</span>
+          ) : (
+            <>
+              <span>{await deliveryText(store)}</span>
+              <span>{t("info.cod")}</span>
+            </>
+          )}
+        </p>
+      )}
       <header className="hd-row">
         <div className="hd-start">
           <StoreMenu
             links={links}
             name={store.name}
-            contact={{ href: whatsappUrl(store.whatsapp), label: t("nav.whatsapp") }}
+            contact={menu.hidden ? undefined : { href: whatsappUrl(store.whatsapp), label: menu.text || t("nav.whatsapp") }}
             labels={{ open: t("nav.menu"), close: t("nav.close") }}
           />
           <nav aria-label={t("nav.menu")} className="hd-links">

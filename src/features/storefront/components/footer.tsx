@@ -52,11 +52,13 @@ export async function Footer({ store, products, base }: Props) {
             <div>
               <h2>{t("footer.help")}</h2>
               <ul>
-                <li>
-                  <a href={whatsappUrl(store.whatsapp)} target="_blank" rel="noopener noreferrer">
-                    {t("footer.whatsapp")}
-                  </a>
-                </li>
+                {footer.whatsapp.hidden ? null : (
+                  <li>
+                    <a href={whatsappUrl(store.whatsapp)} target="_blank" rel="noopener noreferrer">
+                      {footer.whatsapp.text || t("footer.whatsapp")}
+                    </a>
+                  </li>
+                )}
                 <li>{await deliveryText(store)}</li>
                 <li>{t("info.cod")}</li>
               </ul>
