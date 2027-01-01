@@ -23,6 +23,7 @@ function StoreMenu({ pathname }: { pathname: string }) {
 
 export function SidebarNav({ newOrders }: { newOrders: number }) {
   const t = useTranslations("shop.nav");
+  const pages = useTranslations("shop.pages");
   const pathname = usePathname();
   const inStore = isInStore(pathname);
 
@@ -42,6 +43,10 @@ export function SidebarNav({ newOrders }: { newOrders: number }) {
               badge={item.key === "orders" ? newOrders : 0}
             />
             {open ? <StoreMenu pathname={pathname} /> : null}
+            {/* Not in the phone menu, which is full: phones open it from the home page. */}
+            {item.key === "products" ? (
+              <SidebarLink href="/shop/pages" label={pages("title")} icon="layers" active={pathname.startsWith("/shop/pages")} />
+            ) : null}
           </Fragment>
         );
       })}

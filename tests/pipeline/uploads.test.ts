@@ -38,7 +38,7 @@ test("CODE_RULES §7: key is stores/{storeId}/{slotId}/{uuid}.{ext} and the publ
       signed.push(`${key}|${contentType}|${size}`);
       return "https://signed.example.com/put";
     },
-    "store-1",
+    "stores/store-1",
   );
 
   const publicUrlPattern = new RegExp(`^https://cdn\\.example\\.com/stores/store-1/products/${uuid}\\.jpg$`);

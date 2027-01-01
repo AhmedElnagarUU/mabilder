@@ -48,6 +48,12 @@ export const placeOrderSchema = z
   })
   .strict();
 
+// The form of a landing page: one product, which the server knows.
+export const placePageOrderSchema = placeOrderSchema.omit({ items: true }).extend({
+  size: z.string().trim().max(20).nullable().default(null),
+  quantity: z.number().int().min(1).max(MAX_LINE_QUANTITY),
+});
+
 export const updateOrderSchema = z.object({ status: z.enum(orderStatuses) }).strict();
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
@@ -71,6 +77,9 @@ export type Order = {
   deliveryFee: number;
   total: number;
   currency: StoreCurrency;
+  // The landing page it came from. Left out for a store order.
+  pageId?: string;
+  pageName?: string;
   createdAt: string;
 };
 
@@ -79,11 +88,14 @@ export type OrderSearch = { status?: OrderStatus; text?: string };
 
 export type SalesSummary = {
   statusCounts: Record<OrderStatus, number>;
+  // Money in one currency only; statusCounts holds every order.
   // Every order that was not cancelled, and the part of it that was delivered. Both hold the delivery fee.
   ordered: number;
   delivered: number;
   // Without cancelled orders; the money is without the delivery fee.
   bestProducts: { productId: string; name: string; quantity: number; total: number }[];
 };
+
+export type PlacePageOrderInput = z.input<typeof placePageOrderSchema>;
 
 export type PlacedOrder = Pick<Order, "number" | "total" | "currency">;

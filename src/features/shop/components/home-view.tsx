@@ -59,6 +59,22 @@ function Stat({ label, value, href, icon }: { label: string; value: number; href
   );
 }
 
+// Phones have no room for it in the bottom menu.
+function LandingPagesLink() {
+  const t = useTranslations("shop.pages");
+
+  return (
+    <Link href="/shop/pages" className={`${panel} flex items-center gap-4 transition-colors hover:border-white/[0.16]`}>
+      <Icon name="layers" className="h-6 w-6 shrink-0 text-accent" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-medium text-ink">{t("title")}</span>
+        <span className="block text-[15px] text-muted">{t("subtitle")}</span>
+      </span>
+      <Icon name="chevron" className="h-5 w-5 shrink-0 -rotate-90 text-muted rtl:rotate-90" />
+    </Link>
+  );
+}
+
 export function HomeView({
   store,
   products,
@@ -94,6 +110,8 @@ export function HomeView({
           icon="alert"
         />
       </div>
+
+      <LandingPagesLink />
 
       <section>
         <div className="flex items-center justify-between gap-3">

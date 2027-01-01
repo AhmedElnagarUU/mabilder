@@ -862,7 +862,7 @@
     "orders": {
       "title": "Orders",
       "filterLabel": "Show orders by status",
-      "empty": "No orders yet. Share your store link to get your first one.",
+      "empty": "No orders yet. Share the link of your store or landing page to get your first one.",
       "emptyFilter": "No orders here.",
       "size": "Size {size}",
       "quantity": "Quantity {count}",
@@ -886,7 +886,8 @@
         "shipped": "Mark as shipped",
         "delivered": "Mark as delivered",
         "cancelled": "Cancel order"
-      }
+      },
+      "fromPage": "From page: {name}"
     },
     "settings": {
       "title": "My store",
@@ -1268,6 +1269,286 @@
       "body": "Customers cannot open it or order. Nothing was deleted, and you can still see your orders.",
       "reason": "Reason",
       "help": "Do you have a question? Write to us."
+    },
+    "pages": {
+      "title": "Landing pages",
+      "subtitle": "One page that sells one product.",
+      "new": "New page",
+      "editTitle": "Edit page",
+      "all": "All pages",
+      "withoutStore": "Selling only one product? Make a landing page without a store",
+      "language": "Page language",
+      "whatsapp": "WhatsApp",
+      "published": "Published",
+      "draft": "Draft",
+      "linked": "Linked to store",
+      "publishedHint": "Customers can open it and order.",
+      "draftHint": "Only you can see it.",
+      "open": "Open",
+      "preview": "Preview",
+      "edit": "Edit",
+      "publish": "Publish",
+      "hide": "Hide",
+      "delete": "Delete",
+      "deleteNamed": "Delete {name}",
+      "updated": "Last change:",
+      "used": "{count} of {max} used",
+      "empty": "A landing page shows one product and takes orders on the same page. Share its link in your ads and on WhatsApp. Choose a template to start, and change everything later.",
+      "limit": {
+        "title": "You have used all your pages",
+        "body": "You can have up to {max} pages, drafts included. Delete one to make a new one."
+      },
+      "deleteAsk": {
+        "title": "Delete “{name}”?",
+        "body": "Its link stops working and the page cannot be brought back. Its orders stay in your orders list."
+      },
+      "create": {
+        "step": "Step {step} of 2",
+        "chooseTemplate": "Choose a template",
+        "chooseProduct": "What does this page sell?",
+        "whichProduct": "Product",
+        "source": {
+          "store": "From my store",
+          "new": "A new product"
+        },
+        "sourceHint": {
+          "store": "The price, the stock and the photos follow your store.",
+          "new": "It is only on this page. You add the price and the photos next."
+        },
+        "productName": "Product name",
+        "productNameHint": "You can change it later.",
+        "pageName": "Page name",
+        "pageNameHint": "To find it in your lists.",
+        "nameMissing": "Write at least two letters.",
+        "languageHint": "Customers see the page in this language.",
+        "create": "Create the page",
+        "creating": "Creating…",
+        "productMissing": "Choose a product."
+      },
+      "picker": {
+        "label": "Products in your store",
+        "search": "Search your products",
+        "nothing": "No product has this name."
+      },
+      "templates": {
+        "kindLabel": "Kind of product",
+        "kinds": {
+          "all": "All",
+          "beauty": "Beauty",
+          "electronics": "Electronics",
+          "fashion": "Fashion",
+          "home": "Home",
+          "handmade": "Handmade"
+        },
+        "names": {
+          "quick-offer": "Quick offer",
+          "beauty": "Beauty",
+          "gadget": "Gadget",
+          "fashion": "Fashion",
+          "home-kitchen": "Home and kitchen",
+          "story": "Story"
+        },
+        "about": {
+          "quick-offer": "Short, with the order form near the top.",
+          "beauty": "Soft, with big photos and how to use it.",
+          "gadget": "Clear facts and what it can do.",
+          "fashion": "Large photos first, then the sizes.",
+          "home-kitchen": "How it helps at home, step by step.",
+          "story": "Who made it and how, in your words."
+        },
+        "preview": "See it",
+        "previewOf": "See the template {name}",
+        "use": "Use this template",
+        "useNamed": "Use the template {name}",
+        "sampleNote": "The photos and words here are samples. Your page shows your own."
+      },
+      "groups": {
+        "product": "Product",
+        "parts": "Parts of the page",
+        "look": "Look",
+        "order": "Order settings",
+        "link": "Link to my store",
+        "address": "Link and name",
+        "pixels": "Ad pixels"
+      },
+      "product": {
+        "gone": "This product is hidden or deleted in your store. Show it again there, or choose another one under “Link to my store”.",
+        "inStock": "{count} in stock",
+        "soldOut": "Sold out",
+        "fromStore": "The name, price, photos and stock come from your store. A change there shows here at once.",
+        "editInStore": "Edit it in my store",
+        "stockHint": "At 0, customers see “Sold out”."
+      },
+      "parts": {
+        "hint": "Open a part to change its words. A part without words is not shown to customers.",
+        "alwaysFirst": "Always first",
+        "hidden": "Hidden",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "show": "Show {name}",
+        "add": "Add a part",
+        "names": {
+          "hero": "First screen",
+          "benefits": "Why choose it",
+          "gallery": "Photos",
+          "specs": "Details",
+          "steps": "Steps",
+          "story": "Story",
+          "reviews": "Customer reviews",
+          "faq": "Questions and answers",
+          "order": "Order form"
+        },
+        "title": "Title",
+        "headline": "Big title",
+        "heroText": "Text under the title",
+        "badge": "Small label",
+        "badgeHint": "For example: Cash on delivery. Leave empty to hide it.",
+        "galleryHint": "Shows the photos of your product.",
+        "storyText": "Story",
+        "storyPhoto": "Story photo",
+        "orderNote": "Note next to the form",
+        "orderNoteHint": "For example, when you deliver.",
+        "reviewsHint": "Write only what real customers told you, in their words."
+      },
+      "items": {
+        "number": "Number {number}",
+        "remove": "Remove",
+        "removeNumber": "Remove number {number}",
+        "add": "Add",
+        "full": "{max} is the most allowed.",
+        "rating": "Stars the customer gave",
+        "stars": "{count, plural, one {# star} other {# stars}}",
+        "fields": {
+          "title": "Title",
+          "text": "Text",
+          "label": "Name",
+          "value": "Value",
+          "question": "Question",
+          "answer": "Answer",
+          "name": "Customer name"
+        }
+      },
+      "look": {
+        "template": "Template",
+        "templateHint": "Your words stay when you change it.",
+        "theme": "Colours",
+        "themes": {
+          "sand": "Sand",
+          "ink": "Ink",
+          "rose": "Rose",
+          "forest": "Forest",
+          "sky": "Sky",
+          "sunset": "Sunset"
+        },
+        "accent": "Button colour",
+        "themeAccent": "From the colours above",
+        "ownAccent": "My own colour"
+      },
+      "order": {
+        "currency": "Currency",
+        "whatsapp": "WhatsApp number",
+        "whatsappHint": "Outside Egypt, start with the country code.",
+        "delivery": "Delivery",
+        "free": "Free",
+        "fromStore": "These come from your store.",
+        "editInStore": "Change them in my store",
+        "showWhatsapp": "WhatsApp button",
+        "showWhatsappHint": "Customers can ask you a question before ordering."
+      },
+      "link": {
+        "noStore": "With a store, a page can follow a product in it: one price and one stock for both. This page works without a store too.",
+        "createStore": "Create a store",
+        "linkedNow": "This page is linked. The product, price, stock, currency, WhatsApp number and delivery price come from your store, and the page shows your store name.",
+        "notLinked": "Link this page to a product in your store: the product, price, stock and order settings then come from the store, and the page shows your store name.",
+        "addProduct": "Add a product to my store",
+        "link": "Link this page",
+        "change": "Use this product",
+        "unlink": "Unlink from my store",
+        "ask": {
+          "link": {
+            "title": "Use this product from your store?",
+            "body": "The product, price, stock and order settings on this page are replaced by your store’s. The words in the other parts stay. Your changes are saved first."
+          },
+          "unlink": {
+            "title": "Unlink this page?",
+            "body": "The page keeps a copy of the product and the order settings. Later changes in your store no longer show here, and your store name is removed from the page. Your changes are saved first."
+          }
+        }
+      },
+      "address": {
+        "slug": "End of the link",
+        "slugHint": "English letters, numbers and dashes.",
+        "slugHintLive": "If you change it, the link you already shared stops working.",
+        "name": "Page name",
+        "nameHint": "To find it in your pages and orders.",
+        "languageHint": "Changes the buttons and the order form. Words you wrote are not translated."
+      },
+      "pixels": {
+        "hint": "Count the visits and orders from your ads on this page."
+      },
+      "fieldErrors": {
+        "name": "Write at least two letters.",
+        "section": "Something is not complete here. Finish it or remove it.",
+        "reviews": "Each review needs a name, the words and the stars. Finish it or remove it."
+      },
+      "editor": {
+        "view": "Edit or preview",
+        "edit": "Edit",
+        "preview": "Preview",
+        "previewNote": "How it looks on a phone. Orders are off here.",
+        "checkGroup": "Something here needs fixing",
+        "undo": "Undo the last save",
+        "hide": "Hide",
+        "publish": "Publish",
+        "reload": "Reload",
+        "done": {
+          "saved": "Saved",
+          "published": "Your page is online. Share its link:",
+          "hidden": "The page is hidden. Its link does not open now.",
+          "undone": "The page is back to how it was before the last save.",
+          "linked": "Linked to your store",
+          "unlinked": "No longer linked to your store"
+        },
+        "ask": {
+          "undo": {
+            "title": "Undo the last save?",
+            "body": "The page goes back to how it was before it. This cannot be undone.",
+            "unsaved": "Your unsaved changes are lost too.",
+            "confirm": "Undo"
+          },
+          "reload": {
+            "title": "Load the newer page?",
+            "body": "The changes you typed here are not saved and will be lost. Copy any words you want to keep first.",
+            "confirm": "Reload"
+          }
+        }
+      },
+      "leave": {
+        "title": "Leave without saving?",
+        "body": "Your changes on this page will be lost.",
+        "stay": "Stay",
+        "confirm": "Leave"
+      },
+      "missing": {
+        "title": "Before publishing, add:",
+        "parts": {
+          "headline": "The big title on the first screen",
+          "product_name": "The product name",
+          "price": "The price",
+          "photo": "At least one photo",
+          "whatsapp": "Your WhatsApp number",
+          "product_gone": "A product customers can buy: this one is hidden or deleted in your store"
+        }
+      },
+      "errors": {
+        "page_not_found": "This page no longer exists.",
+        "page_limit": "You have used all your pages. Delete one first.",
+        "page_changed": "This page was changed somewhere else.",
+        "slug_taken": "Another page uses this link. Try a different one.",
+        "slug_reserved": "This link is not allowed. Try a different one.",
+        "not_ready": "Something is missing before this page can be online.",
+        "nothing_to_undo": "There is no earlier version."
+      }
     }
   },
   "storefront": {
@@ -1643,7 +1924,7 @@
       "returnsTo": "After your answer you go to",
       "account": "Signed in as",
       "canTitle": "It can",
-      "canStore": "See and change your store and products",
+      "canStore": "See and change your store, products and landing pages",
       "canOrders": "See orders, with customer names, phones and addresses",
       "canStatus": "Change the status of orders",
       "cannotTitle": "It cannot",
@@ -1739,7 +2020,8 @@
         "confirm": "“Confirm the order from Sara.”",
         "fee": "“Set the delivery fee to 50.”",
         "publish": "“Publish my store.”",
-        "restyle": "“Redesign my store. Ask me questions first.”"
+        "restyle": "“Redesign my store. Ask me questions first.”",
+        "landingPage": "“Make a landing page for my new watch. Show me the templates first.”"
       },
       "can": {
         "title": "What the agent can do",
@@ -1758,7 +2040,8 @@
         "updateSeo": "Write how your store shows in Google and in shared links.",
         "updatePixels": "Add your advertising and analytics IDs.",
         "smallChange": "Change one colour or one part of your store’s look. You see it before it is used.",
-        "restyle": "Design a new look for your store, which you see before it is used."
+        "restyle": "Design a new look for your store, which you see before it is used.",
+        "landingPages": "Make landing pages for single products, even without a store. They go online only after you say yes."
       },
       "cannot": {
         "title": "What it cannot do",
@@ -1822,8 +2105,70 @@
         "update_pixels": "Change the ad pixels",
         "change_design": "Prepare a small design change",
         "save_design_draft": "Save a design draft",
-        "apply_design": "Put a design on the store"
+        "apply_design": "Put a design on the store",
+        "create_landing_page": "Create a landing page",
+        "update_landing_page": "Change a landing page",
+        "link_landing_page": "Link a landing page to the store, or unlink it",
+        "publish_landing_page": "Publish a landing page, or take it offline",
+        "delete_landing_page": "Delete a landing page"
       }
+    }
+  },
+  "offer": {
+    "orderNow": "Order now",
+    "orderTitle": "Your order",
+    "details": "Product details",
+    "noPhoto": "Product photo",
+    "rating": "{rating} out of 5",
+    "visitStore": "Visit {name}",
+    "ask": "Ask on WhatsApp",
+    "askMessage": "Hello, I have a question about {name}.",
+    "soldOut": {
+      "short": "Sold out",
+      "title": "Sold out for now",
+      "text": "All pieces are gone. Please come back soon."
+    },
+    "errors": {
+      "price_changed": "The price has changed. Check the new total, then place your order again.",
+      "out_of_stock": "There are not enough pieces left. Choose a smaller quantity and try again.",
+      "rate_limited": "Too many orders in a short time. Please try again later.",
+      "invalid_request": "Please check the marked fields.",
+      "store_not_found": "This offer is not taking orders right now.",
+      "network": "We could not send your order. Check your connection and try again.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "thanks": {
+      "title": "Thank you, we have your order",
+      "number": "Order number {number}",
+      "text": "We will contact you to confirm delivery. You pay {total} when it arrives.",
+      "whatsapp": "Message us about your order",
+      "message": "Hello, I just placed order number {number}."
+    },
+    "preview": {
+      "strip": "Preview. Orders are turned off here.",
+      "noOrders": "Orders are turned off in the preview."
+    },
+    "edit": {
+      "hidden": "Hidden from customers",
+      "empty": {
+        "words": "Add words and it will show here",
+        "photos": "Add more product photos and they will show here"
+      }
+    },
+    "parts": {
+      "hero": "First screen",
+      "benefits": "Benefits",
+      "gallery": "Photos",
+      "specs": "Specifications",
+      "steps": "Steps",
+      "story": "Story",
+      "reviews": "Customer reviews",
+      "faq": "Questions",
+      "order": "Order form"
+    },
+    "notFound": {
+      "title": "This offer is not available",
+      "text": "The link may be wrong, or the offer has ended."
     }
   }
 }

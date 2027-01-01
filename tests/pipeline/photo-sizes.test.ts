@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cardSizes, photoSrcSet } from "../../src/features/storefront/photo-sizes";
-import { ownPhotoKey, ownPhotoPath } from "../../src/features/uploads/own-photo";
+import { likelyOwnPhotoPath, ownPhotoKey, ownPhotoPath } from "../../src/features/uploads/own-photo";
 
 const base = "https://photos.example.com";
 const storeId = "66b000000000000000000001";
@@ -25,6 +25,17 @@ test("the file name cannot leave the photo folder of the store", () => {
   assert.equal(ownPhotoKey(storeId, `../payments/${file}`), null);
   assert.equal(ownPhotoKey("..", file), null);
   assert.equal(ownPhotoKey(storeId, file.replace("webp", "svg")), null);
+});
+
+test("a photo of a seller without a store has its own folder and address", () => {
+  const ownerUrl = `${base}/owners/${storeId}/products/${file}`;
+  const ownerPath = `/api/photos/owner-${storeId}/${file}`;
+
+  assert.equal(ownPhotoPath(ownerUrl, base), ownerPath);
+  assert.equal(likelyOwnPhotoPath(ownerUrl), ownerPath);
+  assert.equal(ownPhotoKey(`owner-${storeId}`, file), `owners/${storeId}/products/${file}`);
+  assert.equal(ownPhotoKey("owner-..", file), null);
+  assert.equal(ownPhotoKey(`owner-${storeId}`, `../payments/${file}`), null);
 });
 
 test("our own photo is offered in three sizes and as it is; any other photo only as it is", () => {

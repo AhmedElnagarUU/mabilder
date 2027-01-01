@@ -1,0 +1,141 @@
+/* The parts between the first screen and the order form. */
+.lp-items { display: grid; gap: 1.5rem; }
+.lp-items h3 { font-weight: 700; font-size: 1.125rem; line-height: 1.4; }
+.lp-items p { max-width: 34rem; }
+
+/* Photos: one row to swipe, unless the template lays them out. */
+.lp-gallery .lp-in { padding-inline: 0; max-width: none; }
+.lp-gallery .lp-title { padding-inline: var(--lp-side); }
+.lp-photos { display: flex; gap: 0.5rem; overflow-x: auto; padding-inline: var(--lp-side); scroll-padding-inline: var(--lp-side); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lp-photos li { flex: 0 0 82%; scroll-snap-align: start; }
+.lp-photos .lp-photo { aspect-ratio: 4 / 5; border-radius: var(--lp-corner); }
+.lp-photos[data-count="1"] li { flex-basis: 100%; }
+
+.lp-table > div { display: grid; grid-template-columns: 2fr 3fr; gap: 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--lp-line); }
+.lp-table dt { color: var(--lp-muted); }
+.lp-table dd { font-weight: 600; }
+
+.lp-steps .lp-items { counter-reset: step; }
+.lp-steps li { counter-increment: step; }
+
+.lp-prose { display: grid; gap: 1.1em; max-width: 38rem; }
+.lp-story .lp-photo { height: auto; margin-top: 2rem; }
+
+.lp-stars { display: flex; gap: 0.125rem; margin-bottom: 0.5rem; }
+.lp-stars svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: var(--lp-accent-text); stroke-width: 1.25; }
+.lp-stars svg[data-on] { fill: var(--lp-accent-text); }
+.lp-reviews blockquote { font-size: 1.125rem; }
+.lp-reviews figcaption { margin-top: 0.5rem; color: var(--lp-muted); font-size: 0.95rem; }
+.lp-reviews li + li { border-top: 1px solid var(--lp-line); padding-top: 1.5rem; }
+
+.lp-questions { border-top: 1px solid var(--lp-line); }
+.lp-questions details { border-bottom: 1px solid var(--lp-line); }
+.lp summary { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.75rem; font-weight: 600; cursor: pointer; list-style: none; }
+.lp summary::-webkit-details-marker { display: none; }
+.lp summary::after { content: ""; width: 0.625rem; height: 0.625rem; flex: none; margin-inline-end: 0.25rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-25%) rotate(45deg); }
+.lp details[open] summary::after { transform: translateY(25%) rotate(225deg); }
+.lp details p { max-width: 40rem; padding-bottom: 1.125rem; white-space: pre-line; }
+
+/* Quick offer: short lines with a tick. */
+[data-template="quick-offer"] .lp-benefits { padding-block: 1.75rem 0; }
+[data-template="quick-offer"] .lp-items { gap: 0; }
+[data-template="quick-offer"] .lp-items li { position: relative; padding-block: 0.875rem; padding-inline-start: 2.25rem; border-bottom: 1px solid var(--lp-line); }
+[data-template="quick-offer"] .lp-benefits li::before { content: ""; position: absolute; top: 1.3rem; inset-inline-start: 0.375rem; width: 0.5rem; height: 0.9rem; border: solid var(--lp-accent-text); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+[data-template="quick-offer"] .lp-items p { color: var(--lp-muted); }
+
+/* Beauty: names in the display face, words beside them. */
+[data-template="beauty"] :is(.lp-benefits, .lp-steps) .lp-items { gap: 0; }
+[data-template="beauty"] .lp-benefits li { padding-block: 1.5rem; border-top: 1px solid var(--lp-line); }
+[data-template="beauty"] .lp-items h3 { font-family: var(--lp-display); font-weight: var(--lp-weight); font-size: calc(1.75rem * var(--lp-scale)); line-height: 1.3; }
+[data-template="beauty"] .lp-items p { color: var(--lp-muted); }
+[data-template="beauty"] .lp-steps { background: var(--lp-soft); color: var(--lp-on-soft); }
+[data-template="beauty"] .lp-steps p { color: var(--lp-on-soft-muted); }
+[data-template="beauty"] .lp-steps .lp-items { gap: 1.75rem; }
+[data-template="beauty"] .lp-steps { margin-block: calc(var(--lp-gap) / 2); padding-block: calc(var(--lp-gap) * 0.75); }
+[data-template="beauty"] .lp-photos { display: grid; grid-template-columns: 3fr 2fr; align-items: end; gap: 0.75rem; overflow: visible; padding-inline: 0 var(--lp-side); }
+[data-template="beauty"] .lp-photos li:nth-child(3n) { grid-column: 1 / -1; }
+[data-template="beauty"] .lp-photos[data-count="1"] { display: block; padding-inline-end: 18%; }
+[data-template="beauty"] .lp-photos li:nth-child(even) .lp-photo { aspect-ratio: 1; }
+
+/* Gadget: cells of a data sheet. */
+[data-template="gadget"] .lp-part + .lp-part { border-top: 1px solid var(--lp-line); }
+[data-template="gadget"] .lp-benefits .lp-items { gap: 1px; background: var(--lp-line); border: 1px solid var(--lp-line); }
+[data-template="gadget"] .lp-benefits li { padding: 1.25rem; background: var(--lp-bg); }
+[data-template="gadget"] .lp-items p { color: var(--lp-muted); }
+[data-template="gadget"] .lp-table { border-top: 2px solid var(--lp-ink); font-variant-numeric: tabular-nums; }
+[data-template="gadget"] .lp-steps h3::before { content: counter(step) ". "; }
+
+/* Fashion: photos one under the other, few words. */
+[data-template="fashion"] .lp-gallery { padding-block: 0; }
+[data-template="fashion"] .lp-gallery .lp-title { padding-block: calc(var(--lp-gap) / 2) 0; }
+[data-template="fashion"] .lp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px 0 0; overflow: visible; }
+[data-template="fashion"] .lp-photos li:nth-child(3n + 1) { grid-column: 1 / -1; }
+[data-template="fashion"] .lp-photos .lp-photo { aspect-ratio: 4 / 5; }
+[data-template="fashion"] .lp-benefits .lp-items { gap: 1rem; }
+[data-template="fashion"] .lp-benefits li { display: grid; grid-template-columns: 2fr 3fr; gap: 1rem; }
+[data-template="fashion"] .lp-benefits h3 { font-size: 1rem; }
+
+/* Home and kitchen: the problem large on a colour, the answer in ticks, the steps with big numbers. */
+[data-template="home-kitchen"] .lp-story { padding-block: 2rem var(--lp-gap); }
+[data-template="home-kitchen"] .lp-story .lp-title { max-width: 14em; margin-bottom: 0.75rem; }
+[data-template="home-kitchen"] .lp-prose { font-size: 1.125rem; color: var(--lp-muted); }
+[data-template="home-kitchen"] .lp-story .lp-photo { border-radius: var(--lp-corner); }
+[data-template="home-kitchen"] .lp-benefits { background: var(--lp-accent); color: var(--lp-on-accent); padding-block: var(--lp-gap); }
+[data-template="home-kitchen"] .lp-benefits h3 { font-size: 1.375rem; }
+[data-template="home-kitchen"] .lp-benefits li { padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--lp-on-accent) 40%, transparent); }
+[data-template="home-kitchen"] .lp-steps { padding-block: var(--lp-gap) calc(var(--lp-gap) / 2); }
+[data-template="home-kitchen"] .lp-steps li { display: grid; grid-template-columns: 3.5rem 1fr; align-items: start; }
+[data-template="home-kitchen"] .lp-steps li::before { content: counter(step); grid-row: span 2; font-family: var(--lp-display); font-weight: var(--lp-weight); font-size: 3.5rem; line-height: 0.95; color: var(--lp-accent-text); }
+[data-template="home-kitchen"] .lp-steps p { color: var(--lp-muted); }
+
+/* Story: one column to read. */
+[data-template="story"] :is(.lp-story, .lp-benefits, .lp-faq, .lp-specs, .lp-steps, .lp-reviews) .lp-in { max-width: 43rem; }
+[data-template="story"] .lp-prose { max-width: none; font-size: 1.1875rem; line-height: 1.75; }
+[data-template="story"] .lp-prose:lang(ar) { line-height: 2; }
+[data-template="story"] .lp-prose p:first-child { font-family: var(--lp-display); font-size: calc(1.625rem * var(--lp-scale)); line-height: 1.4; }
+[data-template="story"] .lp-items { gap: 1rem; }
+[data-template="story"] .lp-benefits li { padding-inline-start: 1.25rem; border-inline-start: 2px solid var(--lp-accent-text); }
+[data-template="story"] .lp-steps h3::before { content: counter(step) ". "; }
+[data-template="story"] .lp-photos { align-items: end; gap: 0.75rem; }
+[data-template="story"] .lp-photos li:nth-child(even) { flex-basis: 62%; }
+
+@container lp (min-width: 48rem) {
+  .lp-benefits .lp-items, .lp-steps .lp-items { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2.5rem; }
+  .lp-gallery .lp-in { --lp-side: var(--lp-edge); }
+  .lp-gallery .lp-photos { gap: 1rem; }
+  .lp-photos li { flex: 1 0 24rem; }
+  .lp-photos .lp-photo { height: 34rem; aspect-ratio: auto; }
+  .lp-faq .lp-in, .lp-specs .lp-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2.5rem; align-items: start; }
+  .lp-faq .lp-in > :last-child, .lp-specs .lp-in > :last-child { grid-column: 2; }
+  .lp-reviews .lp-items { columns: 2; display: block; column-gap: 4rem; }
+  .lp-reviews li { break-inside: avoid; padding-block: 1.5rem; border-top: 1px solid var(--lp-line); }
+
+  [data-template="quick-offer"] .lp-benefits { padding-top: 3rem; }
+  [data-template="quick-offer"] .lp-benefits li { border: 0; }
+
+  [data-template="beauty"] .lp-benefits .lp-items { display: block; margin-inline-start: 25%; }
+  [data-template="beauty"] .lp-benefits li { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: baseline; }
+  [data-template="beauty"] .lp-photos { grid-template-columns: 7fr 4fr; gap: 2rem; padding-inline: 0 var(--lp-side); }
+  [data-template="beauty"] .lp-photos .lp-photo { height: auto; }
+  [data-template="beauty"] .lp-photos li:first-child .lp-photo { aspect-ratio: 5 / 4; }
+  [data-template="beauty"] .lp-photos li:nth-child(3n) .lp-photo { aspect-ratio: 16 / 9; }
+
+  [data-template="gadget"] .lp-benefits .lp-items { grid-template-columns: 1fr 1fr; gap: 1px; }
+  [data-template="gadget"] .lp-benefits li { padding: 2rem; }
+
+  /* The second photo is already beside the first one at the top. */
+  [data-template="fashion"] .lp-gallery .lp-photos { display: flex; flex-wrap: wrap; gap: 2px; }
+  [data-template="fashion"] .lp-photos li { flex: 1 1 32%; }
+  [data-template="fashion"] .lp-photos li:first-child, [data-template="fashion"] .lp-gallery:has([data-count="1"]) { display: none; }
+  [data-template="fashion"] .lp-photos .lp-photo { height: clamp(28rem, 46cqi, 44rem); aspect-ratio: auto; }
+  [data-template="fashion"] .lp-benefits li { display: block; }
+
+  [data-template="home-kitchen"] .lp-story .lp-in { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; align-items: start; }
+  [data-template="home-kitchen"] .lp-story .lp-photo { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+
+  [data-template="story"] :is(.lp-faq, .lp-specs) .lp-in { display: block; }
+  [data-template="story"] :is(.lp-benefits, .lp-steps) .lp-items { grid-template-columns: 1fr; gap: 1.25rem; }
+  [data-template="story"] .lp-reviews .lp-items { columns: 1; }
+  [data-template="story"] .lp-photos li:nth-child(even) { flex: 0.6 0 18rem; }
+  [data-template="story"] .lp-photos li:nth-child(even) .lp-photo { height: 25rem; }
+}

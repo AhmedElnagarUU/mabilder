@@ -1,0 +1,10 @@
+/* The document around a landing page. The page itself brings its own styles. */
+body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.offer-preview { margin: 0; padding: 0.5rem 1rem; background: #111; color: #fff; font: 600 0.875rem/1.5 system-ui, sans-serif; text-align: center; }
+
+.offer-missing { display: grid; min-height: 100dvh; align-content: center; justify-items: center; gap: 2.5rem; padding: 2rem 1.25rem; background: #f6f5f1; color: #1d1c19; font: 1rem/1.7 system-ui, sans-serif; text-align: center; }
+.offer-missing :is(h1, h2) { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.4; }
+.offer-missing p { margin: 0; color: #57544c; }

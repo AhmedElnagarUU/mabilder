@@ -27,6 +27,7 @@ const itemSchema = new Schema(
 
 const orderSchema = new Schema(
   {
+    // The order book: a store's id, or "owner:<ownerId>" for the pages of a seller without a store.
     storeId: { type: String, required: true },
     number: { type: Number, required: true },
     status: { type: String, enum: orderStatuses, default: "new" },
@@ -36,6 +37,9 @@ const orderSchema = new Schema(
     deliveryFee: { type: Number, required: true },
     total: { type: Number, required: true },
     currency: { type: String, enum: storeCurrencies, required: true },
+    // Only for an order from a landing page. The name is kept when the page is deleted.
+    pageId: { type: String },
+    pageName: { type: String },
     requestId: { type: String, required: true },
     visitorHash: { type: String, required: true },
   },
@@ -53,3 +57,17 @@ export type OrderDocument = InferSchemaType<typeof orderSchema>;
 
 export const OrderModel =
   (models.Order as Model<OrderDocument> | undefined) ?? model<OrderDocument>("Order", orderSchema);
+
+// _id is the owner's id; count is the last order number used while the owner had no store.
+const orderBookSchema = new Schema(
+  {
+    _id: { type: String, required: true },
+    count: { type: Number, default: 0 },
+  },
+  { collection: "order_books", versionKey: false },
+);
+
+export type OrderBookDocument = InferSchemaType<typeof orderBookSchema>;
+
+export const OrderBookModel =
+  (models.OrderBook as Model<OrderBookDocument> | undefined) ?? model<OrderBookDocument>("OrderBook", orderBookSchema);

@@ -48,6 +48,11 @@ export function OrderCard({
           <p className="text-[15px] text-muted">
             <LocalTime value={order.createdAt} />
           </p>
+          {order.pageName ? (
+            <Badge tone="neutral" className="mt-1 max-w-full text-[13px]! tracking-normal! normal-case!">
+              <span className="truncate">{t("fromPage", { name: order.pageName })}</span>
+            </Badge>
+          ) : null}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <span className="text-lg font-medium text-ink">{money(order.total)}</span>

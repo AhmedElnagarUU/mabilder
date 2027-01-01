@@ -60,17 +60,23 @@ export function invalidFromZod(error: z.ZodError): InvalidResult {
   );
 }
 
-function withSuffix(base: string): string {
-  const stem = base.slice(0, MAX_SLUG_LENGTH - SUFFIX_LENGTH).replace(/-+$/, "") || "store";
+function withSuffix(base: string, fallback: string): string {
+  const stem = base.slice(0, MAX_SLUG_LENGTH - SUFFIX_LENGTH).replace(/-+$/, "") || fallback;
   return `${stem}-${randomUUID().slice(0, SUFFIX_LENGTH - 1)}`;
 }
 
-function slugCandidate(name: string, attempt: number): string {
+// Landing pages make their addresses the same way, with their own reserved names.
+export function slugCandidate(
+  name: string,
+  attempt: number,
+  isReserved: (slug: string) => boolean,
+  fallback: string,
+): string {
   const base = toSlugBase(name);
   const slug = base.slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
-  const usable = attempt === 0 && !hasOtherScript(name) && slug.length >= 3 && !isReservedSlug(slug);
+  const usable = attempt === 0 && !hasOtherScript(name) && slug.length >= 3 && !isReserved(slug);
 
-  return usable ? slug : withSuffix(base);
+  return usable ? slug : withSuffix(base, fallback);
 }
 
 // Read once per page, however many parts of the page ask for it.
@@ -115,7 +121,7 @@ export async function createStore(ownerId: string, body: unknown): Promise<Store
   }
 
   for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt += 1) {
-    const created = await insertStore(ownerId, slugCandidate(parsed.data.name, attempt), parsed.data);
+    const created = await insertStore(ownerId, slugCandidate(parsed.data.name, attempt, isReservedSlug, "store"), parsed.data);
 
     if (created === "store_exists") {
       return { ok: false, code: "store_exists" };
@@ -229,6 +235,7 @@ export async function setStoreLogo(ownerId: string, logo: StoreLogo | null): Pro
   return { ok: true, value: updated };
 }
 
-export function takeOrderNumber(storeId: string): Promise<number> {
-  return incrementOrderCount(storeId);
+// Always above usedBefore: the numbers the seller's landing pages used while there was no store.
+export function takeOrderNumber(storeId: string, usedBefore: number): Promise<number> {
+  return incrementOrderCount(storeId, usedBefore);
 }

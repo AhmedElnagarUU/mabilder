@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
-import { OrderModel, type OrderDocument } from "./model";
+import type { StoreCurrency } from "../stores/types";
+import { OrderBookModel, OrderModel, type OrderDocument } from "./model";
 import { ORDER_LIST_LIMIT, orderStatuses, type Order, type OrderStatus, type SalesSummary } from "./types";
 
 type LeanOrder = OrderDocument & { _id: { toString(): string }; createdAt: Date };
@@ -35,6 +36,7 @@ function toOrder(document: LeanOrder): Order {
     deliveryFee: document.deliveryFee,
     total: document.total,
     currency: document.currency,
+    ...(document.pageId && { pageId: document.pageId, pageName: document.pageName ?? "" }),
     createdAt: document.createdAt.toISOString(),
   };
 }
@@ -50,8 +52,8 @@ export function findOrderByRequest(storeId: string, requestId: string): Promise<
   return findOrder({ storeId, requestId });
 }
 
-export async function findOrderById(storeId: string, orderId: string): Promise<Order | null> {
-  return isValidObjectId(orderId) ? findOrder({ _id: orderId, storeId }) : null;
+export async function findOrderById(books: string[], orderId: string): Promise<Order | null> {
+  return isValidObjectId(orderId) ? findOrder({ _id: orderId, storeId: { $in: books } }) : null;
 }
 
 export async function insertOrder(order: NewOrder): Promise<Order> {
@@ -63,19 +65,20 @@ export async function insertOrder(order: NewOrder): Promise<Order> {
   return toOrder(created.toObject() as unknown as LeanOrder);
 }
 
-export async function removeOrder(storeId: string, orderId: string): Promise<void> {
+// Only for an order that was saved a moment ago and is refused after all.
+export async function removeOrder(orderId: string): Promise<void> {
   await connectToDatabase();
-  await OrderModel.deleteOne({ _id: orderId, storeId });
+  await OrderModel.deleteOne({ _id: orderId });
 }
 
 export async function findOrders(
-  storeId: string,
+  books: string[],
   filter: Record<string, unknown> = {},
   limit = ORDER_LIST_LIMIT,
 ): Promise<Order[]> {
   await connectToDatabase();
 
-  const documents = (await OrderModel.find({ ...filter, storeId })
+  const documents = (await OrderModel.find({ ...filter, storeId: { $in: books } })
     .sort({ createdAt: -1, number: -1 })
     .limit(limit)
     .lean()) as unknown as LeanOrder[];
@@ -90,7 +93,7 @@ export async function countOrders(filter: Record<string, unknown>): Promise<numb
 
 // Changes the status only while it is still one of `from`, so each move happens once.
 export async function moveOrder(
-  storeId: string,
+  books: string[],
   orderId: string,
   from: OrderStatus[],
   status: OrderStatus,
@@ -102,12 +105,29 @@ export async function moveOrder(
   await connectToDatabase();
 
   const updated = (await OrderModel.findOneAndUpdate(
-    { _id: orderId, storeId, status: { $in: from } },
+    { _id: orderId, storeId: { $in: books }, status: { $in: from } },
     { $set: { status } },
     { returnDocument: "after" },
   ).lean()) as unknown as LeanOrder | null;
 
   return updated ? toOrder(updated) : null;
+}
+
+// The last number used in the book of a seller without a store.
+export async function findOwnerOrderCount(ownerId: string): Promise<number> {
+  await connectToDatabase();
+  return (await OrderBookModel.findById(ownerId).lean())?.count ?? 0;
+}
+
+export async function incrementOwnerOrderCount(ownerId: string): Promise<number> {
+  await connectToDatabase();
+  const book = await OrderBookModel.findOneAndUpdate(
+    { _id: ownerId },
+    { $inc: { count: 1 } },
+    { upsert: true, returnDocument: "after" },
+  ).lean();
+
+  return book.count;
 }
 
 export async function countOrdersPerStore(storeIds: string[], since?: Date): Promise<Map<string, number>> {
@@ -127,17 +147,17 @@ export async function countOrderRecords(since: Date): Promise<number> {
 
 const BEST_PRODUCTS = 10;
 
-export async function sumSales(storeId: string, since: Date): Promise<SalesSummary> {
+export async function sumSales(books: string[], currency: StoreCurrency, since: Date): Promise<SalesSummary> {
   await connectToDatabase();
-  const match = { $match: { storeId, createdAt: { $gte: since } } };
+  const match = { $match: { storeId: { $in: books }, createdAt: { $gte: since } } };
   const [byStatus, bestProducts] = await Promise.all([
     OrderModel.aggregate<{ _id: OrderStatus; count: number; total: number }>([
       match,
-      { $group: { _id: "$status", count: { $sum: 1 }, total: { $sum: "$total" } } },
+      { $group: { _id: "$status", count: { $sum: 1 }, total: { $sum: { $cond: [{ $eq: ["$currency", currency] }, "$total", 0] } } } },
     ]),
     OrderModel.aggregate<SalesSummary["bestProducts"][number]>([
       match,
-      { $match: { status: { $ne: "cancelled" } } },
+      { $match: { status: { $ne: "cancelled" }, currency } },
       { $sort: { createdAt: 1 } },
       { $unwind: "$items" },
       {

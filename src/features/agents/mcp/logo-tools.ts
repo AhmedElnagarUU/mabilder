@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { logoSizes } from "../../stores/logo";
-import { setStoreLogo } from "../../stores/service";
+import { getOwnerStore, setStoreLogo } from "../../stores/service";
 import { savePhotoFromLink } from "../../uploads/service";
 import { refuse, unwrap } from "./failures";
 import { toStoreOutput } from "./store-tools";
@@ -20,6 +20,10 @@ export const setLogoTool = defineTool({
     .strict(),
   hints: { idempotentHint: true },
   async run(userId, { link, size, plate }) {
+    if (!(await getOwnerStore(userId))) {
+      return refuse("store_not_found");
+    }
+
     const saved = await savePhotoFromLink(userId, link);
 
     if (!saved.ok) {

@@ -28,9 +28,14 @@ function invalidFields(errors: unknown): CheckoutField[] {
   );
 }
 
-export async function sendOrder(slug: string, input: PlaceOrderInput): Promise<OrderResult> {
+export function sendOrder(slug: string, input: PlaceOrderInput): Promise<OrderResult> {
+  return sendOrderTo(`/api/public/stores/${encodeURIComponent(slug)}/orders`, input);
+}
+
+// A landing page sends its orders to its own address and gets the same answers.
+export async function sendOrderTo(url: string, input: object): Promise<OrderResult> {
   try {
-    const response = await fetch(`/api/public/stores/${encodeURIComponent(slug)}/orders`, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
@@ -46,6 +51,8 @@ export async function sendOrder(slug: string, input: PlaceOrderInput): Promise<O
       case "rate_limited":
       case "store_not_found":
         return { code: body.code };
+      case "page_not_found":
+        return { code: "store_not_found" };
       case "out_of_stock":
         return { code: "out_of_stock", productIds: strings(body.productIds ?? body.errors) };
       case "invalid_request":

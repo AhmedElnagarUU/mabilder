@@ -170,8 +170,11 @@ test("PR-1: product photos are uploaded under the owner's own store", async () =
   const body = { slotId: "products", contentType: "image/png", size: 2048 };
 
   const without = await request("/api/uploads", { method: "POST", cookie: merchant.cookie, body });
-  assert.equal(without.status, 404);
-  assert.equal(await readCode(without), "store_not_found");
+  assert.equal(without.status, 200);
+  const { publicUrl: pagePhoto } = (await without.json()) as { publicUrl: string };
+  // For a landing page. The address is public, so it never holds the owner's id.
+  assert.match(new URL(pagePhoto).pathname, /^\/owners\/[0-9a-f]{24}\/products\/[0-9a-f-]{36}\.png$/);
+  assert.ok(!pagePhoto.includes(merchant.id));
 
   const store = await createStore(merchant);
   const granted = await request("/api/uploads", { method: "POST", cookie: merchant.cookie, body });

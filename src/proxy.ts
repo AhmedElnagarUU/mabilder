@@ -1,10 +1,15 @@
 import { getSessionCookie } from "better-auth/cookies";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
+import { isOfferHost, isReservedPageSlug, pageUrl } from "./features/landing-pages/page-url";
 import { isReservedSlug, isWwwHost, slugFromHost, storeBasePath, storeUrl } from "./features/stores/store-url";
 import { routing } from "./shared/i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
+
+const PAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// No landing page can have this address, so it always shows "not available".
+const NO_OFFER = "/offer/-";
 
 const SEARCH_FILES = ["/sitemap.xml", "/robots.txt"];
 
@@ -49,6 +54,38 @@ function storeHostRewrite(request: NextRequest): NextResponse | null {
   return NextResponse.rewrite(new URL(`/store/${slug}${path}${search}`, request.url));
 }
 
+// The landing pages' own address serves landing pages and nothing else of the app.
+function offerHostRewrite(request: NextRequest): NextResponse | null {
+  if (!isOfferHost(request.headers.get("host"))) {
+    return null;
+  }
+
+  const { pathname, search } = request.nextUrl;
+  const slug = pathname.slice(1);
+  const path = PAGE_SLUG.test(slug) && !isReservedPageSlug(slug) ? `/offer/${slug}` : NO_OFFER;
+
+  return NextResponse.rewrite(new URL(`${path}${search}`, request.url));
+}
+
+// Landing pages have no locale in their path. With a stores domain, they move to their own address; drafts stay here.
+function offerPathResponse(request: NextRequest): NextResponse | null {
+  const { pathname, search } = request.nextUrl;
+
+  if (!pathname.startsWith("/offer/")) {
+    return null;
+  }
+
+  const slug = pathname.slice("/offer/".length);
+  const address = pageUrl(slug);
+
+  // Without a stores domain the address is this very path.
+  if (PAGE_SLUG.test(slug) && !isReservedPageSlug(slug) && !address.endsWith(pathname)) {
+    return NextResponse.redirect(`${address}${search}`);
+  }
+
+  return NextResponse.next();
+}
+
 // The app's own sitemap and robots files are served as they are, never under a locale.
 function searchFileResponse(request: NextRequest): NextResponse | null {
   return SEARCH_FILES.includes(request.nextUrl.pathname) ? NextResponse.next() : null;
@@ -81,9 +118,11 @@ function storePathResponse(request: NextRequest): NextResponse | null {
 export default function proxy(request: NextRequest) {
   return (
     wwwRedirect(request) ??
+    offerHostRewrite(request) ??
     storeHostRewrite(request) ??
     searchFileResponse(request) ??
     storePathResponse(request) ??
+    offerPathResponse(request) ??
     signInRedirect(request) ??
     intlMiddleware(request)
   );

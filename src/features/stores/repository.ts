@@ -154,8 +154,9 @@ export async function updateStoreRecord(
   }
 }
 
-export async function incrementOrderCount(storeId: string): Promise<number> {
+export async function incrementOrderCount(storeId: string, usedBefore: number): Promise<number> {
   await connectToDatabase();
+  await StoreModel.updateOne({ _id: storeId, orderCount: { $lt: usedBefore } }, { $set: { orderCount: usedBefore } });
 
   const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId },

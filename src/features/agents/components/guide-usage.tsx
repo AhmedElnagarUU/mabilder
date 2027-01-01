@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { GuideList, GuideSection } from "./guide-section";
 
-const examples = ["look", "create", "add", "price", "orders", "confirm", "fee", "publish", "restyle"] as const;
+const examples = ["look", "create", "add", "price", "orders", "confirm", "fee", "publish", "restyle", "landingPage"] as const;
 const tools = [
   "getStore",
   "createStore",
@@ -19,6 +19,7 @@ const tools = [
   "updatePixels",
   "smallChange",
   "restyle",
+  "landingPages",
 ] as const;
 const limits = ["payments", "password", "stores", "deleteStore"] as const;
 const safety = ["trust", "data", "check", "remove"] as const;

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CreateStoreForm } from "@/features/shop/components/create-store-form";
 import { LoadFailed } from "@/features/shop/components/load-failed";
+import { quietButton } from "@/features/shop/components/styles";
 import { tryLoad } from "@/features/shop/load";
 import { requirePageUser } from "@/features/auth/session";
 import { getOwnerStore } from "@/features/stores/service";
-import { redirect } from "@/shared/i18n/navigation";
+import { Link, redirect } from "@/shared/i18n/navigation";
 import { Logo } from "@/shared/ui/logo";
 import { LocaleSwitcher } from "@/shared/i18n/locale-switcher";
 import { buttonClass } from "@/shared/ui/button";
@@ -26,6 +27,7 @@ export default async function NewStorePage({ params }: PageProps<"/[locale]/shop
 
   const user = await requirePageUser(locale, "/shop/new");
   const t = await getTranslations("shop.create");
+  const pages = await getTranslations("shop.pages");
   const loaded = await tryLoad(() => getOwnerStore(user.id));
 
   if (loaded?.data) {
@@ -41,6 +43,9 @@ export default async function NewStorePage({ params }: PageProps<"/[locale]/shop
       <main>
         <h1 className="mb-4 font-display text-2xl font-medium text-ink">{t("title")}</h1>
         {loaded ? <CreateStoreForm /> : <LoadFailed />}
+        <Link href="/shop/pages" className={`${quietButton} mt-4 w-full whitespace-normal!`}>
+          {pages("withoutStore")}
+        </Link>
       </main>
     </div>
   );

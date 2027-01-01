@@ -19,7 +19,9 @@ function subjectOf(args: Fields, answer: Fields): string {
     return `#${order}`;
   }
 
-  const names = [fieldsOf(answer.product).name, args.name, args.product_name, fieldsOf(answer.store).name];
+  const names = [
+    fieldsOf(answer.page).name, fieldsOf(answer.product).name, args.name, args.product_name, args.page_name, fieldsOf(answer.store).name,
+  ];
   const name = names.find((value) => typeof value === "string") ?? "";
   return (name as string).slice(0, MAX_TEXT);
 }

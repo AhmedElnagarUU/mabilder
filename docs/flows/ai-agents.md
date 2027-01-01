@@ -44,7 +44,7 @@ flowchart TD
   L -->|no| E[mcp/tools: check arguments with zod]
   E -->|unknown tool| E1[error -32602]
   E -->|bad arguments| E2[Result with isError]
-  E --> F[Store, product, order or upload service]
+  E --> F[Store, product, order, landing page or upload service]
   F -->|trial ended or action refused| F1[Result with isError]
   F --> G[(MongoDB)]
   F --> H[(S3: upload link)]
@@ -89,6 +89,32 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
   (needs the exact name)
 - Orders: `list_orders` (also finds one by number, name or phone), `get_sales_summary`, `update_order_status`
 - Designs ([designs.md](designs.md)): `get_design`, `change_design`, `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`
+- Landing pages ([landing-pages.md](landing-pages.md)), also without a store: `list_page_templates`, `list_landing_pages`, `get_landing_page`, `create_landing_page` (a draft),
+  `update_landing_page`, `link_landing_page`, `publish_landing_page` (needs the seller's yes), `delete_landing_page` (needs the exact name)
+
+## A landing page through an agent
+
+```mermaid
+flowchart TD
+  A[list_page_templates: the seller chooses] --> B[create_landing_page]
+  B -->|5 pages already| B1[page_limit]
+  B --> C[(landing page, draft)]
+  C --> D[preview_url, missing and version in the answer]
+  D --> E[update_landing_page or link_landing_page with the version]
+  E -->|the page changed since| E1[page_changed: get_landing_page again]
+  E1 --> E
+  E -->|own price or WhatsApp on a linked page| E2[page_linked]
+  E --> C
+  D --> F{publish_landing_page: seller_approved?}
+  F -->|no| F1[Refused: show the preview first]
+  F -->|yes| G{Is something missing?}
+  G -->|yes| G1[not_ready: what is missing]
+  G -->|no| H[Page online at url]
+  H --> I[Orders in list_orders with landing_page]
+  C --> J{delete_landing_page: exact name?}
+  J -->|no| J1[wrong_page_name: nothing is deleted]
+  J -->|yes| K[Page deleted, its orders stay]
+```
 
 ## Checking that the tools work
 

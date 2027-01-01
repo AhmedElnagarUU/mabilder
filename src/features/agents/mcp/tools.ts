@@ -4,6 +4,10 @@ import { subscriptionSentence } from "./failures";
 import {
   applyDesignTool, changeDesignTool, getDesignGuideTool, getDesignTool, listDesignDraftsTool, saveDesignDraftTool,
 } from "./design-tools";
+import {
+  createLandingPageTool, deleteLandingPageTool, getLandingPageTool, linkLandingPageTool, listLandingPagesTool,
+  listPageTemplatesTool, publishLandingPageTool, updateLandingPageTool,
+} from "./landing-page-tools";
 import { suggestLooksTool } from "./look-tools";
 import { removeLogoTool, setLogoTool } from "./logo-tools";
 import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
@@ -42,12 +46,21 @@ export const tools: Tool[] = [
   saveDesignDraftTool,
   listDesignDraftsTool,
   applyDesignTool,
+  listPageTemplatesTool,
+  listLandingPagesTool,
+  getLandingPageTool,
+  createLandingPageTool,
+  updateLandingPageTool,
+  linkLandingPageTool,
+  publishLandingPageTool,
+  deleteLandingPageTool,
 ];
 
 const instructions =
   "You manage a seller's online store on BOCHKE. Call get_store first. Never invent facts such as prices, " +
   "stock, discounts or reviews. Ask the seller before deleting, cancelling or publishing. " +
-  "For a small change of the look use get_design and change_design. For a ready look, call suggest_looks and let the seller choose. For a look of their own, call get_design_guide first and follow it.";
+  "For a small change of the look use get_design and change_design. For a ready look, call suggest_looks and let the seller choose. For a look of their own, call get_design_guide first and follow it. " +
+  "For a landing page that sells one product, with or without a store, start with list_page_templates and let the seller choose.";
 
 function toRefusal(error: unknown): ToolResult {
   if (error instanceof ToolRefusal) {

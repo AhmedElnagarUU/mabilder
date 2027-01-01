@@ -39,6 +39,7 @@ export function LocaleSwitcher({ className = "", beforeSwitch }: LocaleSwitcherP
       type="button"
       onClick={() => void switchLocale()}
       disabled={isPending}
+      data-leaves-page
       aria-label={t("switchLanguage")}
       className={className}
     >

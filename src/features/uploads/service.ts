@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { requireAccess } from "../billing/require-access";
 import { getOwnerStore } from "../stores/service";
 import { fetchPhoto, type FetchFailure } from "./fetch-photo";
@@ -22,7 +22,7 @@ import { DAILY_UPLOAD_LIMITS, type UploadContentType, type UploadGrant, type Upl
 
 export type UploadResult =
   | ({ ok: true } & UploadGrant)
-  | { ok: false; code: "store_not_found" | "uploads_unavailable" | "upload_limit" };
+  | { ok: false; code: "uploads_unavailable" | "upload_limit" };
 
 const extensionByContentType: Record<UploadContentType, string> = {
   "image/jpeg": "jpg",
@@ -46,9 +46,9 @@ export async function createUploadGrant(
   request: UploadRequest,
   publicBaseUrl: string,
   signUrl: UploadUrlSigner = createUploadUrl,
-  storeId = "",
+  folder = "",
 ): Promise<UploadGrant> {
-  const key = buildUploadKey(`stores/${storeId}`, request.slotId, request.contentType);
+  const key = buildUploadKey(folder, request.slotId, request.contentType);
 
   return {
     uploadUrl: await signUrl(key, request.contentType, request.size),
@@ -56,16 +56,18 @@ export async function createUploadGrant(
   };
 }
 
-// Product photos go to the owner's own store: the browser never names it.
-async function findUploadStoreId(ownerId: string): Promise<string | null> {
+// Photos go to the owner's own store: the browser never names it. Without a store (landing pages) they go to a
+// folder of the owner. Photo addresses are public and the owner's id is not, so the folder has a hash as its name.
+async function findPhotoFolder(ownerId: string): Promise<string> {
+  await requireAccess(ownerId);
   const store = await getOwnerStore(ownerId);
 
-  if (!store) {
-    return null;
+  if (store) {
+    return `stores/${store.id}`;
   }
 
-  await requireAccess(ownerId);
-  return store.id;
+  const secret = process.env.BETTER_AUTH_SECRET ?? "";
+  return `owners/${createHash("sha256").update(`photos${ownerId}${secret}`).digest("hex").slice(0, 24)}`;
 }
 
 function requireConfig(): S3Config | null {
@@ -106,12 +108,7 @@ export async function requestUpload(ownerId: string, request: UploadRequest): Pr
     return requestProofUpload(ownerId, request);
   }
 
-  const storeId = await findUploadStoreId(ownerId);
-
-  if (!storeId) {
-    return { ok: false, code: "store_not_found" };
-  }
-
+  const folder = await findPhotoFolder(ownerId);
   const config = requireConfig();
 
   if (!config) {
@@ -122,7 +119,7 @@ export async function requestUpload(ownerId: string, request: UploadRequest): Pr
     return { ok: false, code: "upload_limit" };
   }
 
-  const grant = await createUploadGrant(request, config.publicBaseUrl, createUploadUrl, storeId);
+  const grant = await createUploadGrant(request, config.publicBaseUrl, createUploadUrl, folder);
   return { ok: true, ...grant };
 }
 
@@ -130,16 +127,11 @@ export type SavedPhoto = { publicUrl: string; size: number } & PhotoFacts;
 
 export type SavePhotoResult =
   | { ok: true; value: SavedPhoto }
-  | { ok: false; code: "store_not_found" | "uploads_unavailable" | "upload_limit" | FetchFailure };
+  | { ok: false; code: "uploads_unavailable" | "upload_limit" | FetchFailure };
 
 // Copies a photo from the internet into the store's own storage, so it stays when the other site removes it.
 export async function savePhotoFromLink(ownerId: string, link: string): Promise<SavePhotoResult> {
-  const storeId = await findUploadStoreId(ownerId);
-
-  if (!storeId) {
-    return { ok: false, code: "store_not_found" };
-  }
-
+  const folder = await findPhotoFolder(ownerId);
   const config = requireConfig();
 
   if (!config) {
@@ -156,7 +148,7 @@ export async function savePhotoFromLink(ownerId: string, link: string): Promise<
     return { ok: false, code: photo };
   }
 
-  const key = buildUploadKey(`stores/${storeId}`, "products", photo.facts.contentType);
+  const key = buildUploadKey(folder, "products", photo.facts.contentType);
   await storeFile(key, photo.facts.contentType, photo.file);
 
   return { ok: true, value: { publicUrl: buildPublicUrl(config.publicBaseUrl, key), size: photo.file.length, ...photo.facts } };

@@ -27,8 +27,17 @@ test("signed-out upload request returns 401", async () => {
   assert.equal(response.status, 401);
 });
 
-test("a product photo without a store returns 404", async () => {
-  assert.equal((await postUpload(validBody(), other.cookie)).status, 404);
+test("without a store, photos go to a folder of the seller that does not show who it is", async () => {
+  const keyOf = async () => {
+    const response = await postUpload(validBody(), other.cookie);
+    assert.equal(response.status, 200, await response.clone().text());
+    return new URL(((await response.json()) as { publicUrl: string }).publicUrl).pathname;
+  };
+  const first = await keyOf();
+
+  assert.match(first, /^\/owners\/[0-9a-f]{24}\/products\/[0-9a-f-]{36}\.png$/);
+  assert.ok(!first.includes(other.id));
+  assert.equal(first.split("/")[2], (await keyOf()).split("/")[2]);
 });
 
 test("invalid type, size, slot or body returns 400 invalid_request", async () => {

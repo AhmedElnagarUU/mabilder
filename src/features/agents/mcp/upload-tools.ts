@@ -25,7 +25,7 @@ export const savePhotosTool = defineTool({
   name: "save_photos_from_links",
   description:
     "Copy photos from public web addresses into the seller's own photo storage. Use this when you have links and " +
-    "cannot send files. Then use each public_url in add_product, update_product or update_store. " +
+    "cannot send files. Then use each public_url in add_product, update_product, update_store or a landing page. " +
     "Only photos the seller owns or may use.",
   schema: z
     .object({ links: z.array(z.string().trim().max(2000)).min(1).max(MAX_PRODUCT_PHOTOS).describe("Addresses of the pictures themselves, not of web pages") })
@@ -39,7 +39,7 @@ export const photoUploadTool = defineTool({
   name: "get_photo_upload_link",
   description:
     "Get an address to upload a product or cover photo. Send the file with HTTP PUT to upload_url, with the same " +
-    "Content-Type and exact size, then use public_url in add_product, update_product or update_store. " +
+    "Content-Type and exact size, then use public_url in add_product, update_product, update_store or a landing page. " +
     "Photos are stored as sent, so keep them small (about 1600 pixels wide).",
   schema: z
     .object({

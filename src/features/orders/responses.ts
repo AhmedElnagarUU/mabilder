@@ -2,6 +2,7 @@ import type { OrderResult, PlaceOrderResult } from "./service";
 
 const failureStatus = {
   store_not_found: 404,
+  page_not_found: 404,
   order_not_found: 404,
   invalid_status: 409,
   price_changed: 409,
@@ -12,6 +13,7 @@ const failureStatus = {
 
 const failureMessage = {
   store_not_found: "Store not found.",
+  page_not_found: "Page not found.",
   order_not_found: "Order not found.",
   invalid_status: "The order cannot move to this status.",
   price_changed: "The price changed. Check your order again.",
