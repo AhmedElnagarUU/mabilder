@@ -1,12 +1,12 @@
 // The categories as photo links; each one filters the products.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { PublicProduct } from "../../../products/types";
 import type { PublicStore } from "../../../stores/types";
 import { categoriesOf } from "../../categories";
 import { designOf } from "../../look";
 import { Photo } from "../photo";
 
-export async function CategoriesSection({
+export function CategoriesSection({
   store,
   products,
   title,
@@ -15,13 +15,13 @@ export async function CategoriesSection({
   products: PublicProduct[];
   title?: string;
 }) {
+  const t = useTranslations("storefront.sections");
   const categories = categoriesOf(products);
 
   if (categories.length === 0) {
     return null;
   }
 
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront.sections" });
   const look = designOf(store).categories;
 
   return (

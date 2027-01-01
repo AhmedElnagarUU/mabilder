@@ -1258,7 +1258,8 @@
         "doneClosed": "Your store has the new look. Customers see it when you open the store.",
         "view": "See my store",
         "goOpen": "Go and open my store",
-        "earlier": "Earlier looks"
+        "earlier": "Earlier looks",
+        "yes": "Yes, publish"
       },
       "ending": {
         "showAll": "Show this part",
@@ -1395,6 +1396,14 @@
         "inMenu": "A link at the end of the menu",
         "inFooter": "A link at the bottom of the page",
         "words": "WhatsApp words"
+      },
+      "keptHere": "Saved on this device",
+      "notKept": "Not saved: publish before you leave",
+      "otherLook": {
+        "title": "Your store has a new look",
+        "body": "The look of your store was changed somewhere else after you began. Your work is still here. What do you want to do?",
+        "continue": "Continue my work",
+        "startNew": "Start from the new look"
       }
     },
     "closed": {

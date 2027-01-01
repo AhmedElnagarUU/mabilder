@@ -1,11 +1,13 @@
-import { getTranslations } from "next-intl/server";
+import type { useTranslations } from "next-intl";
 import { formatMoney } from "../stores/money";
 import { deliverySummary } from "../stores/shipping";
 import type { PublicStore } from "../stores/types";
 
 // The delivery price the order form really charges, or the lowest one when it depends on the place.
-export async function deliveryText(store: Pick<PublicStore, "locale" | "deliveryFee" | "currency" | "shipping">): Promise<string> {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront.info" });
+export function deliveryText(
+  store: Pick<PublicStore, "locale" | "deliveryFee" | "currency" | "shipping">,
+  t: ReturnType<typeof useTranslations<"storefront.info">>,
+): string {
 
   const summary = deliverySummary(store);
 

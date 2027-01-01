@@ -1,7 +1,6 @@
 // The sections made of the seller's own words and photos.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { DesignSection } from "../../../stores/design";
-import type { PublicStore } from "../../../stores/types";
 import { Photo } from "../photo";
 
 type Section<Type extends DesignSection["type"]> = Extract<DesignSection, { type: Type }>;
@@ -35,8 +34,8 @@ export function BannerSection({ section, action }: { section: Section<"banner">;
   );
 }
 
-export async function GallerySection({ store, section }: { store: PublicStore; section: Section<"gallery"> }) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront.sections" });
+export function GallerySection({ section }: { section: Section<"gallery"> }) {
+  const t = useTranslations("storefront.sections");
 
   return (
     <section className="s-wrap s-section">

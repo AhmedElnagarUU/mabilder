@@ -1,5 +1,5 @@
 // One product in a list. The design's card style only changes how these parts are laid out.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { PublicProduct } from "../../products/types";
 import type { StoreDesign } from "../../stores/design";
@@ -17,8 +17,8 @@ type Props = { store: PublicStore; product: PublicProduct; grid?: StoreDesign["g
 // These grids draw a product in their own way, whatever the design's cards are.
 const gridCards: Partial<Record<StoreDesign["grid"], string>> = { list: "row", rows: "row", wall: "hung" };
 
-export async function ProductCard({ store, product, grid = "even", eager, sizes = cardSizes(grid, 1, 2), base }: Props) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront.product" });
+export function ProductCard({ store, product, grid = "even", eager, sizes = cardSizes(grid, 1, 2), base }: Props) {
+  const t = useTranslations("storefront.product");
   const percent = discountPercent(product.price, product.oldPrice);
   const badge = product.soldOut ? t("soldOut") : percent > 0 ? t("off", { percent }) : null;
   const [photo, second] = product.photos;

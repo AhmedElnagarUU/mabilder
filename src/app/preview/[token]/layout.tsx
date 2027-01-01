@@ -4,7 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { openPreview } from "@/features/designs/open-preview";
-import { PreviewSync } from "@/features/designs/components/preview-sync";
+import { LiveStore } from "@/features/designs/components/live-store";
 import { StoreHeader } from "@/features/storefront/components/header";
 import { Footer } from "@/features/storefront/components/footer";
 import { storeFrame } from "@/features/storefront/styles/design-theme";
@@ -28,6 +28,11 @@ export default async function PreviewLayout({
   setRequestLocale(locale);
 
   const messages = await getMessages({ locale });
+
+  if (store && kind === "live") {
+    return <LiveStore store={store} products={products} messages={{ storefront: messages.storefront }} />;
+  }
+
   const t = await getTranslations({ locale, namespace: "storefront.preview" });
   const frame = storeFrame(store);
 
@@ -38,12 +43,7 @@ export default async function PreviewLayout({
           {store ? (
             <>
               {/* The Themes page says it itself, and the store in it works like the real one. */}
-              {kind !== "design" ? null : (
-                <>
-                  <PreviewSync />
-                  <p className="s-preview-bar">{t("bar")}</p>
-                </>
-              )}
+              {kind === "design" ? <p className="s-preview-bar">{t("bar")}</p> : null}
               <StoreHeader store={store} products={products} base={`/preview/${token}`} />
             </>
           ) : null}

@@ -1,11 +1,12 @@
 import { headers } from "next/headers";
 import { cache } from "react";
 import { getSession } from "@/features/auth/session";
+import { livePreviewToken } from "./preview-message";
 import { getPreview, type StorePreview } from "./service";
 import { readThemeToken, type ThemeChoice } from "./theme-choice";
 import { previewTheme } from "./themes";
 
-export type OpenedPreview = StorePreview & { kind: "design" | "theme" | "picture" };
+export type OpenedPreview = StorePreview & { kind: "design" | "theme" | "picture" | "live" };
 
 // What fits in a small picture.
 const PICTURE_PRODUCTS = 4;
@@ -23,9 +24,14 @@ async function openTheme(choice: ThemeChoice, picture: boolean): Promise<OpenedP
     : { ...preview, kind: "theme" };
 }
 
-// A design opens with its secret token; a theme opens only for the signed-in seller, with their own store.
+// A design opens with its secret token; a theme and the store of the Customize page open only for the signed-in seller, with their own store.
 // The layout and the page both ask for it; cache reads it once per request.
 export const openPreview = cache(async (token: string): Promise<OpenedPreview | null> => {
+  if (token === livePreviewToken) {
+    const live = await openTheme("now", false);
+    return live && { ...live, kind: "live" };
+  }
+
   const theme = readThemeToken(token);
 
   if (theme) {

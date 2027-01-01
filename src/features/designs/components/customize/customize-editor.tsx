@@ -1,16 +1,19 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { ErrorMessage } from "@/features/shop/components/error-message";
+import { useIsClient } from "@/features/shop/components/use-is-client";
 import type { StoreDesign } from "@/features/stores/design";
 import type { StoreEnding } from "@/features/stores/ending";
 import { nichePhoto } from "@/features/stores/niches";
 import { storeState } from "@/features/stores/state";
 import { checkOwnColors } from "../../check-colors";
 import type { CustomizeStart } from "../../customize";
-import { sectionProblem, shownSection } from "../../own-sections";
+import { livePreviewPath } from "../../preview-message";
+import { sectionProblem } from "../../own-sections";
 import type { OwnContent } from "../../types";
+import { canKeepWork, readWork, shownContent, startWork, writeWork } from "./browser-work";
 import { ColorTool } from "./color-tool";
 import { FirstScreenTool } from "./first-screen-tool";
 import { FooterEditor } from "./footer-editor";
@@ -19,6 +22,7 @@ import { LogoTool } from "./logo-tool";
 import { HeaderTool } from "./header-tool";
 import { MenuWhatsapp, TopLineTool } from "./line-tools";
 import { InfoEditor } from "./info-editor";
+import { OtherLook } from "./other-look";
 import { PageTabs, StartBar } from "./page-tabs";
 import { PartList } from "./part-list";
 import { PartTool } from "./part-tool";
@@ -32,17 +36,27 @@ import { TopBar } from "./top-bar";
 import { useBox } from "./use-box";
 import { useEditor } from "./use-editor";
 import { usePreview } from "./use-preview";
+import { usePublish } from "./use-publish";
 import { useWide } from "./use-wide";
-import { useWorkingDraft } from "./use-working-draft";
 
-function withSections(content: OwnContent, sections: StoreDesign["sections"]): OwnContent {
-  return { ...content, design: { ...content.design, sections } };
+type Props = CustomizeStart & { storeUrl: string };
+
+// The work is in the browser, so only the browser can draw the page.
+export function CustomizeEditor(props: Props) {
+  const t = useTranslations("shop.customize");
+
+  return useIsClient() ? <Editor {...props} /> : <p className="fixed inset-0 grid place-items-center bg-surface text-[15px] text-muted">{t("loading")}</p>;
 }
 
-export function CustomizeEditor({ store, storeUrl, products, current, unfinished, starters, defaults }: CustomizeStart & { storeUrl: string }) {
+function Editor({ store, storeUrl, products, current, startedFrom, ended, unfinished, starters, defaults }: Props) {
   const t = useTranslations("shop.customize");
   const wide = useWide();
-  const { content, typing, change, undo, canUndo } = useEditor(unfinished ?? current);
+  const [start] = useState(() => startWork(readWork(store.id, starters), { current, startedFrom, unfinished }));
+  const { content, change, undo, canUndo } = useEditor(start.state === "other_look" ? current : start.content);
+  // Work from before the store got another look: the seller chooses what to go on with.
+  const [asking, setAsking] = useState(start.state === "other_look");
+  const [look, setLook] = useState(startedFrom);
+  const [kept] = useState(canKeepWork);
   // What the store shows now: the published content, after a publish here too.
   const [live, setLive] = useState(current);
   // null: nothing is open. Next to the store there is always room for the list.
@@ -50,7 +64,7 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
   const [device, setDevice] = useState<Device>("phone");
   const [publishing, setPublishing] = useState(false);
   const [toast, setToast] = useState<ToastText | null>(() =>
-    unfinished ? { text: t("resumed"), action: t("startAgain"), onAction: () => change(current) } : null,
+    start.state === "resumed" ? { text: t("resumed"), action: t("startAgain"), onAction: () => change(current) } : null,
   );
   const endToast = useCallback(() => setToast(null), []);
 
@@ -61,7 +75,7 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
   const covered = useCovered(sheet, bar, screen !== null && !wide);
 
   const badColors = checkOwnColors(content.design.palette).length > 0;
-  const shown = badColors ? null : withSections(content, sections.map((section) => shownSection(section, starters)));
+  const shown = badColors ? null : shownContent(content, starters);
   const nameOf = (place: Screen): string => (place.name === "part" ? t(`parts.names.${sections[place.index].type}`) : t(`screens.${place.name}`));
   const title = screen ? nameOf(screen) : "";
   const part = partOf(screen);
@@ -72,10 +86,17 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
       (place) => ({ part: partOf(place as Screen)!, label: nameOf(place as Screen) }),
     ),
   ];
-  const preview = usePreview({ part, label: part === null ? "" : title, covered, pencils }, (tapped) => open(screenOf(tapped)));
-  const { paths, failure, apply } = useWorkingDraft(shown, typing, preview.refresh);
+  const frame = useRef<HTMLIFrameElement>(null);
+  usePreview(frame, shown, { part, label: part === null ? "" : title, covered, pencils }, (tapped) => open(screenOf(tapped)));
+  const { failure, publish: send } = usePublish(ended);
 
   const changed = JSON.stringify(content) !== JSON.stringify(live);
+
+  useEffect(() => {
+    if (!asking) {
+      writeWork(store.id, { startedFrom: look, content: changed ? content : null });
+    }
+  }, [asking, store.id, look, changed, content]);
 
   function open(next: Screen | null): void {
     endToast();
@@ -113,13 +134,14 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
 
   async function publish(): Promise<boolean> {
     // Nothing is unfinished here, except in parts that are switched off.
-    const done = await apply();
+    const newLook = shown && (await send(shown));
 
-    if (done) {
+    if (newLook) {
       setLive(content);
+      setLook(newLook);
     }
 
-    return done;
+    return Boolean(newLook);
   }
 
   const samplePhoto = nichePhoto(store.category);
@@ -176,7 +198,6 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
             onOpen={open}
             onChange={editDesign}
             onPlaced={(design, index) => {
-              preview.showAfterSave();
               edit({ design });
               setScreen({ name: "part", index });
             }}
@@ -189,10 +210,10 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
   return (
     <div className="fixed inset-0 grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-surface text-ink lg:grid-cols-[24rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]">
       <div className="lg:col-span-2">
-        <TopBar device={device} onDevice={setDevice} canUndo={canUndo} onUndo={stepBack} canPublish={changed && paths !== null} onPublish={openPublish} />
+        <TopBar note={changed ? t(kept ? "keptHere" : "notKept") : ""} device={device} onDevice={setDevice} canUndo={canUndo} onUndo={stepBack} canPublish={changed && !ended} onPublish={openPublish} />
       </div>
       <main className="relative bg-black/40 lg:col-start-2 lg:row-start-2 lg:border-s lg:border-line">
-        <StoreFrame frame={preview.frame} path={paths?.previewPath ?? null} device={device} wide={wide} />
+        <StoreFrame frame={frame} path={livePreviewPath} device={device} wide={wide} />
         {failure && !publishing ? (
           <div className="absolute inset-x-3 top-3 z-10 rounded-xl bg-surface">
             <ErrorMessage code={failure} />
@@ -222,8 +243,17 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
           <Toast toast={toast} onEnd={endToast} />
         </div>
       ) : null}
-      {publishing && paths ? (
-        <PublishSheet paths={paths} open={storeState(store) === "open"} storeUrl={storeUrl} failure={failure} onPublish={publish} onClose={() => setPublishing(false)} />
+      {publishing ? (
+        <PublishSheet content={shown} open={storeState(store) === "open"} storeUrl={storeUrl} failure={failure} onPublish={publish} onClose={() => setPublishing(false)} />
+      ) : null}
+      {asking ? (
+        <OtherLook
+          onContinue={() => {
+            setAsking(false);
+            change(start.content);
+          }}
+          onStartNew={() => setAsking(false)}
+        />
       ) : null}
     </div>
   );

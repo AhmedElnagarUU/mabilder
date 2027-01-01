@@ -277,29 +277,16 @@ export async function deleteDraft(ownerId: string, draftId: string): Promise<Des
   return (await deleteDraftRecord(store.id, draftId)) ? { ok: true, value: true } : noDraft;
 }
 
-const NOW = ".now";
-
-// The address of the same preview showing what the store has now.
-export function previewPaths(token: string): { previewPath: string; nowPath: string } {
-  return { previewPath: `/preview/${token}`, nowPath: `/preview/${token}${NOW}` };
-}
-
 export type StorePreview = { store: PublicStore; products: PublicProduct[] };
 
 // A preview shows an unpublished store too: the unguessable token is what gives access.
 export async function getPreview(token: string): Promise<StorePreview | null> {
-  const now = token.endsWith(NOW);
-  const draft = await findDraftByToken(now ? token.slice(0, -NOW.length) : token);
+  const draft = await findDraftByToken(token);
   const store = draft && (await getStoreById(draft.storeId));
 
   if (!draft || !store || (await isUserInactive(store.ownerId))) {
     return null;
   }
 
-  const shown = toPublicStore(store);
-
-  return {
-    store: now ? shown : { ...overlayDraft(shown, draft), ...(draft.customizedFrom && { logo: draft.logo, ending: draft.ending }) },
-    products: await listPublicProducts(store.id),
-  };
+  return { store: overlayDraft(toPublicStore(store), draft), products: await listPublicProducts(store.id) };
 }

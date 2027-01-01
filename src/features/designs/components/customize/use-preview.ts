@@ -1,31 +1,40 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { isPreviewEvent, type PreviewUpdate, type PreviewView } from "../../preview-message";
+import type { OwnContent } from "../../types";
 
-// Talks to the store inside the frame: which part is being changed, and which part was tapped.
-export function usePreview(current: PreviewView, onTap: (part: string) => void) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const view = useRef(current);
+const nothingOpen: PreviewView = { part: null, label: "", covered: 0, pencils: [] };
+
+function noTap(): void {}
+
+function send(frame: HTMLIFrameElement | null, update: Omit<PreviewUpdate, "type">): void {
+  frame?.contentWindow?.postMessage({ type: "bochke-preview", ...update } satisfies PreviewUpdate, window.location.origin);
+}
+
+// Draws the content on the store inside the frame, in the browser alone, and says which part is being changed.
+// content is null while it cannot be shown, for example with unreadable colours: the frame keeps what it has.
+export function usePreview(
+  frame: RefObject<HTMLIFrameElement | null>,
+  content: OwnContent | null,
+  current: PreviewView = nothingOpen,
+  onTap: (part: string) => void = noTap,
+): void {
   const tap = useRef(onTap);
-  const scrollAfterSave = useRef(false);
-
-  const send = useCallback((changes: Pick<PreviewUpdate, "refresh" | "scroll">) => {
-    const update: PreviewUpdate = { type: "bochke-preview", view: view.current, ...changes };
-    frame.current?.contentWindow?.postMessage(update, window.location.origin);
-  }, []);
+  const sent = useRef<{ view: PreviewView; content: string | null }>({ view: current, content: null });
 
   useEffect(() => {
     tap.current = onTap;
   });
 
-  // As text, because the list of buttons is a new one each time.
-  const key = JSON.stringify(current);
+  // As text, because both are new objects each time.
+  const view = JSON.stringify(current);
+  const body = content && JSON.stringify(content);
 
   useEffect(() => {
-    const next = JSON.parse(key) as PreviewView;
-    const moved = view.current.part !== next.part;
-    view.current = next;
-    send({ refresh: false, scroll: moved && !scrollAfterSave.current });
-  }, [key, send]);
+    const next = JSON.parse(view) as PreviewView;
+    const before = sent.current;
+    sent.current = { view: next, content: body ?? before.content };
+    send(frame.current, { view: next, scroll: before.view.part !== next.part, content: body && body !== before.content ? JSON.parse(body) : null });
+  }, [frame, view, body]);
 
   useEffect(() => {
     function onMessage(event: MessageEvent): void {
@@ -36,23 +45,12 @@ export function usePreview(current: PreviewView, onTap: (part: string) => void) 
       if (event.data.type === "bochke-preview-tap") {
         tap.current(event.data.part);
       } else {
-        send({ refresh: false, scroll: true });
+        const { view, content } = sent.current;
+        send(frame.current, { view, scroll: true, content: content && JSON.parse(content) });
       }
     }
 
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [send]);
-
-  const refresh = useCallback(() => {
-    send({ refresh: true, scroll: scrollAfterSave.current });
-    scrollAfterSave.current = false;
-  }, [send]);
-
-  // A part that was just added or moved is in its new place only after the next save.
-  const showAfterSave = useCallback(() => {
-    scrollAfterSave.current = true;
-  }, []);
-
-  return { frame, refresh, showAfterSave };
+  }, [frame]);
 }

@@ -10,7 +10,7 @@ const PHONE = { width: 390, height: 844 };
 const COMPUTER_WIDTH = 1280;
 
 // The store itself. On a phone it fills the space; on a computer it is drawn as a phone or as a wide page.
-export function StoreFrame({ frame, path, device, wide }: { frame: RefObject<HTMLIFrameElement | null>; path: string | null; device: Device; wide: boolean }) {
+export function StoreFrame({ frame, path, device, wide }: { frame: RefObject<HTMLIFrameElement | null>; path: string; device: Device; wide: boolean }) {
   const t = useTranslations("shop.customize");
   const area = useRef<HTMLDivElement>(null);
   const { width, height } = useBox(area);
@@ -19,7 +19,7 @@ export function StoreFrame({ frame, path, device, wide }: { frame: RefObject<HTM
 
   return (
     <div ref={area} className="absolute inset-0 grid place-items-center lg:inset-6">
-      {path && height > 0 ? (
+      {height > 0 ? (
         <iframe
           ref={frame}
           src={path}

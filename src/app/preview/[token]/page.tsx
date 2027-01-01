@@ -11,6 +11,11 @@ export default async function PreviewPage({ params }: { params: Promise<{ token:
     notFound();
   }
 
+  // The layout draws the whole store.
+  if (preview.kind === "live") {
+    return null;
+  }
+
   setRequestLocale(preview.store.locale);
 
   return <HomeView store={preview.store} products={preview.products} base={`/preview/${token}`} />;

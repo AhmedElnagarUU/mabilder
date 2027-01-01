@@ -135,11 +135,13 @@ flowchart TD
 ```mermaid
 flowchart TD
   A[/shop/customize: openCustomize/] -->|no store| A1[/shop/new/]
-  A --> B{Working draft started from the look, logo and page end the store has now?}
-  B -->|yes| B1[Unfinished changes come back, with Start again]
+  A --> B{startWork: unpublished work in this browser?}
+  B -->|yes, begun from the look the store has now| B1[It comes back, with Start again]
+  B -->|yes, but the store got another look since| B3[OtherLook asks: continue my work, or start from the new look]
   B -->|no| B2[startContent: what the store shows now]
   B1 --> C[CustomizeEditor: the store in a frame, with a Page list and a Style list]
   B2 --> C
+  B3 --> C
   C --> T{Tap a row of a list, or a pencil button on the store}
   T --> T1[PreviewSync tells which part was tapped; screenOf opens its settings]
   T --> S[Style: Theme opens the Themes page, Colours, Letters]
@@ -153,23 +155,25 @@ flowchart TD
   Q -->|a social name that is no link| Q1[Message under it; the store leaves it out]
   P -->|something is empty| P1[The preview shows the ready words, Publish opens that part]
   C -->|colours hard to read| C1[Message, preview stays as it was, Publish opens Colours]
-  C --> D[useWorkingDraft: PUT /api/designs/custom, at once after a tap or an undo, after a short pause while typing]
-  D -->|trial ended| D1[402 subscription_required]
-  D -->|checkOwnDesign finds a problem| D2[422 design_rejected]
-  D --> E[(design_drafts: one unlisted working draft per store)]
-  E --> F[postMessage to the frame: PreviewSync refreshes and outlines the part]
-  F --> C
-  C --> G[Publish: /preview/token.now next to /preview/token]
+  C --> D[writeWork: each change is kept in this browser, one copy for each store]
+  C --> F[usePreview: postMessage to the frame with the new content]
+  F --> F1[LiveStore at /preview/customize draws the store in the browser with the parts of the real store, no request]
+  F1 --> C
+  C --> G[Publish: the store now next to the new one]
   G -->|example words left in an offer| P1
-  G --> H[save, then POST /api/designs/draftId/apply]
-  H --> I[applyDraft: earlier look kept if the look changed, setStoreDesign with the logo and page end, clearStoreCache]
+  G --> H[Yes: POST /api/designs/custom, the only time the work goes to the server]
+  H -->|trial ended| H1[402 subscription_required, also told when the page opens]
+  H -->|checkOwnDesign finds a problem| H2[422 design_rejected, the work stays in the browser]
+  H --> I[publishCustomize, applyDraft: earlier look kept if the look changed, setStoreDesign with the logo and page end, clearStoreCache]
 ```
 
 - `screen.ts` says which settings are open and which part of the store they belong to. The pencil buttons show only while no part is open.
 - Lists that look alike on a phone are not offered (`offeredGrids`); a store that has one keeps it.
-- Saves go one at a time and in order (`save-queue.ts`). A change that is no longer the newest when its turn comes is not sent.
+- Unpublished work is only in the browser it was made in. Photos and logos are files, so they are uploaded when they are chosen; their place in the design waits for Publish.
+- The parts of the store take their words from `useTranslations`, so the server draws them for customers and the browser draws them here.
+- Work that an older version kept on the server is used once, while this browser has no copy of its own.
 - A part that is switched off stays in the design with `hidden: true`; the store does not draw it. Products cannot be switched off.
-- The logo is a field of the store, not of a design: only the working draft carries one, so other designs and earlier looks never change it.
+- The logo is a field of the store, not of a design: only the work on this page carries one, so other designs and earlier looks never change it.
 - The ordering help and the footer (`stores/ending.ts`) are fields of the store in the same way: a new look or an agent's design never changes them. Empty words show the ready ones, so older stores look as before.
 - The top line and the WhatsApp links (menu, footer) are part of the same `ending`: words of the seller, the ready ones, or hidden. Endings saved earlier get the ready ones by schema defaults.
 - The real delivery price is always in the delivery line: the seller can only add words to it or switch the line off.

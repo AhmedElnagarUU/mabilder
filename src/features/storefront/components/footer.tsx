@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { PublicProduct } from "../../products/types";
@@ -13,8 +13,9 @@ const socialLabels = { instagram: "Instagram", facebook: "Facebook", tiktok: "Ti
 
 type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
 
-export async function Footer({ store, products, base }: Props) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+export function Footer({ store, products, base }: Props) {
+  const t = useTranslations("storefront");
+  const info = useTranslations("storefront.info");
   const home = pageHref(store.slug, base);
   const categories = categoriesOf(products).slice(0, MAX_LINKS);
   const { footer } = store.ending;
@@ -59,7 +60,7 @@ export async function Footer({ store, products, base }: Props) {
                     </a>
                   </li>
                 )}
-                <li>{await deliveryText(store)}</li>
+                <li>{deliveryText(store, info)}</li>
                 <li>{t("info.cod")}</li>
               </ul>
             </div>

@@ -1,5 +1,5 @@
 // The top of every store page: true delivery facts or the seller's own line, then the menu, the name and the cart.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { PublicProduct } from "../../products/types";
 import type { PublicStore } from "../../stores/types";
@@ -14,8 +14,9 @@ const MAX_LINKS = 5;
 
 type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
 
-export async function StoreHeader({ store, products, base }: Props) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+export function StoreHeader({ store, products, base }: Props) {
+  const t = useTranslations("storefront");
+  const info = useTranslations("storefront.info");
   const { top, menu } = store.ending;
   const home = pageHref(store.slug, base);
   const links: MenuLink[] = [
@@ -31,7 +32,7 @@ export async function StoreHeader({ store, products, base }: Props) {
             <span>{top.text}</span>
           ) : (
             <>
-              <span>{await deliveryText(store)}</span>
+              <span>{deliveryText(store, info)}</span>
               <span>{t("info.cod")}</span>
             </>
           )}

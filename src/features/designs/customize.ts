@@ -1,18 +1,17 @@
-// The Customize page: one unlisted working draft per store, which the live preview shows.
-// Putting it on the store is applyDraft, like any other design.
-import { createHash } from "node:crypto";
+// The Customize page. The work stays in the seller's browser until they publish it.
 import { getTranslations } from "next-intl/server";
 import { requireAccess } from "../billing/require-access";
+import { getUserAccess } from "../billing/user-access";
 import { listPublicProducts } from "../products/service";
 import type { PublicProduct } from "../products/types";
-import { readyEnding, type NoteName } from "../stores/ending";
+import type { NoteName } from "../stores/ending";
 import { getOwnerStore, invalidFromZod } from "../stores/service";
 import type { Store } from "../stores/types";
 import { deliveryText } from "../storefront/delivery-text";
-import { lookKey, lookOfStore, sameStoreParts } from "./look";
+import { lookKey, sameStoreParts, storeKey } from "./look";
 import { checkOwnDesign, startContent } from "./own-design";
-import { findCustomizing, saveCustomizing } from "./repository";
-import { previewPaths, type DesignResult } from "./service";
+import { deleteDraftRecord, findCustomizing, saveCustomizing } from "./repository";
+import { applyDraft, type DesignResult } from "./service";
 import { buildStarters, type Starters } from "./starters";
 import { saveOwnSchema, type OwnContent } from "./types";
 
@@ -21,22 +20,16 @@ export type CustomizeStart = {
   products: PublicProduct[];
   // What the store shows now.
   current: OwnContent;
-  // Changes that were not put on the store yet, if the store still looks as it did then.
+  // A key of the look the store has now: work in the browser that started from another look is asked about.
+  startedFrom: string;
+  // The trial or the plan has ended, so nothing can be published.
+  ended: boolean;
+  // Changes from when the work was still saved on the server, if the store looks as it did then. Used once.
   unfinished: OwnContent | null;
   starters: Starters;
   // What the store says while the seller wrote nothing, in the language of the store.
   defaults: { headline: string; tagline: string; button: string; top: string; menu: string; whatsapp: string; notes: Record<NoteName, { title: string; text: string }> };
 };
-
-export type SavedPreview = { id: string; previewPath: string; nowPath: string };
-
-function storeKey(store: Store): string {
-  const ending = JSON.stringify(store.ending);
-  // Left out while it is the ready one, so that changes begun before it existed are kept.
-  const own = JSON.stringify(store.logo) + (ending === JSON.stringify(readyEnding) ? "" : ending);
-
-  return createHash("sha256").update(lookKey(lookOfStore(store)) + own).digest("base64url");
-}
 
 // The name is left out: it depends on the language of the dashboard.
 function sameContent(first: OwnContent, second: OwnContent): boolean {
@@ -59,11 +52,12 @@ async function findUnfinished(store: Store, current: OwnContent): Promise<OwnCon
 
 async function readTexts(store: Store) {
   const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+  const info = await getTranslations({ locale: store.locale, namespace: "storefront.info" });
   const headline = t(`fallback.${store.category}.headline`);
   const tagline = t(`fallback.${store.category}.tagline`);
 
   const notes = {
-    delivery: { title: t("info.delivery"), text: await deliveryText(store) },
+    delivery: { title: t("info.delivery"), text: deliveryText(store, info) },
     payment: { title: t("info.cod"), text: t("info.codText") },
     questions: { title: t("info.questions"), text: t("info.questionsAction") },
   };
@@ -95,20 +89,28 @@ export async function openCustomize(ownerId: string, designName: string): Promis
     return null;
   }
 
-  const [products, { defaults, starterTexts }] = await Promise.all([listPublicProducts(store.id), readTexts(store)]);
+  const [products, { defaults, starterTexts }, access] = await Promise.all([
+    listPublicProducts(store.id),
+    readTexts(store),
+    getUserAccess(ownerId),
+  ]);
   const current = startContent(store, products, designName);
 
   return {
     store,
     products,
     current,
+    startedFrom: storeKey(store),
+    ended: access.state === "expired",
     unfinished: await findUnfinished(store, current),
     starters: buildStarters(store, products, starterTexts),
     defaults,
   };
 }
 
-export async function saveCustomize(ownerId: string, body: unknown): Promise<DesignResult<SavedPreview>> {
+// Puts the seller's own design on the store. What the store had before is kept as an earlier look by applyDraft.
+// The answer is the key of the new look, so that the work that goes on in the browser starts from it.
+export async function publishCustomize(ownerId: string, body: unknown): Promise<DesignResult<string>> {
   await requireAccess(ownerId);
 
   const store = await getOwnerStore(ownerId);
@@ -133,6 +135,12 @@ export async function saveCustomize(ownerId: string, body: unknown): Promise<Des
     { ...parsed.data, storeId: store.id, idea: "", warnings: [], beforeName: "", style: null, accent: null },
     storeKey(store),
   );
+  const applied = await applyDraft(ownerId, draft.id);
 
-  return { ok: true, value: { id: draft.id, ...previewPaths(draft.token) } };
+  if (!applied.ok) {
+    return applied;
+  }
+
+  await deleteDraftRecord(store.id, draft.id);
+  return { ok: true, value: storeKey(applied.value.store) };
 }

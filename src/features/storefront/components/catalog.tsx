@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { PublicProduct } from "../../products/types";
 import type { StoreDesign } from "../../stores/design";
 import type { PublicStore } from "../../stores/types";
@@ -11,7 +11,7 @@ import { ProductCard } from "./product-card";
 
 const edgeToEdge: StoreDesign["grid"][] = ["tiles", "ruled", "rows"];
 
-export async function Catalog({
+export function Catalog({
   store,
   products,
   base,
@@ -22,7 +22,7 @@ export async function Catalog({
   base?: string;
   title?: string;
 }) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront.catalog" });
+  const t = useTranslations("storefront.catalog");
   const { grid } = designOf(store);
   const width = edgeToEdge.includes(grid) ? "s-bleed" : "s-wrap";
 

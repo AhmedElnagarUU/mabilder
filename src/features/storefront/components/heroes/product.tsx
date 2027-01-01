@@ -1,5 +1,5 @@
 // One product, large, on the soft colour, with its price and a way to it.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { pageHref } from "../../links";
 import { Photo } from "../photo";
@@ -10,7 +10,8 @@ import type { HeroProps } from "./types";
 
 const ShelfHero = photoHero("shelf");
 
-export async function ProductHero(props: HeroProps) {
+export function ProductHero(props: HeroProps) {
+  const t = useTranslations("storefront");
   const { store, headline, tagline, base } = props;
   const product = heroProduct(props);
 
@@ -18,7 +19,6 @@ export async function ProductHero(props: HeroProps) {
     return <ShelfHero {...props} />;
   }
 
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
   const href = pageHref(store.slug, base, `/p/${product.id}`);
 
   return (

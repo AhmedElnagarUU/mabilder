@@ -1,26 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { ErrorMessage } from "@/features/shop/components/error-message";
 import { SidePanel } from "@/features/shop/components/side-panel";
 import { primaryButton, quietButton, secondaryButton } from "@/features/shop/components/styles";
 import type { ErrorCode } from "@/features/shop/request";
 import { Link } from "@/shared/i18n/navigation";
+import { livePreviewPath } from "../../preview-message";
+import { themePreviewPath } from "../../theme-choice";
+import type { OwnContent } from "../../types";
+import { usePreview } from "./use-preview";
 
 const WIDTH = 390;
 const HEIGHT = 700;
 const SCALE = 0.32;
 
-function Small({ path, label, marked = false }: { path: string; label: string; marked?: boolean }) {
+function Small({ frame, path, label, marked = false }: { frame?: RefObject<HTMLIFrameElement | null>; path: string; label: string; marked?: boolean }) {
   return (
     <figure className="space-y-2 text-center">
       <div className={`overflow-hidden rounded-2xl border-2 bg-white ${marked ? "border-accent" : "border-line"}`} style={{ width: WIDTH * SCALE + 4, height: HEIGHT * SCALE + 4 }}>
-        <iframe src={path} title={label} inert tabIndex={-1} className="pointer-events-none origin-top-left border-0 rtl:origin-top-right" style={{ width: WIDTH, height: HEIGHT, transform: `scale(${SCALE})` }} />
+        <iframe ref={frame} src={path} title={label} inert tabIndex={-1} className="pointer-events-none origin-top-left border-0 rtl:origin-top-right" style={{ width: WIDTH, height: HEIGHT, transform: `scale(${SCALE})` }} />
       </div>
       <figcaption className={`text-[15px] ${marked ? "text-accent" : "text-muted"}`}>{label}</figcaption>
     </figure>
   );
+}
+
+function NewLook({ content }: { content: OwnContent | null }) {
+  const t = useTranslations("shop.customize.publish");
+  const frame = useRef<HTMLIFrameElement>(null);
+  usePreview(frame, content);
+
+  return <Small frame={frame} path={livePreviewPath} label={t("new")} marked />;
 }
 
 function Done({ open, storeUrl, onClose }: { open: boolean; storeUrl: string; onClose: () => void }) {
@@ -50,9 +62,9 @@ function Done({ open, storeUrl, onClose }: { open: boolean; storeUrl: string; on
 
 // Now and new next to each other. Nothing reaches the customers before Publish is pressed here.
 export function PublishSheet({
-  paths, open, storeUrl, failure, onPublish, onClose,
+  content, open, storeUrl, failure, onPublish, onClose,
 }: {
-  paths: { previewPath: string; nowPath: string };
+  content: OwnContent | null;
   // Is the store open to customers.
   open: boolean;
   storeUrl: string;
@@ -76,12 +88,12 @@ export function PublishSheet({
         <div className="space-y-5">
           <p className="text-[15px] text-muted">{t(open ? "bodyOpen" : "bodyClosed")}</p>
           <div className="flex justify-center gap-4">
-            <Small path={paths.nowPath} label={t("now")} />
-            <Small path={paths.previewPath} label={t("new")} marked />
+            <Small path={themePreviewPath("now")} label={t("now")} />
+            <NewLook content={content} />
           </div>
           <ErrorMessage code={failure} />
           <button type="button" disabled={state === "busy"} onClick={() => void publish()} className={`${primaryButton} w-full`}>
-            {t(state === "busy" ? "publishing" : "confirm")}
+            {t(state === "busy" ? "publishing" : "yes")}
           </button>
           <button type="button" disabled={state === "busy"} onClick={onClose} className={`${quietButton} w-full`}>
             {t("keep")}

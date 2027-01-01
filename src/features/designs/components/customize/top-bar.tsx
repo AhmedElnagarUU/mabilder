@@ -10,8 +10,10 @@ import type { Device } from "./store-frame";
 const round = "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-soft outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-30";
 
 export function TopBar({
-  device, onDevice, canUndo, onUndo, canPublish, onPublish,
+  note, device, onDevice, canUndo, onUndo, canPublish, onPublish,
 }: {
+  // Where the work is kept.
+  note: string;
   device: Device;
   onDevice: (device: Device) => void;
   canUndo: boolean;
@@ -26,7 +28,10 @@ export function TopBar({
       <Link href={storePath} aria-label={t("leave")} className={round}>
         <Icon name="plus" className="h-5 w-5 rotate-45" />
       </Link>
-      <h1 className="min-w-0 flex-1 truncate px-1 text-base font-medium text-ink">{t("pageTitle")}</h1>
+      <div className="min-w-0 flex-1 px-1">
+        <h1 className="truncate text-base font-medium text-ink">{t("pageTitle")}</h1>
+        <p aria-live="polite" className="truncate text-[13px] text-muted empty:hidden">{note}</p>
+      </div>
       <div role="group" aria-label={t("device.label")} className="hidden gap-1 rounded-full border border-line p-1 lg:flex">
         {(["phone", "computer"] as const).map((name) => (
           <button

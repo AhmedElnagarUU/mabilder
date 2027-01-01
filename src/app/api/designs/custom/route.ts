@@ -1,11 +1,11 @@
 import { requireSession, unauthorizedResponse } from "@/features/auth/session";
-import { saveCustomize } from "@/features/designs/customize";
+import { publishCustomize } from "@/features/designs/customize";
 import { designResultResponse } from "@/features/designs/responses";
 import { storeErrorResponse } from "@/features/stores/responses";
 
 export const dynamic = "force-dynamic";
 
-export async function PUT(request: Request) {
+export async function POST(request: Request) {
   try {
     const user = await requireSession(request.headers);
 
@@ -13,7 +13,7 @@ export async function PUT(request: Request) {
       return unauthorizedResponse();
     }
 
-    return designResultResponse(await saveCustomize(user.id, await request.json()), (draft) => ({ draft }));
+    return designResultResponse(await publishCustomize(user.id, await request.json()), (startedFrom) => ({ startedFrom }));
   } catch (error) {
     return storeErrorResponse(error);
   }

@@ -1,18 +1,17 @@
 // How ordering works. The seller may change the words or leave a line out; the delivery price is always the real one.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { PublicStore } from "../../stores/types";
 import { deliveryText } from "../delivery-text";
 import { whatsappUrl } from "../links";
 import { CashIcon, ChatIcon, TruckIcon } from "./icons";
 
-export async function InfoStrip({ store }: { store: PublicStore }) {
+export function InfoStrip({ store }: { store: PublicStore }) {
+  const t = useTranslations("storefront.info");
   const { hidden, delivery, payment, questions } = store.ending.notes;
 
   if (hidden || (delivery.hidden && payment.hidden && questions.hidden)) {
     return null;
   }
-
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront.info" });
 
   return (
     <section aria-label={t("label")} className="s-info">
@@ -22,7 +21,7 @@ export async function InfoStrip({ store }: { store: PublicStore }) {
             <TruckIcon />
             <h2>{delivery.title || t("delivery")}</h2>
             <p>
-              {await deliveryText(store)}
+              {deliveryText(store, t)}
               {delivery.text ? <span className="block">{delivery.text}</span> : null}
             </p>
           </li>

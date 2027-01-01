@@ -1,5 +1,5 @@
 // One product the seller wants seen, large.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { PublicProduct } from "../../../products/types";
 import type { PublicStore } from "../../../stores/types";
@@ -8,7 +8,7 @@ import { Arrow } from "../arrow";
 import { Photo } from "../photo";
 import { Price } from "../price";
 
-export async function FeaturedSection({
+export function FeaturedSection({
   store,
   product,
   title,
@@ -19,7 +19,7 @@ export async function FeaturedSection({
   title?: string;
   base?: string;
 }) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+  const t = useTranslations("storefront");
   const href = pageHref(store.slug, base, `/p/${product.id}`);
 
   return (

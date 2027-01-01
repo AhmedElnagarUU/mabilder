@@ -1,5 +1,5 @@
 // The home page of a store: its hero, then its sections in order, then how ordering works.
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { PublicProduct } from "../../../products/types";
 import type { DesignSection } from "../../../stores/design";
@@ -29,7 +29,7 @@ function Section({ section, store, products, base, action }: Props & { section: 
     case "banner":
       return <BannerSection section={section} action={action} />;
     case "gallery":
-      return <GallerySection store={store} section={section} />;
+      return <GallerySection section={section} />;
     case "statement":
       return <StatementSection section={section} />;
     case "ticker":
@@ -48,8 +48,8 @@ function Part({ name, children }: { name: string | number; children: ReactNode }
   );
 }
 
-export async function HomeView({ store, products, base }: Props) {
-  const t = await getTranslations({ locale: store.locale, namespace: "storefront" });
+export function HomeView({ store, products, base }: Props) {
+  const t = useTranslations("storefront");
   const design = designOf(store);
   const Hero = heroParts[design.hero];
   const action = t("banner.shop");

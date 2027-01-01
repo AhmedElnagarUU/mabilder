@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isPreviewUpdate, type PreviewEvent, type PreviewPencil, type PreviewView } from "../preview-message";
+import type { OwnContent } from "../types";
 
 type Mark = { top: number; height: number; label: string };
 type Pencil = PreviewPencil & { top: number; place: "head" | "middle" | "end" };
@@ -105,11 +105,10 @@ function tell(event: PreviewEvent): void {
   window.parent.postMessage(event, window.location.origin);
 }
 
-// Inside the Customize page: a tap names the part instead of following a link, a saved change is drawn in place,
-// and the part being changed is outlined. While nothing is being changed, every part has a button. Opened on its own, the preview works like the store.
-export function PreviewSync() {
-  const router = useRouter();
-  const [refreshing, startRefresh] = useTransition();
+// Inside the Customize page: a tap names the part instead of following a link, a change is passed on to be drawn,
+// and the part being changed is outlined. While nothing is being changed, every part has a button. Opened on its own, it works like the store.
+// content is what is drawn now.
+export function PreviewSync({ content, onContent }: { content: OwnContent | null; onContent: (content: OwnContent) => void }) {
   const [mark, setMark] = useState<Mark | null>(null);
   const [pencils, setPencils] = useState<Pencil[]>([]);
   const view = useRef<PreviewView>({ part: null, label: "", covered: 0, pencils: [] });
@@ -144,8 +143,8 @@ export function PreviewSync() {
       view.current = event.data.view;
       mustScroll.current ||= event.data.scroll;
 
-      if (event.data.refresh) {
-        startRefresh(() => router.refresh());
+      if (event.data.content) {
+        onContent(event.data.content);
       } else {
         draw();
       }
@@ -174,15 +173,13 @@ export function PreviewSync() {
       window.removeEventListener("click", onClick, true);
       resized.disconnect();
     };
-  }, [router, draw]);
+  }, [onContent, draw]);
 
   useEffect(() => {
-    if (!refreshing) {
-      // After the new page is laid out.
-      const frame = requestAnimationFrame(draw);
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [refreshing, draw]);
+    // After the change is laid out.
+    const frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [content, draw]);
 
   const button = ({ part, label, top, place }: Pencil) => (
     <button key={part} type="button" data-pencil={part} className={`s-pencil s-pencil-${place}`} style={place === "head" ? undefined : { top }}>
