@@ -1,11 +1,10 @@
 import { z } from "zod";
 import { MAX_MONEY, type StoreCurrency } from "../stores/types";
+import { MAX_LINE_QUANTITY, MAX_ORDER_LINES } from "./limits";
 
 export const orderStatuses = ["new", "confirmed", "shipped", "delivered", "cancelled"] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
 
-export const MAX_ORDER_LINES = 20;
-export const MAX_LINE_QUANTITY = 10;
 export const ORDERS_PER_VISITOR_HOUR = 5;
 export const ORDER_LIST_LIMIT = 200;
 

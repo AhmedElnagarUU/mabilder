@@ -1,6 +1,6 @@
 // One store event, told to each platform in its own standard names. No customer data ever.
 import { moneyToInput } from "../../stores/money";
-import type { PixelName } from "../../stores/marketing";
+import type { PixelName } from "../../stores/pixels";
 import type { StoreCurrency } from "../../stores/types";
 
 type ProductEventName = "view_product" | "add_to_cart" | "start_checkout";

@@ -1,5 +1,5 @@
 // The browser side of the pixels. Every call is safe when a platform's script is blocked.
-import { pixelNames, type PixelName, type StorePixels } from "../../stores/marketing";
+import { pixelNames, type PixelName, type StorePixels } from "../../stores/pixels";
 import { platformCalls, purchaseId, type EventContext, type StoreEvent } from "./events";
 import { pixelSnippets } from "./snippets";
 

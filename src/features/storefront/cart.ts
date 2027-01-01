@@ -1,7 +1,7 @@
 // The cart rules. Pure: no React, no browser. Only ids, sizes and quantities are stored;
 // names and prices always come from the current products.
 import type { PublicProduct } from "../products/types";
-import { MAX_LINE_QUANTITY, MAX_ORDER_LINES } from "../orders/types";
+import { MAX_LINE_QUANTITY, MAX_ORDER_LINES } from "../orders/limits";
 
 export type CartLine = { productId: string; size: string | null; quantity: number };
 

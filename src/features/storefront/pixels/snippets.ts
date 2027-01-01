@@ -1,5 +1,5 @@
 // The platforms' official loader snippets. An id reaches a script only when it matches its pattern.
-import { pixelNames, pixelPatterns, type PixelName, type StorePixels } from "../../stores/marketing";
+import { pixelNames, pixelPatterns, type PixelName, type StorePixels } from "../../stores/pixels";
 
 const lineSeparators = new RegExp("[" + String.fromCharCode(0x2028, 0x2029) + "]", "g");
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { MAX_LINE_QUANTITY } from "../../orders/types";
+import { MAX_LINE_QUANTITY } from "../../orders/limits";
 
 export function QuantityStepper({
   value,

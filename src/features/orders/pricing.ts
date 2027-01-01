@@ -1,5 +1,6 @@
 import type { Product } from "../products/types";
-import { MAX_LINE_QUANTITY, type OrderItem, type PlaceOrderInput } from "./types";
+import { MAX_LINE_QUANTITY } from "./limits";
+import type { OrderItem, PlaceOrderInput } from "./types";
 
 export type PricingProduct = Pick<Product, "id" | "name" | "price" | "sizes" | "photos">;
 

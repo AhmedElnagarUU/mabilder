@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import type { StorePixels } from "../../stores/marketing";
+import type { StorePixels } from "../../stores/pixels";
 import type { StoreCurrency } from "../../stores/types";
 import { installPixels, trackPageView } from "./track";
 

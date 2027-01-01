@@ -1,18 +1,9 @@
 // What search engines and advertising platforms need to know about a store.
 import { z } from "zod";
 import { isSafeImageUrl } from "../../shared/html";
+import { pixelPatterns, type PixelName } from "./pixels";
 
-// Only these shapes ever reach a script on the store page.
-export const pixelPatterns = {
-  meta: /^\d{15,16}$/,
-  tiktok: /^[A-Z0-9]{20}$/,
-  snapchat: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-  ga4: /^G-[A-Z0-9]{6,12}$/,
-  clarity: /^[a-z0-9]{8,12}$/,
-} as const;
-
-export type PixelName = keyof typeof pixelPatterns;
-export const pixelNames = Object.keys(pixelPatterns) as PixelName[];
+export { noPixels, pixelNames, pixelPatterns, type PixelName, type StorePixels } from "./pixels";
 
 function pixelIdSchema(name: PixelName) {
   return z.string().trim().regex(pixelPatterns[name], "This is not a valid ID.").nullable();
@@ -40,8 +31,6 @@ export const seoSchema = z
   .partial()
   .strict();
 
-export type StorePixels = Record<PixelName, string | null>;
 export type StoreSeo = Required<z.infer<typeof seoSchema>>;
 
-export const noPixels: StorePixels = { meta: null, tiktok: null, snapchat: null, ga4: null, clarity: null };
 export const emptySeo: StoreSeo = { title: "", description: "", shareImageUrl: null, googleVerification: null };
