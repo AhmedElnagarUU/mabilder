@@ -113,6 +113,7 @@ The app listens on `127.0.0.1:3000` only (`APP_PORT` changes the port). The web 
 `docs/nginx.conf` is a ready file for nginx that does all of it:
 
 - answer for both `example.com` and `*.example.com`, with a certificate for both
+  (landing pages use `go.example.com`, which the same `*` covers)
 - pass the original `Host` header: it says which store to show
 - add the address it saw at the end of `X-Forwarded-For`: login and order limits count by it (Cloudflare's own are skipped)
 - send `http://` to `https://` for the stores too, and `www` to the main address

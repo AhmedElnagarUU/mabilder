@@ -36,6 +36,13 @@ What is tested and what is not: `docs/store/TEST-PLAN.md`.
 Accounts (better-auth), Polar billing and Egyptian wallet payments, notifications and email outbox, feedback,
 activity log, isolated admin area, photo uploads to Cloudflare R2 or S3 (photos are made smaller in the browser first), English and Arabic UI.
 
+## Landing pages and agent checks
+
+- Landing pages (`docs/flows/landing-pages.md`): six templates, six themes, up to five pages for a seller, linked to the store or on
+  their own, orders in the same list. From the dashboard and through eight agent tools. Left for later: "buy 2, pay less" offers.
+- Every agent change is listed for the seller and the owner. A test fails when an agent tool has no check.
+- GitHub runs every check on each push, and publishes an image only when all pass. `npm run check:agents` checks a running site.
+
 ## What M6 left behind
 
 - The database collections of the website builder (`sites`, `inquiries`, `projects`, credits) were not dropped.
