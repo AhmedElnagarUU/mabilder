@@ -183,6 +183,7 @@ test("AI-5: an agent runs the store through the tools", async () => {
     "get_photo_upload_link",
     "get_store",
     "list_design_drafts",
+    "get_sales_summary",
     "list_orders",
     "list_products",
     "remove_logo",
@@ -236,10 +237,23 @@ test("AI-5: an agent runs the store through the tools", async () => {
   assert.deepEqual([orders[0].total, orders[0].items[0].unit_price], [551, 250.5]);
   await refused(token, "update_order_status", { order_id: orders[0].id, status: "delivered" }, /cannot move/);
   await succeed(token, "update_order_status", { order_id: orders[0].id, status: "cancelled" });
+  const { customer, number } = orders[0];
+  const find = async (search: string) => ((await succeed(token, "list_orders", { search })).orders as Json[]).map((order) => order.number);
+  assert.deepEqual(await find(`#${number}`), [number]);
+  assert.deepEqual(await find((customer.name as string).slice(0, 3).toLowerCase()), [number]);
+  assert.deepEqual(await find((customer.phone as string).replace("+20", "0")), [number]);
+  assert.deepEqual([await find(".*"), await find("nobody")], [[], []]);
+
+  const sales = await succeed(token, "get_sales_summary", { days: 7 });
+  assert.deepEqual([sales.orders_by_status.new, sales.ordered_value, sales.delivered_value], [1, 551, 0]);
+  assert.deepEqual(sales.best_products, [{ product_id: productId, name: "Shirt", quantity: 2, value: 501 }]);
+
   assert.equal((await readProduct(owner, productId)).stock, 8);
   assert.deepEqual((await succeed(token, "list_orders", { status: "new" })).orders, []);
 
   const upload = await succeed(token, "get_photo_upload_link", { content_type: "image/webp", size_bytes: 1000 });
+  const cancelled = await succeed(token, "get_sales_summary");
+  assert.deepEqual([cancelled.orders_by_status.cancelled, cancelled.ordered_value, cancelled.best_products], [1, 0, []]);
   assert.match(upload.upload_url, /X-Amz-Signature/);
   assert.match(upload.public_url, /\/products\/.+\.webp$/);
 

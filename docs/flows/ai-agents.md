@@ -80,5 +80,5 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
   `remove_logo`
 - Products: `list_products`, `add_product`, `add_products`, `update_product`, `update_products`, `delete_product`
   (needs the exact name)
-- Orders: `list_orders`, `update_order_status`
-- Designs ([designs.md](designs.md)): `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`
+- Orders: `list_orders` (also finds one by number, name or phone), `get_sales_summary`, `update_order_status`
+- Designs ([designs.md](designs.md)): `get_design`, `change_design`, `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`

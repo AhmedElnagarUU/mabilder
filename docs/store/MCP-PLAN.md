@@ -105,7 +105,9 @@ Descriptions are written for an agent: what it does, when to use it, units. Alwa
 | `update_product` | id + only the changed fields; the rest stays. `stock` is the new number | idempotent |
 | `add_products`, `update_products` | up to 50 in one step; one bad product does not stop the others, and the answer says which failed | |
 | `delete_product` | for good, needs the exact name; suggest hiding (`active: false`) first | destructive |
-| `list_orders` | optional status, limit 1-200 (default 50) | read-only |
+| `list_orders` | optional status, optional search (number, name or phone), limit 1-200 (default 50) | read-only |
+| `get_sales_summary` | the last 1-365 days: orders by status, money ordered and delivered, best products | read-only |
+| `get_design`, `change_design` | the look now; a draft with up to 3 parts changed (`docs/flows/designs.md`) | first one read-only |
 | `update_order_status` | allowed moves only; cancelling puts stock back | destructive |
 | `get_photo_upload_link` | type and size in; short-lived upload address (PUT) and the public address out | |
 | `save_photos_from_links` | up to 8 public picture addresses; copies each into the store's storage and answers per link | |

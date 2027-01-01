@@ -1,7 +1,7 @@
 import { isValidObjectId } from "mongoose";
 import { connectToDatabase } from "../../shared/db/mongoose";
 import { OrderModel, type OrderDocument } from "./model";
-import { ORDER_LIST_LIMIT, type Order, type OrderStatus } from "./types";
+import { ORDER_LIST_LIMIT, orderStatuses, type Order, type OrderStatus, type SalesSummary } from "./types";
 
 type LeanOrder = OrderDocument & { _id: { toString(): string }; createdAt: Date };
 
@@ -68,12 +68,16 @@ export async function removeOrder(storeId: string, orderId: string): Promise<voi
   await OrderModel.deleteOne({ _id: orderId, storeId });
 }
 
-export async function findOrders(storeId: string): Promise<Order[]> {
+export async function findOrders(
+  storeId: string,
+  filter: Record<string, unknown> = {},
+  limit = ORDER_LIST_LIMIT,
+): Promise<Order[]> {
   await connectToDatabase();
 
-  const documents = (await OrderModel.find({ storeId })
+  const documents = (await OrderModel.find({ ...filter, storeId })
     .sort({ createdAt: -1, number: -1 })
-    .limit(ORDER_LIST_LIMIT)
+    .limit(limit)
     .lean()) as unknown as LeanOrder[];
 
   return documents.map(toOrder);
@@ -119,4 +123,43 @@ export async function countOrdersPerStore(storeIds: string[], since?: Date): Pro
 export async function countOrderRecords(since: Date): Promise<number> {
   await connectToDatabase();
   return OrderModel.countDocuments({ createdAt: { $gte: since } });
+}
+
+const BEST_PRODUCTS = 10;
+
+export async function sumSales(storeId: string, since: Date): Promise<SalesSummary> {
+  await connectToDatabase();
+  const match = { $match: { storeId, createdAt: { $gte: since } } };
+  const [byStatus, bestProducts] = await Promise.all([
+    OrderModel.aggregate<{ _id: OrderStatus; count: number; total: number }>([
+      match,
+      { $group: { _id: "$status", count: { $sum: 1 }, total: { $sum: "$total" } } },
+    ]),
+    OrderModel.aggregate<SalesSummary["bestProducts"][number]>([
+      match,
+      { $match: { status: { $ne: "cancelled" } } },
+      { $sort: { createdAt: 1 } },
+      { $unwind: "$items" },
+      {
+        $group: {
+          _id: "$items.productId",
+          name: { $last: "$items.name" },
+          quantity: { $sum: "$items.quantity" },
+          total: { $sum: { $multiply: ["$items.unitPrice", "$items.quantity"] } },
+        },
+      },
+      { $sort: { quantity: -1, total: -1, _id: 1 } },
+      { $limit: BEST_PRODUCTS },
+      { $project: { _id: 0, productId: "$_id", name: 1, quantity: 1, total: 1 } },
+    ]),
+  ]);
+  const rowOf = (status: OrderStatus) => byStatus.find((row) => row._id === status);
+  const counts = orderStatuses.map((status) => [status, rowOf(status)?.count ?? 0]);
+
+  return {
+    statusCounts: Object.fromEntries(counts) as SalesSummary["statusCounts"],
+    ordered: byStatus.reduce((sum, row) => (row._id === "cancelled" ? sum : sum + row.total), 0),
+    delivered: rowOf("delivered")?.total ?? 0,
+    bestProducts,
+  };
 }

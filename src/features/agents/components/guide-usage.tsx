@@ -11,6 +11,7 @@ const tools = [
   "updateProduct",
   "deleteProduct",
   "listOrders",
+  "sales",
   "updateOrder",
   "photoLink",
   "logo",

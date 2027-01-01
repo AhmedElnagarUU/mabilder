@@ -16,6 +16,7 @@ import {
   type InvalidResult,
 } from "../stores/service";
 import type { Store } from "../stores/types";
+import { toOrderFilter } from "./search";
 import { priceOrder, quantitiesByProduct } from "./pricing";
 import {
   countOrderRecords,
@@ -27,6 +28,7 @@ import {
   insertOrder,
   moveOrder,
   removeOrder,
+  sumSales,
   type NewOrder,
 } from "./repository";
 import {
@@ -36,8 +38,10 @@ import {
   placeOrderSchema,
   updateOrderSchema,
   type Order,
+  type OrderSearch,
   type OrderStatus,
   type PlacedOrder,
+  type SalesSummary,
 } from "./types";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -255,6 +259,21 @@ export async function placeOrder(slug: string, body: unknown, ip: string): Promi
 export async function listOrders(ownerId: string): Promise<Order[]> {
   const store = await getOwnerStore(ownerId);
   return store ? findOrders(store.id) : [];
+}
+
+export async function searchOrders(ownerId: string, search: OrderSearch, limit: number): Promise<Order[] | null> {
+  const store = await getOwnerStore(ownerId);
+  return store ? findOrders(store.id, toOrderFilter(search), limit) : null;
+}
+
+export async function getSalesSummary(
+  ownerId: string,
+  days: number,
+): Promise<{ currency: Store["currency"]; summary: SalesSummary } | null> {
+  const store = await getOwnerStore(ownerId);
+  const since = new Date(Date.now() - days * 24 * HOUR_MS);
+
+  return store ? { currency: store.currency, summary: await sumSales(store.id, since) } : null;
 }
 
 // The home page and the menu badge both show it: read once per page.

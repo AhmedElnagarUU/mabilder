@@ -3,7 +3,7 @@ import { subscriptionSentence } from "./failures";
 import { applyDesignTool, getDesignGuideTool, listDesignDraftsTool, saveDesignDraftTool } from "./design-tools";
 import { removeLogoTool, setLogoTool } from "./logo-tools";
 import { updatePixelsTool, updateSeoTool } from "./marketing-tools";
-import { listOrdersTool, updateOrderStatusTool } from "./order-tools";
+import { listOrdersTool, salesSummaryTool, updateOrderStatusTool } from "./order-tools";
 import {
   addProductsTool, addProductTool, deleteProductTool, listProductsTool, updateProductsTool, updateProductTool,
 } from "./product-tools";
@@ -25,6 +25,7 @@ const tools: Tool[] = [
   listOrdersTool,
   updateOrderStatusTool,
   photoUploadTool,
+  salesSummaryTool,
   savePhotosTool,
   setLogoTool,
   removeLogoTool,

@@ -75,4 +75,16 @@ export type Order = {
   createdAt: string;
 };
 
+// What an owner looks for: a status, and a number, a name or a phone.
+export type OrderSearch = { status?: OrderStatus; text?: string };
+
+export type SalesSummary = {
+  statusCounts: Record<OrderStatus, number>;
+  // Every order that was not cancelled, and the part of it that was delivered. Both hold the delivery fee.
+  ordered: number;
+  delivered: number;
+  // Without cancelled orders; the money is without the delivery fee.
+  bestProducts: { productId: string; name: string; quantity: number; total: number }[];
+};
+
 export type PlacedOrder = Pick<Order, "number" | "total" | "currency">;
