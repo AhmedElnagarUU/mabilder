@@ -11,6 +11,8 @@
   .s-card-link:hover .s-card-photo:only-of-type { scale: 1.03; }
   .s-card-link:hover .s-card-second { opacity: 1; }
 }
+/* A touch screen never shows the second photo, and a photo that is not displayed is not downloaded. */
+@media (hover: none) { .s-card-second { display: none; } }
 
 .c-centered .s-card-text { align-items: center; text-align: center; }
 .c-centered .s-card-name { font-family: var(--s-display); font-size: calc(1.08rem * var(--s-scale)); }
