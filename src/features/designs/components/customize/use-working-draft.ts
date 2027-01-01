@@ -1,32 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { sendRequest, type ApiResult, type ErrorCode } from "@/features/shop/request";
 import type { OwnContent } from "../../types";
+import { createSaveQueue } from "./save-queue";
 
 type Paths = { id: string; previewPath: string; nowPath: string };
 type Saved = { draft: Paths };
 
 const TYPING_PAUSE = 400;
 
-// Saves the working draft shortly after each change, then calls onSaved.
+function saveDraft(body: string): Promise<ApiResult<Saved>> {
+  return sendRequest<Saved>("/api/designs/custom", "PUT", JSON.parse(body));
+}
+
+// Saves the working draft after each change, then calls onSaved. A tap is saved at once, typing after a short pause.
 // content is null while it cannot be shown, for example with unreadable colours.
-export function useWorkingDraft(content: OwnContent | null, onSaved: () => void) {
+export function useWorkingDraft(content: OwnContent | null, typing: boolean, onSaved: () => void) {
   const [paths, setPaths] = useState<Paths | null>(null);
   const [failure, setFailure] = useState<ErrorCode | null>(null);
-  // One save at a time, so that an older one never lands last.
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const opened = useRef(false);
+  const [queue] = useState(() => createSaveQueue(saveDraft));
   const saved = useRef(onSaved);
   const body = content && JSON.stringify(content);
 
   useEffect(() => {
     saved.current = onSaved;
   });
-
-  function save(json: string): Promise<ApiResult<Saved>> {
-    const next = queue.current.then(() => sendRequest<Saved>("/api/designs/custom", "PUT", JSON.parse(json)));
-    queue.current = next;
-    return next;
-  }
 
   useEffect(() => {
     if (!body) {
@@ -36,10 +33,9 @@ export function useWorkingDraft(content: OwnContent | null, onSaved: () => void)
     let outdated = false;
     const timer = setTimeout(
       async () => {
-        opened.current = true;
-        const result = await save(body);
+        const result = await queue.saveNewest(body);
 
-        if (outdated) {
+        if (outdated || !result) {
           return;
         }
 
@@ -50,14 +46,14 @@ export function useWorkingDraft(content: OwnContent | null, onSaved: () => void)
           saved.current();
         }
       },
-      opened.current ? TYPING_PAUSE : 0,
+      typing ? TYPING_PAUSE : 0,
     );
 
     return () => {
       outdated = true;
       clearTimeout(timer);
     };
-  }, [body]);
+  }, [body, typing, queue]);
 
   // Puts exactly this content on the store, also when the last change was not saved yet.
   async function apply(): Promise<boolean> {
@@ -65,7 +61,7 @@ export function useWorkingDraft(content: OwnContent | null, onSaved: () => void)
       return false;
     }
 
-    const last = await save(body);
+    const last = await queue.save(body);
     const result = last.ok ? await sendRequest(`/api/designs/${encodeURIComponent(last.data.draft.id)}/apply`, "POST") : last;
 
     setFailure(result.ok ? null : result.code);

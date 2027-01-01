@@ -51,7 +51,7 @@ function partOf({ tool, parts }: View): string | null {
 export function CustomizeEditor({ store, storeUrl, products, current, unfinished, starters, defaults }: CustomizeStart & { storeUrl: string }) {
   const t = useTranslations("shop.customize");
   const wide = useWide();
-  const { content, change, undo, canUndo } = useEditor(unfinished ?? current);
+  const { content, typing, change, undo, canUndo } = useEditor(unfinished ?? current);
   // What the store shows now: the published content, after a publish here too.
   const [live, setLive] = useState(current);
   const [view, setView] = useState<View>({ tool: null, parts: list });
@@ -81,7 +81,7 @@ export function CustomizeEditor({ store, storeUrl, products, current, unfinished
       tapped === "info" || tapped === "footer" ? { tool: "parts", parts: { page: tapped } } : tapped === "logo" ? { tool: "logo", parts: list } : tapped === "hero" ? { tool: "first", parts: list } : { tool: "parts", parts: { page: "part", index: Number(tapped) } },
     );
   });
-  const { paths, failure, apply } = useWorkingDraft(shown, preview.refresh);
+  const { paths, failure, apply } = useWorkingDraft(shown, typing, preview.refresh);
 
   const changed = JSON.stringify(content) !== JSON.stringify(live);
 

@@ -99,7 +99,7 @@ flowchart TD
   Q -->|a social name that is no link| Q1[Message under it; the store leaves it out]
   P -->|something is empty| P1[The preview shows the ready words, Publish opens that part]
   C -->|colours hard to read| C1[Message, preview stays as it was, Publish opens Colours]
-  C --> D[useWorkingDraft: PUT /api/designs/custom after a short pause]
+  C --> D[useWorkingDraft: PUT /api/designs/custom, at once after a tap or an undo, after a short pause while typing]
   D -->|trial ended| D1[402 subscription_required]
   D -->|checkOwnDesign finds a problem| D2[422 design_rejected]
   D --> E[(design_drafts: one unlisted working draft per store)]
@@ -111,6 +111,7 @@ flowchart TD
   H --> I[applyDraft: earlier look kept if the look changed, setStoreDesign with the logo and page end, clearStoreCache]
 ```
 
+- Saves go one at a time and in order (`save-queue.ts`). A change that is no longer the newest when its turn comes is not sent.
 - A part that is switched off stays in the design with `hidden: true`; the store does not draw it. Products cannot be switched off.
 - The logo is a field of the store, not of a design: only the working draft carries one, so other designs and earlier looks never change it.
 - The ordering help and the footer (`stores/ending.ts`) are fields of the store in the same way: a new look or an agent's design never changes them. Empty words show the ready ones, so older stores look as before.

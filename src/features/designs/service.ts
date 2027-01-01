@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isUserInactive } from "../auth/inactive";
 import { requireAccess } from "../billing/require-access";
 import { listPublicProducts } from "../products/service";
@@ -282,9 +283,8 @@ export function previewPaths(token: string): { previewPath: string; nowPath: str
 }
 
 // A preview shows an unpublished store too: the unguessable token is what gives access.
-export async function getPreview(
-  token: string,
-): Promise<{ store: PublicStore; products: PublicProduct[] } | null> {
+// The layout and the page both ask for it; cache reads it once per request.
+export const getPreview = cache(async (token: string): Promise<{ store: PublicStore; products: PublicProduct[] } | null> => {
   const now = token.endsWith(NOW);
   const draft = await findDraftByToken(now ? token.slice(0, -NOW.length) : token);
   const store = draft && (await getStoreById(draft.storeId));
@@ -299,4 +299,4 @@ export async function getPreview(
     store: now ? shown : { ...overlayDraft(shown, draft), ...(draft.customizedFrom && { logo: draft.logo, ending: draft.ending }) },
     products: await listPublicProducts(store.id),
   };
-}
+});
