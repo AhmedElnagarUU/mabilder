@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requirePageUser } from "@/features/auth/session";
 import { ThemesView } from "@/features/designs/components/themes/themes-view";
-import { getShowcase } from "@/features/products/service";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopPage } from "@/features/shop/components/shop-page";
 import { tryLoad } from "@/features/shop/load";
@@ -26,10 +25,7 @@ export default async function ShopThemesPage({ params }: PageProps<"/[locale]/sh
 
   const user = await requirePageUser(locale, "/shop/settings/themes");
   const t = await getTranslations("shop.themes");
-  const loaded = await tryLoad(async () => {
-    const store = await getOwnerStore(user.id);
-    return store && { store, showcase: await getShowcase(store.id) };
-  });
+  const loaded = await tryLoad(() => getOwnerStore(user.id));
 
   if (loaded && !loaded.data) {
     return redirect({ href: "/shop/new", locale });
@@ -43,12 +39,11 @@ export default async function ShopThemesPage({ params }: PageProps<"/[locale]/sh
     );
   }
 
-  const { store, showcase } = loaded.data;
-  const { style, category, coverUrl, design } = store;
+  const { style, category, coverUrl, design } = loaded.data;
 
   return (
     <ShopPage title={t("pageTitle")} subtitle={t("subtitle")}>
-      <ThemesView store={{ style, category, coverUrl, designName: design?.name ?? null }} showcase={showcase} />
+      <ThemesView store={{ style, category, coverUrl, designName: design?.name ?? null }} />
     </ShopPage>
   );
 }

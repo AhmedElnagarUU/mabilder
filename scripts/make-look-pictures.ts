@@ -1,69 +1,24 @@
-// Makes public/looks: opens a store in every ready look and photographs it as a phone shows it.
-// Needs a build without NEXT_PUBLIC_STORES_DOMAIN, and Playwright on this computer (not a package of the app):
+// Makes public/looks: opens the example store of every offered look and photographs it as a phone shows it.
+// Needs a build, and Playwright and sharp on this computer (not packages of the app):
 //   npm run build && npx tsc -p tsconfig.generator.json
 //   node --env-file=.env .generator-build/scripts/make-look-pictures.js
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { ProductModel } from "../src/features/products/model";
-import { pictureFamilies, picturePath, stylesOfFamily, type PictureFamily } from "../src/features/stores/look-pictures";
-import { StoreModel } from "../src/features/stores/model";
-import { nichePhoto, stylesFor, type StoreCategory } from "../src/features/stores/niches";
-import { storeLocales, storeStyles, type StoreLocale, type StoreStyle } from "../src/features/stores/types";
-import ar from "../src/messages/ar.json";
-import en from "../src/messages/en.json";
-import { connectToDatabase, disconnectFromDatabase } from "../src/shared/db/mongoose";
+import { themeExamplePath } from "../src/features/designs/theme-choice";
+import { lookPicture } from "../src/features/stores/look-pictures";
+import { offeredStyles, storeLocales, type StoreLocale, type StoreStyle } from "../src/features/stores/types";
 
 const PORT = 3190;
-const DATABASE = "bochke_look_pictures";
 const WIDTH = 390;
-// The first screen is measured on a short phone, so that products show under it.
+// The first screen is measured on a short phone, so that more of the page fits under it.
 const SCREEN_HEIGHT = 560;
-const PICTURE_HEIGHT = 800;
+const PICTURE_HEIGHT = 640;
+// A card is about 180 points wide on a phone, which draws up to three pixels for each.
+const SAVED_WIDTH = 480;
 const WORKERS = 4;
-const prices = [45000, 89000, 32000, 120000];
-const messages = { en, ar };
 
-type Picture = { family: PictureFamily; style: StoreStyle; locale: StoreLocale; cover: StoreCategory; slug: string };
-
-// Looks offered side by side get different photos, as far as the family has enough of them.
-function coversOf(family: PictureFamily): Map<StoreStyle, StoreCategory> {
-  const niches: readonly StoreCategory[] = pictureFamilies[family];
-  const covers = new Map<StoreStyle, StoreCategory>();
-
-  for (const style of stylesOfFamily(family, storeStyles)) {
-    const beside = niches.filter((niche) => stylesFor(niche).includes(style)).flatMap((niche) => stylesFor(niche));
-    const uses = (niche: StoreCategory) =>
-      beside.filter((other) => covers.get(other) === niche).length * 10 +
-      [...covers.values()].filter((cover) => cover === niche).length -
-      (stylesFor(niche)[0] === style ? 5 : 0);
-    covers.set(style, [...niches].sort((a, b) => uses(a) - uses(b))[0]);
-  }
-
-  return covers;
-}
-
-function listPictures(): Picture[] {
-  return (Object.keys(pictureFamilies) as PictureFamily[]).flatMap((family) =>
-    [...coversOf(family)].flatMap(([style, cover]) =>
-      storeLocales.map((locale) => ({ family, style, locale, cover, slug: `${family}-${style}-${locale}` })),
-    ),
-  );
-}
-
-async function addStore({ family, style, locale, cover, slug }: Picture): Promise<void> {
-  const { shop } = messages[locale];
-  const store = await StoreModel.create({
-    ownerId: slug, slug, style, locale, category: cover, name: shop.styles[style].name, currency: "EGP", whatsapp: "201000000000", published: true,
-  });
-  const goods = pictureFamilies[family].filter((niche) => niche !== cover);
-  const products = prices.map((price, index) => {
-    const niche = goods[index % goods.length];
-    return { storeId: String(store._id), name: shop.categories[niche], price, stock: 9, photos: [nichePhoto(niche)] };
-  });
-
-  await ProductModel.insertMany(products);
-}
+type Picture = { style: StoreStyle; locale: StoreLocale };
 
 async function waitForServer(): Promise<void> {
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -86,16 +41,15 @@ async function photograph(pictures: Picture[]): Promise<void> {
   const waiting = [...pictures];
 
   async function work(): Promise<void> {
-    const page = await browser.newPage({ viewport: { width: WIDTH, height: SCREEN_HEIGHT }, reducedMotion: "reduce" });
+    const page = await browser.newPage({ viewport: { width: WIDTH, height: SCREEN_HEIGHT }, deviceScaleFactor: 1.5, reducedMotion: "reduce" });
 
     for (let picture = waiting.shift(); picture; picture = waiting.shift()) {
-      await page.goto(`http://localhost:${PORT}/store/${picture.slug}`, { waitUntil: "networkidle" });
+      await page.goto(`http://localhost:${PORT}${themeExamplePath(picture.style, picture.locale)}`, { waitUntil: "networkidle" });
       await page.evaluate(
         "document.fonts.ready.then(() => Promise.all([...document.images].map((image) => { image.loading = 'eager'; return image.decode().catch(() => {}); })))",
       );
-      await page.addStyleTag({ content: ".s-whatsapp { visibility: hidden }" });
       const shot = await page.screenshot({ fullPage: true, clip: { x: 0, y: 0, width: WIDTH, height: PICTURE_HEIGHT } });
-      await edit(shot).resize(330).webp({ quality: 72 }).toFile(join("public", picturePath(picture.family, picture.style, picture.locale)));
+      await edit(shot).resize(SAVED_WIDTH).webp({ quality: 74 }).toFile(join("public", lookPicture(picture.style, picture.locale)));
     }
   }
 
@@ -104,26 +58,19 @@ async function photograph(pictures: Picture[]): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  process.env.MONGODB_DB_NAME = DATABASE;
   mkdirSync("public/looks", { recursive: true });
 
-  const pictures = listPictures();
-  const mongo = await connectToDatabase();
+  const pictures = offeredStyles.flatMap((style) => storeLocales.map((locale) => ({ style, locale })));
   const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-p", String(PORT)], {
-    env: { ...process.env, EMAIL_TRANSPORT: "none" },
     stdio: ["ignore", "ignore", "inherit"],
   });
 
   try {
-    await mongo.connection.dropDatabase();
-    await Promise.all(pictures.map(addStore));
     await waitForServer();
     await photograph(pictures);
     console.log(`${pictures.length} pictures saved.`);
   } finally {
     server.kill();
-    await mongo.connection.dropDatabase();
-    await disconnectFromDatabase();
   }
 }
 

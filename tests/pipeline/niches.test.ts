@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { lookPicture } from "../../src/features/stores/look-pictures";
 import { nichePhoto, nicheThumb, stylesFor } from "../../src/features/stores/niches";
+import { extraPhoto, isExtraGood, themeExample } from "../../src/features/stores/theme-examples";
 import { readyDesigns } from "../../src/features/stores/ready-designs";
 import { retiredHeroes } from "../../src/features/stores/design";
 import { offeredStyles, retiredStyles, storeCategories, storeLocales, storeStyles } from "../../src/features/stores/types";
@@ -64,11 +65,20 @@ test("no look with a first screen cut in two is offered", () => {
   assert.ok(offeredStyles.length >= 20);
 });
 
-test("every look has a picture of a real store page for every category, and side by side they differ", () => {
-  for (const category of storeCategories) {
+test("every offered look has an example of its own, with its photos, words and picture in both languages", () => {
+  const categories = offeredStyles.map((style) => themeExample(style)?.category);
+  assert.equal(new Set(categories).size, offeredStyles.length);
+
+  for (const style of offeredStyles) {
+    const goods = themeExample(style)?.goods ?? [];
+    assert.ok(goods.length >= 4 && new Set(goods).size === goods.length, `${style}: products`);
+    assert.ok(goods.every((good) => inPublic(isExtraGood(good) ? extraPhoto(good) : nichePhoto(good))), `${style}: photos`);
+
     for (const locale of storeLocales) {
-      assert.ok(storeStyles.every((style) => inPublic(lookPicture(category, style, locale))), `${category} ${locale}`);
-      assert.equal(new Set(stylesFor(category).map((style) => lookPicture(category, style, locale))).size, 4, category);
+      const { examples } = messages[locale];
+      assert.ok((examples.names as Texts)[style], `${locale} ${style}: name`);
+      assert.ok(goods.every((good) => examples.goods[good]), `${locale} ${style}: product names`);
+      assert.ok(inPublic(lookPicture(style, locale)), `${locale} ${style}: picture`);
     }
   }
 });

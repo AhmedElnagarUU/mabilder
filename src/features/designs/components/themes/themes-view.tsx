@@ -1,22 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ErrorMessage } from "@/features/shop/components/error-message";
 import { chipClass, quietButton, secondaryButton } from "@/features/shop/components/styles";
-import { useStoreFacts } from "@/features/shop/components/use-store-facts";
-import type { Showcase } from "@/features/products/service";
-import { isSmallCover } from "@/features/stores/best-styles";
+import { useSmallCover } from "@/features/shop/components/use-small-cover";
+import { groupStyles } from "@/features/stores/best-styles";
 import { offeredStyles, type Store, type StoreStyle } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { bestThemes, themeFilters, themeTone, type ThemeFilter } from "../../theme-choice";
-import { ThemeCard, type ThemeAction } from "./theme-card";
+import { themeFilters, themeTone, type ThemeFilter } from "../../theme-choice";
+import { ThemeCard } from "./theme-card";
 import { ThemeInUse } from "./theme-in-use";
 import { ThemePreview } from "./theme-preview";
 import { useApplyTheme, type Applied } from "./use-apply-theme";
 
-type Props = { store: Pick<Store, "style" | "category" | "coverUrl"> & { designName: string | null }; showcase: Showcase };
+type Props = { store: Pick<Store, "style" | "category" | "coverUrl"> & { designName: string | null } };
 
 function AppliedNotice({ applied, busy, onGoBack }: { applied: Applied; busy: boolean; onGoBack: (beforeId: string) => void }) {
   const t = useTranslations("shop.themes");
@@ -49,25 +48,23 @@ function Filters({ value, onChange }: { value: ThemeFilter; onChange: (filter: T
   );
 }
 
-export function ThemesView({ store, showcase }: Props) {
+export function ThemesView({ store }: Props) {
   const t = useTranslations("shop.themes");
   const styles = useTranslations("shop.styles");
   const { busy, failure, applied, use, goBack } = useApplyTheme();
   const news = useRef<HTMLDivElement>(null);
-  const [filter, setFilter] = useState<ThemeFilter>("best");
+  const [filter, setFilter] = useState<ThemeFilter>("all");
   const [previewed, setPreviewed] = useState<StoreStyle | null>(null);
   const [asked, setAsked] = useState<StoreStyle | null>(null);
-  const facts = useStoreFacts(store.coverUrl ?? "", showcase);
-  const best = useMemo(() => (facts ? bestThemes(store.category, facts) : []), [facts, store.category]);
-  // The best ones stay first under every filter.
-  const ordered = [...best.map(({ style }) => style), ...offeredStyles.filter((style) => !best.some((found) => found.style === style))];
-  const isShown = (style: StoreStyle) =>
-    filter === "all" || (filter === "best" ? best.some((found) => found.style === style) : themeTone(style) === filter);
+  const categories = useTranslations("shop.categories");
+  const smallCover = useSmallCover(store.coverUrl);
+  const isShown = (style: StoreStyle) => filter === "all" || themeTone(style) === filter;
+  const { fitting, others } = groupStyles(store.category);
+  const groups = [
+    { title: t("goodFor", { name: categories(store.category) }), hint: "fitting", styles: fitting.filter(isShown) },
+    { title: t("others"), hint: "othersHint", styles: others.filter(isShown) },
+  ] as const;
   const isInUse = (style: StoreStyle) => store.designName === null && store.style === style;
-
-  const act = useCallback((action: ThemeAction, style: StoreStyle) => {
-    (action === "preview" ? setPreviewed : setAsked)(style);
-  }, []);
 
   // What happened is told at the top of the page. A closing dialog gives the focus, and the scroll, back to the button
   // that opened it, so this comes after it.
@@ -111,31 +108,24 @@ export function ThemesView({ store, showcase }: Props) {
           <p className="mt-1 text-[15px] text-muted">{t("chooseHint")}</p>
         </div>
         <Filters value={filter} onChange={setFilter} />
-        {facts && isSmallCover(facts.cover) ? (
+        {smallCover ? (
           <p role="status" className="rounded-xl border border-warn/30 bg-warn-soft p-3 text-[15px] text-warn">{styles("smallCover")}</p>
         ) : null}
-        {facts ? (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
-            {ordered.map((style) => (
-              <ThemeCard
-                key={style}
-                style={style}
-                reason={best.find((found) => found.style === style)?.reason}
-                inUse={isInUse(style)}
-                shown={isShown(style)}
-                onAct={act}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p role="status" className="text-[15px] text-muted">{styles("bestWait")}</p>
-        )}
-        {filter === "best" ? (
-          <button type="button" onClick={() => setFilter("all")} className={`${secondaryButton} w-full`}>
-            {t("showAll", { count: offeredStyles.length })}
-          </button>
-        ) : null}
       </section>
+
+      {groups.map(({ title, hint, styles: shown }) =>
+        shown.length > 0 ? (
+          <section key={title}>
+            <h2 className="text-lg font-medium text-ink">{title}</h2>
+            <p className="mt-1 text-[15px] text-muted">{t(hint, { count: shown.length })}</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+              {shown.map((style) => (
+                <ThemeCard key={style} style={style} inUse={isInUse(style)} onPreview={() => setPreviewed(style)} onUse={() => setAsked(style)} />
+              ))}
+            </ul>
+          </section>
+        ) : null,
+      )}
 
       <Link href="/shop/designs" className={quietButton}>
         {t("earlier")}
@@ -143,7 +133,7 @@ export function ThemesView({ store, showcase }: Props) {
 
       {previewed ? (
         <ThemePreview
-          styles={ordered.filter(isShown)}
+          styles={groups.flatMap((group) => group.styles)}
           style={previewed}
           inUse={isInUse(previewed)}
           onShow={setPreviewed}

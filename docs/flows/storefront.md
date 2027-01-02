@@ -76,8 +76,8 @@ flowchart TD
 
 - What a store sells (`stores/niches.ts`) decides its suited looks, sample photo and ready texts.
 - Ready looks: `stores/ready-designs.ts`. Styles: `storefront/styles/css/`, one file per page part.
-- The look picker shows pictures of real store pages (`stores/look-pictures.ts`, `public/looks/`). After a change to a ready
-  look or its styles, make them again: `scripts/make-look-pictures.ts`.
+- Creating a store and the Themes page show a picture of the example store of each look (`stores/look-pictures.ts`,
+  `public/looks/`). After a change to a ready look, its styles or its example, make them again: `scripts/make-look-pictures.ts`.
 - The four looks offered first differ in first screen and page colour (`tests/pipeline/niches.test.ts`).
-- Niche photos in `public/niches/` come from Unsplash (free licence).
+- Niche photos in `public/niches/` and `public/examples/` come from Unsplash (free licence).
 - A preview is dynamic. It has no pixels, cart or checkout.

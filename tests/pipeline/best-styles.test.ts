@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bestStyles, isSmallCover, type PhotoFacts, type StoreFacts } from "../../src/features/stores/best-styles";
 import { storeCategories } from "../../src/features/stores/niches";
-import { hasPlainBackground } from "../../src/features/stores/plain-background";
 import { readyDesigns } from "../../src/features/stores/ready-designs";
 import { retiredStyles } from "../../src/features/stores/types";
 
@@ -59,19 +58,4 @@ test("every niche gets three different looks that are still offered, and an empt
 
     assert.deepEqual(bestStyles(category, { cover: null, productPhoto: null, productCount: 0 }), []);
   }
-});
-
-function draw(colorAt: (x: number, y: number) => number[]) {
-  const data = Array.from({ length: 64 * 48 }, (_, index) => [...colorAt(index % 64, Math.floor(index / 64)), 255]).flat();
-  return { data, width: 64, height: 48 };
-}
-
-test("a plain background is told from a busy one", () => {
-  const inside = (x: number, y: number) => x > 20 && x < 44 && y > 12 && y < 36;
-
-  assert.equal(hasPlainBackground(draw((x, y) => (inside(x, y) ? [200, 20, 20] : [240, 240, 238]))), true);
-  // Light that falls off to one side.
-  assert.equal(hasPlainBackground(draw((x, y) => (inside(x, y) ? [20, 20, 20] : [250 - x / 2, 250 - x / 2, 250 - x / 2]))), true);
-  assert.equal(hasPlainBackground(draw((x, y) => ((x + y) % 2 ? [40, 30, 20] : [60, 45, 30]))), false);
-  assert.equal(hasPlainBackground(draw((x) => (x < 32 ? [20, 60, 160] : [230, 200, 90]))), false);
 });

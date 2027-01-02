@@ -5,7 +5,7 @@ import { secondaryButton } from "@/features/shop/components/styles";
 import type { Store } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import { useWide } from "../customize/use-wide";
-import { COMPUTER_PICTURE, PHONE_PICTURE, ThemePicture } from "./theme-picture";
+import { COMPUTER_PICTURE, NowPicture, PHONE_PICTURE } from "./now-picture";
 
 export function ThemeInUse({ style, designName }: { style: Store["style"]; designName: string | null }) {
   const t = useTranslations("shop.themes");
@@ -15,7 +15,7 @@ export function ThemeInUse({ style, designName }: { style: Store["style"]; desig
   return (
     <section className="flex items-center gap-5 rounded-panel border border-accent/40 bg-accent/[0.05] p-4 lg:p-6">
       <div className="w-24 shrink-0 lg:w-72">
-        <ThemePicture key={`${wide}`} choice="now" size={wide ? COMPUTER_PICTURE : PHONE_PICTURE} />
+        <NowPicture key={`${wide}`} size={wide ? COMPUTER_PICTURE : PHONE_PICTURE} />
       </div>
       <div className="min-w-0 flex-1 lg:flex lg:items-center lg:justify-between lg:gap-6">
         <div className="min-w-0">

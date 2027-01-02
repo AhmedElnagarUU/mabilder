@@ -42,7 +42,7 @@ test("every theme shows the signed-in seller's own unpublished store, and change
   });
   assert.match(pages[offeredStyles.indexOf("night")], /--s-bg:#0e152c/);
   assert.match(await open("theme.now", owner.cookie), /#123456/);
-  assert.match(await open("theme.night.picture", owner.cookie), /Clothes for every day/);
+  assert.match(await open("theme.now.picture", owner.cookie), /Clothes for every day/);
   assert.deepEqual(await readStore(), earlier);
 });
 
@@ -52,6 +52,18 @@ test("a theme preview opens for nobody else", async () => {
   assert.match(theirs, /Very Secret Other Shop/);
   assert.doesNotMatch(theirs, /Clothes for every day/);
   assert.doesNotMatch(await open("theme.unknown", owner.cookie), /Clothes for every day/);
+});
+
+test("the example of a theme opens for everybody and shows nothing of a seller", async () => {
+  const pages = await Promise.all(offeredStyles.map((style) => open(`theme.${style}.example-en`, owner.cookie)));
+
+  pages.forEach((page, index) => {
+    assert.match(page, /class="[^"]*s-/, offeredStyles[index]);
+    assert.doesNotMatch(page, /Blue Scarf|Clothes for every day|wa\.me|noscript><img/, offeredStyles[index]);
+  });
+  assert.match(pages[offeredStyles.indexOf("pearl")], /Lulu/);
+  assert.match(await open("theme.pearl.example-ar"), /لولو/);
+  assert.match(await open("theme.pearl.example-en/p/example-pinkRing"), /Pink stone ring/);
 });
 
 test("a new product is in the preview at once", async () => {

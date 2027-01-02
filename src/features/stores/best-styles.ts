@@ -34,6 +34,12 @@ const productHeroes: Hero[] = ["product", "alone", "sheet"];
 const calmHeroes: Hero[] = ["card", "editorial", "wordmark"];
 const fullGrids: StoreDesign["grid"][] = ["list", "rows", "tiles", "ruled"];
 
+// The looks for what the store sells, and the rest.
+export function groupStyles(category: StoreCategory): { fitting: StoreStyle[]; others: StoreStyle[] } {
+  const fitting: StoreStyle[] = stylesFor(category);
+  return { fitting, others: offeredStyles.filter((style) => !fitting.includes(style)) };
+}
+
 const longSide = (photo: PhotoFacts) => Math.max(photo.width, photo.height);
 
 export function isSmallCover(cover: StoreFacts["cover"]): boolean {

@@ -30,34 +30,34 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A[Themes page, or the agent tool suggest_looks] --> B[getShowcase: number of products, photo of the first that can be bought]
+  A[The agent tool suggest_looks] --> B[getShowcase: number of products, photo of the first that can be bought]
   B --> C{No product and no main photo?}
   C -->|yes| C1[No suggestion: the looks of the niche]
-  C -->|no, in the browser| D[measurePhoto: size, and hasPlainBackground from a 64 pixel copy]
-  C -->|no, for an agent| E[fetchPhoto: size only. The agent says if it saw a plain background]
-  D --> F[bestStyles: points for the photos, the niche and many products]
-  E --> F
+  C -->|no| E[fetchPhoto: size only. The agent says if it saw a plain background]
+  E --> F[bestStyles: points for the photos, the niche and many products]
   F --> G[3 looks, each with its reason]
   F -->|main photo under 1000 pixels| H[Message: it may look blurry]
-  G --> I[Seller picks one: see The Themes page. An agent: update_store]
+  G --> I[The seller chooses, then update_store]
+  T[Themes page] --> D[useSmallCover: measurePhoto in the browser]
+  D --> H
 ```
 
 - Only a suggestion: nothing changes by itself, and every other look can still be chosen.
-- A photo on another site can be measured but not read, so its background stays unknown and nothing is said about it.
 
 ## The Themes page
 
-Every offered look with the seller's own store in it, on `/shop/settings/themes`.
+All offered looks on one page, `/shop/settings/themes`: first those for what the store sells, then the rest. Each shows an example store of its own (`stores/theme-examples.ts`).
 
 ```mermaid
 flowchart TD
-  A[Store menu: Themes, or My store: Change theme] --> B[ShopThemesPage: store and getShowcase]
+  A[Store menu: Themes, or My store: Change theme] --> B[ShopThemesPage: store]
   B -->|no store| B1[/shop/new/]
-  B --> C[ThemesView: bestThemes first, filters by themeTone]
-  C --> D[ThemePicture: near the screen, three at a time by takeTurn]
-  D --> E[/preview/theme.STYLE.picture: openPreview/]
+  B --> C[ThemesView: groupStyles, filters by themeTone]
+  C --> D[Cards: ready pictures in public/looks]
+  C --> E[In use now: /preview/theme.now.picture]
   C -->|Preview| F[ThemePreview: whole store, computer or phone, next and previous]
-  F --> G[/preview/theme.STYLE: openPreview/]
+  F -->|Example, shown first| X[/preview/theme.STYLE.example-LOCALE: exampleStore, no sign-in and no seller data/]
+  F -->|With my products| G[/preview/theme.STYLE: openPreview/]
   E --> H{Signed in?}
   G --> H
   H -->|no| H1[Not found]
@@ -75,7 +75,8 @@ flowchart TD
 
 - A theme comes with its own colours: the main colour and a design of the seller are replaced, and come back with Go back or from `/shop/designs`.
 - Words, photos, logo, page end, products and prices never change.
-- A picture is the same page made light: 4 products, no footer, and no scripts (`sandbox`). A filter hides cards instead of removing them, so nothing loads twice.
+- Example photos and products never reach the store: a theme that is used takes the seller's own.
+- The picture of the store in use is the same page made light: 4 products, no footer, and no scripts (`sandbox`).
 
 ## From question to preview
 

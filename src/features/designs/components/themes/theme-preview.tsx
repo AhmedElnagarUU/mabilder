@@ -1,14 +1,16 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { chipClass } from "@/features/shop/components/styles";
 import type { StoreStyle } from "@/features/stores/types";
 import { buttonClass } from "@/shared/ui/button";
 import { Icon } from "@/shared/ui/icon";
 import { StoreFrame, type Device } from "../customize/store-frame";
 import { useWide } from "../customize/use-wide";
-import { themePreviewPath } from "../../theme-choice";
+import { themeExamplePath, themePreviewPath } from "../../theme-choice";
+
+const views = ["example", "mine"] as const;
 
 const round = "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-soft outline-none focus-visible:ring-2 focus-visible:ring-accent/40";
 
@@ -31,6 +33,20 @@ function Steps({ styles, style, onShow }: { styles: StoreStyle[]; style: StoreSt
   );
 }
 
+function Views({ value, onChange }: { value: (typeof views)[number]; onChange: (view: (typeof views)[number]) => void }) {
+  const t = useTranslations("shop.themes.view");
+
+  return (
+    <div role="group" aria-label={t("label")} className="flex gap-2">
+      {views.map((view) => (
+        <button key={view} type="button" aria-pressed={value === view} onClick={() => onChange(view)} className={`${chipClass(value === view)} flex-1`}>
+          {t(view)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // The whole store in one theme, over the page. The browser's own dialog keeps the focus inside and closes on Escape.
 export function ThemePreview({
   styles, style, inUse, onShow, onUse, onClose, children,
@@ -50,6 +66,8 @@ export function ThemePreview({
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [device, setDevice] = useState<Device>("computer");
+  const [view, setView] = useState<(typeof views)[number]>("example");
+  const locale = useLocale() === "ar" ? "ar" : "en";
   const wide = useWide();
   const name = names(`${style}.name`);
 
@@ -78,8 +96,11 @@ export function ThemePreview({
           </button>
           <div className="min-w-0 flex-1" aria-live="polite">
             <h2 className="truncate text-base font-medium">{name}</h2>
-            <p className="truncate text-[13px] text-muted lg:hidden">{t("onlyYouShort")}</p>
-            <p className="hidden truncate text-[14px] text-muted lg:block">{t("onlyYou")}</p>
+            <p className="truncate text-[13px] text-muted lg:hidden">{t(view === "example" ? "exampleShort" : "onlyYouShort")}</p>
+            <p className="hidden truncate text-[14px] text-muted lg:block">{t(view === "example" ? "exampleLong" : "onlyYou")}</p>
+          </div>
+          <div className="hidden lg:block">
+            <Views value={view} onChange={setView} />
           </div>
           <div role="group" aria-label={devices("label")} className="hidden gap-2 lg:flex">
             {(["computer", "phone"] as const).map((option) => (
@@ -100,8 +121,15 @@ export function ThemePreview({
             </button>
           )}
         </header>
+        <div className="border-b border-line bg-surface px-3 py-2 lg:hidden">
+          <Views value={view} onChange={setView} />
+        </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
-          <StoreFrame key={style} frame={frame} path={themePreviewPath(style)} device={device} wide={wide} />
+          <StoreFrame
+            key={`${style} ${view}`}
+            frame={frame}
+            path={view === "example" ? themeExamplePath(style, locale) : themePreviewPath(style)}
+            device={device} wide={wide} />
         </div>
         <div className="flex items-center justify-between border-t border-line bg-surface px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden">
           <Steps styles={styles} style={style} onShow={onShow} />

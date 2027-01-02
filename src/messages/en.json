@@ -626,7 +626,6 @@
     },
     "styles": {
       "label": "Store look",
-      "more": "Show all looks",
       "atelier": {
         "name": "Atelier",
         "description": "White and quiet, with tall photos."
@@ -747,17 +746,9 @@
         "name": "Workshop",
         "description": "Yellow and white, like a page of a tools book."
       },
-      "example": "The pictures show example products. Your store shows your own.",
-      "bestWait": "Looking at your photos…",
+      "example": "Every look has its own example photos. Your store shows your own photos and products.",
       "smallCover": "Your main photo is small, so it may look blurry. Use one that is at least 1000 pixels on its long side.",
-      "reasons": {
-        "photo": "Shows your main photo big",
-        "plainPhoto": "Your photo melts into the page",
-        "smallPhoto": "Does not stretch your small photo",
-        "samplePhoto": "Comes with a ready photo until you add yours",
-        "product": "One product, big and clear",
-        "products": "Your products come first"
-      }
+      "exampleOf": "Example: {name}"
     },
     "create": {
       "title": "Create your store",
@@ -1019,16 +1010,14 @@
       "customize": "Customize",
       "earlier": "Designs and earlier looks",
       "choose": "Choose a theme",
-      "chooseHint": "Every picture shows your store, with your products and words.",
+      "chooseHint": "Every theme has its own example photos. When you use one, it takes your photos and products.",
       "filters": {
         "label": "Show",
-        "best": "Best for you",
         "all": "All {count}",
         "light": "Light",
         "dark": "Dark",
         "colourful": "Colourful"
       },
-      "showAll": "Show all {count} themes",
       "preview": "Preview",
       "previewOf": "Preview {name}",
       "use": "Use",
@@ -1046,7 +1035,18 @@
       "cancel": "Cancel",
       "done": "Your store now uses {name}.",
       "goBack": "Go back",
-      "wentBack": "Done. Your store has its earlier look again."
+      "wentBack": "Done. Your store has its earlier look again.",
+      "goodFor": "Good for {name}",
+      "others": "All other themes",
+      "fitting": "{count, plural, one {# theme that fits your store} other {# themes that fit your store}}",
+      "othersHint": "{count, plural, one {# theme. You can use any of them.} other {# themes. You can use any of them.}}",
+      "view": {
+        "label": "What to show",
+        "example": "Example",
+        "mine": "With my products"
+      },
+      "exampleShort": "Example store",
+      "exampleLong": "An example store. Your store takes your own photos and products."
     },
     "categoryGroups": {
       "wear": "Wear",
@@ -2435,6 +2435,96 @@
     "notFound": {
       "title": "This offer is not available",
       "text": "The link may be wrong, or the offer has ended."
+    }
+  },
+  "examples": {
+    "names": {
+      "atelier": "Maison",
+      "studio": "Khatwa",
+      "noir": "Saa",
+      "pearl": "Lulu",
+      "glow": "Nada",
+      "blush": "Rose",
+      "nordic": "Beit",
+      "market": "Souq",
+      "roast": "Bunn",
+      "pulse": "Torque",
+      "pop": "Laaba",
+      "circuit": "Volt",
+      "hearth": "Yadawy",
+      "solo": "Shoof",
+      "shelf": "Zay",
+      "window": "Afya",
+      "gallery": "Lawha",
+      "fresh": "Nadeef",
+      "festive": "Zaffa",
+      "night": "Sakina",
+      "poster": "Respawn",
+      "trail": "Rahhal",
+      "workshop": "Edda"
+    },
+    "groups": {
+      "bracelets": "Bracelets",
+      "earrings": "Earrings",
+      "rings": "Rings",
+      "sunglasses": "Sunglasses",
+      "frames": "Frames",
+      "powerTools": "Power tools",
+      "sound": "Sound"
+    },
+    "goods": {
+      "goldBracelet": "Gold chain bracelet",
+      "roseBracelet": "Rose bracelet",
+      "blueEarrings": "Blue stone earrings",
+      "pinkRing": "Pink stone ring",
+      "blackSunglasses": "Classic black sunglasses",
+      "roundGlasses": "Round gold glasses",
+      "drill": "Cordless drill",
+      "headphones": "Studio headphones",
+      "fashion": "Cotton blouse",
+      "modest": "Knitted cardigan",
+      "menswear": "White shirt",
+      "streetwear": "Plain T-shirt",
+      "kidswear": "Kids’ T-shirt",
+      "shoes": "Green suede shoes",
+      "bags": "Woven leather bag",
+      "jewelry": "Gold twist earrings",
+      "watches": "Leather strap watch",
+      "eyewear": "Rose sunglasses",
+      "uniforms": "School T-shirts",
+      "beauty": "Face cream",
+      "makeup": "Makeup brush set",
+      "perfume": "Amber perfume",
+      "hair": "Hair oil",
+      "wellness": "Daily vitamins",
+      "home": "Wall clock",
+      "furniture": "Green sofa",
+      "kitchen": "Red cooking pot",
+      "bedding": "Striped cushion",
+      "candles": "Glass candle",
+      "plants": "Green plant in a pot",
+      "art": "Framed print",
+      "cleaning": "Cleaning spray",
+      "grocery": "Vegetable box",
+      "natural": "Pure honey",
+      "sweets": "Chocolate box",
+      "cakes": "Raspberry cake",
+      "coffee": "Ground coffee",
+      "electronics": "Wireless headphones",
+      "phones": "Leather phone case",
+      "toys": "Wooden train",
+      "baby": "Soft bear",
+      "sports": "Weight plates",
+      "flowers": "Pink bouquet",
+      "books": "Story collection",
+      "stationery": "Craft kit",
+      "handmade": "Clay pot",
+      "gifts": "Gift box",
+      "party": "Table flowers",
+      "gaming": "Purple controller",
+      "travel": "Two-person tent",
+      "tools": "Hammer and nails set",
+      "cars": "Steering wheel cover"
     }
   }
 }

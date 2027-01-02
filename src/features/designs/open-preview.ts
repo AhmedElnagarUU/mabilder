@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { cache } from "react";
 import { getSession } from "@/features/auth/session";
+import { exampleStore } from "./example-store";
 import { livePreviewToken } from "./preview-message";
 import { getPreview, type StorePreview } from "./service";
 import { readThemeToken, type ThemeChoice } from "./theme-choice";
@@ -35,7 +36,9 @@ export const openPreview = cache(async (token: string): Promise<OpenedPreview | 
   const theme = readThemeToken(token);
 
   if (theme) {
-    return openTheme(theme.choice, theme.picture);
+    // An example holds nothing of any seller, so it asks for no sign-in.
+    const example = theme.show === "example" ? await exampleStore(theme.choice, theme.locale) : null;
+    return example ? { ...example, kind: "theme" } : openTheme(theme.choice, theme.show === "picture");
   }
 
   const preview = await getPreview(token);
