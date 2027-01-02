@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requirePageUser } from "@/features/auth/session";
-import { getOwnerProduct, getOwnerProducts } from "@/features/products/service";
+import { getOwnerCategories } from "@/features/categories/service";
+import { getOwnerProduct } from "@/features/products/service";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ProductForm } from "@/features/shop/components/product-form";
 import { ShopPage } from "@/features/shop/components/shop-page";
 import { tryLoad } from "@/features/shop/load";
-import { usedCategories } from "@/features/shop/used-categories";
 import { redirect } from "@/shared/i18n/navigation";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop/products/[productId]">): Promise<Metadata> {
@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 export const unstable_dynamicStaleTime = 60;
 
 async function loadProduct(ownerId: string, productId: string) {
-  const [owned, product] = await Promise.all([getOwnerProducts(ownerId), getOwnerProduct(ownerId, productId)]);
+  const [owned, product] = await Promise.all([getOwnerCategories(ownerId), getOwnerProduct(ownerId, productId)]);
   return { owned, product };
 }
 
@@ -52,7 +52,7 @@ export default async function EditProductPage({ params }: PageProps<"/[locale]/s
           key={product.id}
           product={product}
           currency={owned.store.currency}
-          categories={usedCategories(owned.products)}
+          categories={owned.categories.map(({ name }) => name)}
         />
       ) : (
         <LoadFailed />

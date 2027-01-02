@@ -12,14 +12,15 @@ import { DeleteProductDialog } from "./delete-product-dialog";
 import { ErrorMessage } from "./error-message";
 import { FormField } from "./form-field";
 import { NumberInput } from "./number-input";
+import { ProductCategory } from "./product-category";
 import { ProductPhotos } from "./product-photos";
 import { ProductSearchFields } from "./product-search-fields";
 import { SaveBar } from "./save-bar";
 import { SizePicker } from "./size-picker";
-import { chipClass, primaryButton, shopInput } from "./styles";
+import { primaryButton, shopInput } from "./styles";
 import { Toggle } from "./toggle";
 
-const detailFields = ["oldPrice", "sizes", "category", "description", "active"];
+const detailFields = ["oldPrice", "sizes", "description", "active"];
 
 export function ProductForm({
   product,
@@ -117,6 +118,8 @@ export function ProductForm({
         />
       </FormField>
 
+      <ProductCategory value={draft.category} categories={categories} error={fieldError("category")} onChange={(category) => set("category", category)} />
+
       <div className="grid grid-cols-2 gap-3">
         <FormField label={t("price", { currency: common(`currencies.${currency}`) })} error={fieldError("price")}>
           <input
@@ -165,32 +168,6 @@ export function ProductForm({
             </FormField>
             <FormField group label={t("sizes")} error={fieldError("sizes")}>
               <SizePicker sizes={draft.sizes} onChange={(sizes) => set("sizes", sizes)} />
-            </FormField>
-            <FormField group label={t("category")} error={fieldError("category")}>
-              <input
-                className={shopInput}
-                dir="auto"
-                maxLength={40}
-                value={draft.category}
-                aria-label={t("category")}
-                placeholder={t("categoryPlaceholder")}
-                onChange={(event) => set("category", event.target.value)}
-              />
-              {categories.length > 0 ? (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      type="button"
-                      aria-pressed={draft.category === category}
-                      onClick={() => set("category", category)}
-                      className={chipClass(draft.category === category)}
-                    >
-                      <bdi>{category}</bdi>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
             </FormField>
             <FormField label={t("description")} error={fieldError("description")}>
               <textarea

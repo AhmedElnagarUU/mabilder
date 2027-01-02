@@ -1,16 +1,17 @@
 // What the store pages show, read through the cache. A store or product save clears the tag.
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { withCategories } from "../categories/service";
 import { listPublicProducts } from "../products/service";
 import type { PublicProduct } from "../products/types";
 import { storeTag } from "../stores/cache";
 import { getClosedStoreLocale, getPublishedStore } from "../stores/service";
-import { slugSchema, type PublicStore, type Store, type StoreLocale } from "../stores/types";
+import { slugSchema, type PublicCategory, type PublicStore, type Store, type StoreLocale } from "../stores/types";
 
 export type Storefront = { store: PublicStore; products: PublicProduct[] };
 
 // An allow list, so a new private field never reaches customers by accident.
-export function toPublicStore(store: Store): PublicStore {
+function toPublicStore(store: Store, categories: PublicCategory[]): PublicStore {
   return {
     id: store.id,
     slug: store.slug,
@@ -32,7 +33,12 @@ export function toPublicStore(store: Store): PublicStore {
     design: store.design,
     logo: store.logo,
     ending: store.ending,
+    categories,
   };
+}
+
+async function readGoods(storeId: string) {
+  return withCategories(storeId, await listPublicProducts(storeId));
 }
 
 async function readStorefront(slug: string): Promise<Storefront | null> {
@@ -42,7 +48,18 @@ async function readStorefront(slug: string): Promise<Storefront | null> {
     return null;
   }
 
-  return { store: toPublicStore(store), products: await listPublicProducts(store.id) };
+  const { categories, products } = await readGoods(store.id);
+  return { store: toPublicStore(store, categories), products };
+}
+
+// For the signed-in seller's own views of their store, published or not.
+export async function loadOwnStorefront(store: Store): Promise<Storefront> {
+  const { categories, products } = await unstable_cache(() => readGoods(store.id), ["store-goods", "v1", store.id], {
+    tags: [storeTag(store.slug)],
+    revalidate: 300,
+  })();
+
+  return { store: toPublicStore(store, categories), products };
 }
 
 function isSlug(slug: string): boolean {
@@ -61,21 +78,13 @@ export async function loadClosedStoreLocale(slug: string): Promise<StoreLocale |
   })();
 }
 
-// For the signed-in seller's own views of their store, published or not.
-export function loadStoreProducts({ id, slug }: Pick<Store, "id" | "slug">): Promise<PublicProduct[]> {
-  return unstable_cache(() => listPublicProducts(id), ["store-products", "v1", id], {
-    tags: [storeTag(slug)],
-    revalidate: 300,
-  })();
-}
-
 export const loadStorefront = cache(async (slug: string): Promise<Storefront | null> => {
   if (!isSlug(slug)) {
     return null;
   }
 
-  // Raise the number, and the one in loadStoreProducts, when PublicStore or PublicProduct changes: pages would read data saved in the old shape.
-  return unstable_cache(() => readStorefront(slug), ["storefront", "v9", slug], {
+  // Raise the number, and the one in loadOwnStorefront, when PublicStore or PublicProduct changes: pages would read data saved in the old shape.
+  return unstable_cache(() => readStorefront(slug), ["storefront", "v10", slug], {
     tags: [storeTag(slug)],
     revalidate: 300,
   })();

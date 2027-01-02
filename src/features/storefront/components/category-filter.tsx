@@ -1,39 +1,24 @@
 "use client";
 
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 
 export type FilterItem = { id: string; category: string; card: ReactNode };
 
 // The cards are rendered on the server; this only chooses which of them are shown.
 export function CategoryFilter({
   items,
+  categories,
   allLabel,
   groupLabel,
   gridClass,
 }: {
   items: FilterItem[];
+  categories: string[];
   allLabel: string;
   groupLabel: string;
   gridClass: string;
 }) {
   const [selected, setSelected] = useState("");
-  const categories = [...new Set(items.map((item) => item.category).filter(Boolean))];
-  const names = JSON.stringify(categories);
-
-  // A link to "#cat-2" elsewhere on the page shows that category.
-  useEffect(() => {
-    const follow = () => {
-      const index = /^#cat-(\d+)$/.exec(window.location.hash)?.[1];
-
-      if (index !== undefined) {
-        setSelected((JSON.parse(names) as string[])[Number(index)] ?? "");
-      }
-    };
-
-    follow();
-    window.addEventListener("hashchange", follow);
-    return () => window.removeEventListener("hashchange", follow);
-  }, [names]);
   const active = categories.includes(selected) ? selected : "";
   const shown = active ? items.filter((item) => item.category === active) : items;
 

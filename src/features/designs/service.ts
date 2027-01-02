@@ -7,7 +7,7 @@ import {
   getOwnerStore, getStoreById, invalidFromZod, listOtherDesignChoices, setStoreDesign, type InvalidResult,
 } from "../stores/service";
 import type { PublicStore, Store } from "../stores/types";
-import { toPublicStore } from "../storefront/data";
+import { loadOwnStorefront } from "../storefront/data";
 import { checkDesign } from "./checks";
 import { buildGuide } from "./guide";
 import { guideCode } from "./guide-code";
@@ -288,5 +288,6 @@ export async function getPreview(token: string): Promise<StorePreview | null> {
     return null;
   }
 
-  return { store: overlayDraft(toPublicStore(store), draft), products: await listPublicProducts(store.id) };
+  const shown = await loadOwnStorefront(store);
+  return { store: overlayDraft(shown.store, draft), products: shown.products };
 }

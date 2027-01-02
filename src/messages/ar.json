@@ -504,7 +504,8 @@
       "pixels": "البكسل",
       "features": "المزايا",
       "customize": "التخصيص",
-      "shipping": "الشحن"
+      "shipping": "الشحن",
+      "categories": "الأقسام"
     },
     "overview": {
       "customizeTitle": "خصّص متجرك",
@@ -545,7 +546,10 @@
       "goToPlan": "شاهد الاشتراك",
       "draft_not_found": "لم يعد هذا التصميم موجودًا.",
       "design_rejected": "لم يعد هذا التصميم يناسب منتجاتك أو صورك. عدّله ثم حاول مرة أخرى.",
-      "store_closed": "أغلقت BOCHKE متجرك. راسلنا إن كان لديك سؤال."
+      "store_closed": "أغلقت BOCHKE متجرك. راسلنا إن كان لديك سؤال.",
+      "category_not_found": "لم يعد هذا القسم موجودًا، أو تغيّرت القائمة. افتح الصفحة من جديد.",
+      "category_exists": "لديك قسم بهذا الاسم بالفعل.",
+      "category_limit": "وصلت إلى أكبر عدد من الأقسام."
     },
     "fieldErrors": {
       "name": "اكتب الاسم (حرفين على الأقل لاسم المتجر).",
@@ -815,7 +819,10 @@
       "addFirst": "أضف منتج",
       "hidden": "مخفي",
       "soldOut": "نفدت الكمية",
-      "stock": "المتاح: {count}"
+      "stock": "المتاح: {count}",
+      "all": "الكل",
+      "show": "عرض",
+      "noCategory": "بلا قسم"
     },
     "form": {
       "titleNew": "أضف منتج",
@@ -830,7 +837,6 @@
       "sizes": "المقاسات",
       "otherSize": "مقاس آخر",
       "addSize": "أضف",
-      "category": "القسم",
       "categoryPlaceholder": "مثال: فساتين",
       "description": "الوصف",
       "visible": "اعرضه في المتجر",
@@ -846,7 +852,10 @@
       "seoTitle": "العنوان في نتائج البحث",
       "seoTitleHint": "{count} من {max} حرفًا. إذا تركته فارغًا نستخدم اسم المنتج.",
       "seoDescription": "الوصف في نتائج البحث",
-      "seoDescriptionHint": "{count} من {max} حرفًا. إذا تركته فارغًا نستخدم وصف المنتج."
+      "seoDescriptionHint": "{count} من {max} حرفًا. إذا تركته فارغًا نستخدم وصف المنتج.",
+      "category": "القسم",
+      "newCategory": "قسم جديد",
+      "newCategoryHint": "يمكنك إضافة صورة ووصف لاحقًا."
     },
     "photos": {
       "linkPlaceholder": "أو الصق رابط صورة",
@@ -1734,6 +1743,50 @@
       "changeAndSee": "غيّر وشاهد ثيمات «{to}»",
       "changeOnly": "غيّر فقط",
       "back": "يمكنك الرجوع في أي وقت."
+    },
+    "categoriesPage": {
+      "subtitle": "مجموعات من المنتجات. لكل قسم صفحة في متجرك وفي Google.",
+      "add": "إضافة قسم",
+      "edit": "تعديل القسم",
+      "empty": "رتّب منتجاتك في مجموعات، مثل حقائب وأحذية، ليجدها العملاء أسرع.",
+      "count": "{count, plural, =0 {بلا منتجات} one {منتج واحد} two {منتجان} few {# منتجات} other {# منتجًا}}",
+      "noProducts": "بلا منتجات بعد، لذلك لا يراه العملاء",
+      "hidden": "مخفي",
+      "addDescription": "أضف وصفًا",
+      "changeOrder": "تغيير الترتيب",
+      "orderHint": "يرى العملاء الأقسام بهذا الترتيب.",
+      "moveUp": "نقل {name} لأعلى",
+      "moveDown": "نقل {name} لأسفل",
+      "saveOrder": "حفظ الترتيب",
+      "photo": "الصورة",
+      "photoHint": "حتى تضيف صورة، يرى العملاء صورة أحدث منتج فيه.",
+      "removePhoto": "إزالة الصورة",
+      "name": "الاسم",
+      "namePlaceholder": "مثال: حقائب",
+      "description": "الوصف",
+      "descriptionHint": "يقرؤه العملاء في صفحة القسم، ويساعد Google أيضًا.",
+      "visible": "إظهار في متجري",
+      "visibleHint": "عند الإيقاف تبقى منتجاته في كل المنتجات.",
+      "seoTitle": "العنوان في Google (اختياري)",
+      "seoTitleHint": "{count} من {max} حرفًا. إذا تُرك فارغًا نستخدم الاسم.",
+      "seoDescription": "النص في Google (اختياري)",
+      "seoDescriptionHint": "{count} من {max} حرفًا. إذا تُرك فارغًا نستخدم الوصف.",
+      "googleShows": "كيف يظهر في Google",
+      "chooseProducts": "اختر المنتجات",
+      "closeProducts": "إغلاق القائمة",
+      "searchProducts": "ابحث في منتجاتك",
+      "nowIn": "الآن في {name}",
+      "noneFound": "لا يوجد منتج بهذا الاسم.",
+      "delete": "حذف القسم",
+      "deleteTitle": "حذف {name}؟",
+      "deleteBody": "تبقى منتجاته في متجرك بلا قسم. لا يمكن التراجع عن ذلك.",
+      "errors": {
+        "name": "اكتب اسمًا (40 حرفًا كحد أقصى).",
+        "photoUrl": "استخدم رابط صورة صحيحًا.",
+        "description": "الوصف طويل جدًا.",
+        "seoTitle": "استخدم 70 حرفًا كحد أقصى.",
+        "seoDescription": "استخدم 170 حرفًا كحد أقصى."
+      }
     }
   },
   "storefront": {
@@ -1742,7 +1795,9 @@
       "whatsapp": "راسلنا على واتساب",
       "menu": "القائمة",
       "close": "إغلاق القائمة",
-      "all": "كل المنتجات"
+      "all": "كل المنتجات",
+      "home": "الرئيسية",
+      "path": "مكانك في المتجر"
     },
     "fallback": {
       "fashion": {
@@ -1959,7 +2014,6 @@
       "added": "أُضيف إلى سلتك",
       "viewCart": "عرض السلة",
       "cartFull": "سلتك ممتلئة. أتمم هذا الطلب أولًا.",
-      "back": "كل المنتجات",
       "gallery": "صور المنتج",
       "photo": "{name}، صورة {number} من {total}",
       "description": "التفاصيل",
@@ -2051,7 +2105,8 @@
     },
     "meta": {
       "description": "تسوّق من {name} أونلاين. الدفع عند الاستلام.",
-      "cartTitle": "السلة · {name}"
+      "cartTitle": "السلة · {name}",
+      "category": "{category} من {name}. الدفع عند الاستلام."
     },
     "hero": {
       "view": "عرض المنتج"

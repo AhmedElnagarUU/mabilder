@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 export type IconName =
   | "spark"
   | "puzzle"
+  | "folder"
   | "arrow"
   | "arrow-up"
   | "phone"
@@ -59,6 +60,7 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   puzzle: <path d="M9 5.5a2 2 0 0 1 4 0V7h4.5v4.5H19a2 2 0 0 1 0 4h-1.5V20H5v-4.5h1.5a2 2 0 0 0 0-4H5V7h4Z" />,
+  folder: <path d="M3.5 7.5v10a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6.2l-2-2.5H5.5a2 2 0 0 0-2 2v1Z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   "arrow-up": <path d="M7 17 17 7M8 7h9v9" />,
   phone: (

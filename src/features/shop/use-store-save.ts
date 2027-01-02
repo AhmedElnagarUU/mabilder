@@ -1,37 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import type { Store, UpdateStoreInput } from "@/features/stores/types";
-import { useRouter } from "@/shared/i18n/navigation";
-import { sendRequest, type ErrorCode } from "./request";
+import { useSave } from "./use-save";
 
-// Saves one part of the store and keeps what the save bar shows about it.
+// Saves one part of the store.
 export function useStoreSave() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<ErrorCode | null>(null);
-
-  function fail(code: ErrorCode): void {
-    setDone(false);
-    setError(code);
-  }
+  const { send, ...state } = useSave();
 
   async function save(changes: UpdateStoreInput): Promise<Store | null> {
-    setError(null);
-    setBusy(true);
-    const result = await sendRequest<{ store: Store }>("/api/store", "PATCH", changes);
-    setBusy(false);
-
-    if (!result.ok) {
-      fail(result.code);
-      return null;
-    }
-
-    setDone(true);
-    router.refresh();
-    return result.data.store;
+    const saved = await send<{ store: Store }>("/api/store", "PATCH", changes);
+    return saved && saved.store;
   }
 
-  return { busy, done, error, fail, save, edited: () => setDone(false) };
+  return { ...state, save };
 }

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAccess } from "../billing/require-access";
 import { getOwnerStore, invalidFromZod, setStoreDesign } from "../stores/service";
 import { offeredStyles, type Store } from "../stores/types";
-import { loadStoreProducts, toPublicStore } from "../storefront/data";
+import { loadOwnStorefront } from "../storefront/data";
 import { lookKey, lookOfStore } from "./look";
 import { overlayDraft } from "./overlay";
 import { keepCurrentLook, type DesignResult, type StorePreview } from "./service";
@@ -26,11 +26,11 @@ export async function previewTheme(ownerId: string, choice: ThemeChoice): Promis
     return null;
   }
 
-  const shown = toPublicStore(store);
+  const { store: shown, products } = await loadOwnStorefront(store);
 
   return {
     store: choice === "now" ? shown : overlayDraft(shown, themeContent(store, choice)),
-    products: await loadStoreProducts(store),
+    products,
   };
 }
 

@@ -4,7 +4,7 @@ import { readPixelId, readVerification } from "../../src/features/shop/pixel-id"
 import { readSeoDraft, toSeoDraft } from "../../src/features/shop/seo-draft";
 import { platformCalls } from "../../src/features/storefront/pixels/events";
 import { pixelSnippets } from "../../src/features/storefront/pixels/snippets";
-import { productJsonLd, storeJsonLd, toJsonLdText } from "../../src/features/storefront/seo/json-ld";
+import { categoryJsonLd, productJsonLd, storeJsonLd, toJsonLdText } from "../../src/features/storefront/seo/json-ld";
 import { sitemapXml, storeRobotsText, storeSitemapUrls } from "../../src/features/storefront/seo/sitemap";
 import { emptySeo, noPixels, pixelsSchema, seoSchema } from "../../src/features/stores/marketing";
 import type { PublicProduct } from "../../src/features/products/types";
@@ -15,7 +15,8 @@ const uuid = "12ab34cd-12ab-34cd-56ef-1234567890ab";
 
 const store = {
   id: "s1", slug: "nile", name: hostile, locale: "en", currency: "KWD", tagline: "", coverUrl: null, seo: emptySeo,
-} as PublicStore;
+  categories: [{ name: "شنط", slug: "شنط", photoUrl: "https://a.example/b.jpg", description: hostile, seoTitle: "", seoDescription: "" }],
+} as unknown as PublicStore;
 
 const product = {
   id: "p1", name: hostile, description: "Linen", price: 12_500, photos: ["https://example.com/a.jpg"],
@@ -65,7 +66,7 @@ test("snippets are built only for valid ids", () => {
 });
 
 test("structured data cannot close its script and never claims ratings", () => {
-  const text = [...storeJsonLd(store), ...productJsonLd(store, product)].map(toJsonLdText).join("");
+  const text = [...storeJsonLd(store), ...productJsonLd(store, product), ...categoryJsonLd(store, store.categories[0])].map(toJsonLdText).join("");
   assert.ok(!text.includes("<"));
   assert.ok(!/rating|review/i.test(text));
 
@@ -76,8 +77,17 @@ test("structured data cannot close its script and never claims ratings", () => {
   assert.equal(JSON.parse(toJsonLdText(data)).name, hostile);
 });
 
+test("the path of a product goes through its category", () => {
+  const path = (category: string) =>
+    (productJsonLd(store, { ...product, category })[1] as { itemListElement: { name: string; item: string }[] }).itemListElement;
+
+  assert.deepEqual(path("").map(({ name }) => name), [store.name, product.name]);
+  assert.deepEqual(path("شنط").map(({ name }) => name), [store.name, "شنط", product.name]);
+  assert.match(path("شنط")[1].item, /\/c\/%D8%B4%D9%86%D8%B7$/);
+});
+
 test("sitemap addresses are escaped and robots names the store's sitemap", () => {
-  const xml = sitemapXml(storeSitemapUrls("https://a.example/?x=1&y=<2>", ["p1"]));
+  const xml = sitemapXml(storeSitemapUrls("https://a.example/?x=1&y=<2>", ["/p/p1"]));
   assert.ok(xml.includes("<loc>https://a.example/?x=1&amp;y=&lt;2&gt;</loc>"));
   assert.ok(xml.includes("/p/p1</loc>"));
   assert.match(storeRobotsText("https://a.example"), /Sitemap: https:\/\/a\.example\/sitemap\.xml/);

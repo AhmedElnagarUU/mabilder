@@ -3,7 +3,6 @@ import type { PublicProduct } from "../../products/types";
 import type { StoreDesign } from "../../stores/design";
 import type { PublicStore } from "../../stores/types";
 import { whatsappUrl } from "../links";
-import { categoriesOf } from "../categories";
 import { designOf } from "../look";
 import { cardSizes } from "../photo-sizes";
 import { CategoryFilter } from "./category-filter";
@@ -28,7 +27,6 @@ export function Catalog({
 
   return (
     <section id="products" aria-labelledby="products-title" className={`${width} s-section`}>
-      {categoriesOf(products).map((category, index) => <span key={category} id={`cat-${index}`} className="s-anchor" />)}
       <h2 id="products-title" className="s-section-title">
         {title ?? t("title")}
         {grid === "ruled" && products.length > 0 ? <span className="s-section-count">{t("count", { count: products.length })}</span> : null}
@@ -45,6 +43,7 @@ export function Catalog({
         <CategoryFilter
           allLabel={t("all")}
           groupLabel={t("categories")}
+          categories={store.categories.map(({ name }) => name)}
           gridClass={`s-grid s-grid-${grid}`}
           items={products.map((product, index) => ({
             id: product.id,

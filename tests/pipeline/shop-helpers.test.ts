@@ -11,7 +11,7 @@ import { toErrorCode, toFieldNames } from "../../src/features/shop/request";
 import { hasWords } from "../../src/features/shop/find-words";
 import { readSettingsDraft, toSettingsDraft } from "../../src/features/shop/settings-draft";
 import { countByStatus, filterOrders } from "../../src/features/shop/status-counts";
-import { usedCategories } from "../../src/features/shop/used-categories";
+import { productGroups } from "../../src/features/shop/category-filter";
 import type { Store } from "../../src/features/stores/types";
 import { emptySeo, noPixels } from "../../src/features/stores/marketing";
 
@@ -93,8 +93,12 @@ test("API errors are reduced to known codes and field names", () => {
   assert.deepEqual(toFieldNames([{ path: "photos.0" }, { path: "name" }]), ["photos", "name"]);
 });
 
-test("used categories are listed once", () => {
-  assert.deepEqual(usedCategories([{ category: "a" }, { category: "" }, { category: "a" }]), ["a"]);
+test("the product groups follow the order of the categories, and leave out the empty ones", () => {
+  const named = ["a", "", "b", "a"].map((category) => ({ category }));
+  assert.deepEqual(productGroups(named, ["b", "a", "empty"]), [
+    { category: "b", count: 1 }, { category: "a", count: 2 }, { category: "", count: 1 },
+  ]);
+  assert.deepEqual(productGroups([{ category: "" }], ["a"]), []);
 });
 
 test("a product is deleted only after the word is typed", () => {

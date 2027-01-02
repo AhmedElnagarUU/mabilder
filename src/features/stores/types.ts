@@ -125,5 +125,18 @@ export type Store = {
   createdAt: string;
 };
 
+// A group of products with a page of its own, /c/<slug>.
+export type PublicCategory = {
+  name: string;
+  slug: string;
+  photoUrl: string;
+  description: string;
+  seoTitle: string;
+  seoDescription: string;
+};
+
 // What customers may see. Never add ownerId here.
-export type PublicStore = Omit<Store, "ownerId" | "createdAt" | "published" | "closedReason">;
+export type PublicStore = Omit<Store, "ownerId" | "createdAt" | "published" | "closedReason"> & {
+  // In the seller's order. Only those with products to show.
+  categories: PublicCategory[];
+};

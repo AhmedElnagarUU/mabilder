@@ -7,6 +7,7 @@ const crumbs = {
   "/shop/orders": "shop.nav.orders",
   "/shop/products": "shop.nav.products",
   "/shop/products/new": "shop.nav.addProduct",
+  "/shop/categories": "shop.nav.categories",
   "/shop/pages": "shop.pages.title",
   "/shop/agents": "agents.links.menu",
   "/shop/designs": "shop.designs.pageTitle",

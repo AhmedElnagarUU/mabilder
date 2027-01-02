@@ -2,7 +2,8 @@
 import type { PublicProduct } from "../../products/types";
 import { moneyToInput } from "../../stores/money";
 import { storeUrl } from "../../stores/store-url";
-import type { PublicStore } from "../../stores/types";
+import type { PublicCategory, PublicStore } from "../../stores/types";
+import { categoryPath } from "../links";
 
 const context = "https://schema.org";
 
@@ -29,9 +30,24 @@ export function storeJsonLd(store: PublicStore): object[] {
   ];
 }
 
+// The same path as the one written at the top of the page.
+function pathJsonLd(store: PublicStore, pages: { name: string; path: string }[]): object {
+  return {
+    "@context": context,
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: store.name, path: "" }, ...pages].map(({ name, path }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: `${storeUrl(store.slug)}${path}`,
+    })),
+  };
+}
+
 export function productJsonLd(store: PublicStore, product: PublicProduct): object[] {
   const url = `${storeUrl(store.slug)}/p/${product.id}`;
   const description = product.seoDescription || product.description;
+  const category = store.categories.find(({ name }) => name === product.category);
 
   return [
     {
@@ -48,13 +64,22 @@ export function productJsonLd(store: PublicStore, product: PublicProduct): objec
         availability: `${context}/${product.soldOut ? "OutOfStock" : "InStock"}`,
       },
     },
+    pathJsonLd(store, [...(category ? [{ name: category.name, path: categoryPath(category.slug) }] : []), { name: product.name, path: `/p/${product.id}` }]),
+  ];
+}
+
+export function categoryJsonLd(store: PublicStore, category: PublicCategory): object[] {
+  const path = categoryPath(category.slug);
+
+  return [
     {
       "@context": context,
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: store.name, item: storeUrl(store.slug) },
-        { "@type": "ListItem", position: 2, name: product.name, item: url },
-      ],
+      "@type": "CollectionPage",
+      name: category.name,
+      url: `${storeUrl(store.slug)}${path}`,
+      ...(category.description && { description: category.description }),
+      inLanguage: store.locale,
     },
+    pathJsonLd(store, [{ name: category.name, path }]),
   ];
 }

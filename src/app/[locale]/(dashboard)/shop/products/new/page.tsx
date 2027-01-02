@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requirePageUser } from "@/features/auth/session";
-import { getOwnerProducts } from "@/features/products/service";
+import { getOwnerCategories } from "@/features/categories/service";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ProductForm } from "@/features/shop/components/product-form";
 import { ShopPage } from "@/features/shop/components/shop-page";
 import { tryLoad } from "@/features/shop/load";
-import { usedCategories } from "@/features/shop/used-categories";
 import { redirect } from "@/shared/i18n/navigation";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/shop/products/new">): Promise<Metadata> {
@@ -26,7 +25,7 @@ export default async function NewProductPage({ params }: PageProps<"/[locale]/sh
 
   const user = await requirePageUser(locale, "/shop/products/new");
   const t = await getTranslations("shop.form");
-  const loaded = await tryLoad(() => getOwnerProducts(user.id));
+  const loaded = await tryLoad(() => getOwnerCategories(user.id));
 
   if (loaded && !loaded.data) {
     return redirect({ href: "/shop/new", locale });
@@ -38,7 +37,7 @@ export default async function NewProductPage({ params }: PageProps<"/[locale]/sh
         <ProductForm
           product={null}
           currency={loaded.data.store.currency}
-          categories={usedCategories(loaded.data.products)}
+          categories={loaded.data.categories.map(({ name }) => name)}
         />
       ) : (
         <LoadFailed />

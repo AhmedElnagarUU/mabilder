@@ -1,27 +1,25 @@
 // The top of every store page: true delivery facts or the seller's own line, then the menu, the name and the cart.
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import type { PublicProduct } from "../../products/types";
 import type { PublicStore } from "../../stores/types";
-import { categoriesOf } from "../categories";
 import { deliveryText } from "../delivery-text";
-import { pageHref, whatsappUrl } from "../links";
+import { categoryPath, pageHref, whatsappUrl } from "../links";
 import { HeaderCart } from "./cart-link";
 import { HeaderName } from "./header-name";
 import { StoreMenu, type MenuLink } from "./store-menu";
 
 const MAX_LINKS = 5;
 
-type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
+type Props = { store: PublicStore; base?: string };
 
-export function StoreHeader({ store, products, base }: Props) {
+export function StoreHeader({ store, base }: Props) {
   const t = useTranslations("storefront");
   const info = useTranslations("storefront.info");
   const { top, menu } = store.ending;
   const home = pageHref(store.slug, base);
   const links: MenuLink[] = [
     { href: `${home}#products`, label: t("nav.all") },
-    ...categoriesOf(products).map((label, index) => ({ href: `${home}#cat-${index}`, label })),
+    ...store.categories.map(({ name, slug }) => ({ href: pageHref(store.slug, base, categoryPath(slug)), label: name })),
   ];
 
   return (

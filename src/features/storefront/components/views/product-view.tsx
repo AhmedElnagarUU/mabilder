@@ -1,10 +1,10 @@
 // The page of one product. A preview shows it with buying turned off.
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import type { PublicProduct } from "../../../products/types";
 import type { PublicStore } from "../../../stores/types";
-import { pageHref } from "../../links";
+import { categoryPath } from "../../links";
 import { BuyBox } from "../buy-box";
+import { Crumbs } from "../crumbs";
 import { Gallery } from "../gallery";
 import { InfoStrip } from "../info-strip";
 import { Price } from "../price";
@@ -24,6 +24,7 @@ export async function ProductView({
   const t = await getTranslations({ locale: store.locale, namespace: "storefront.product" });
   const preview = await getTranslations({ locale: store.locale, namespace: "storefront.preview" });
   const others = products.filter((item) => item.id !== product.id).slice(0, 4);
+  const category = store.categories.find(({ name }) => name === product.category);
   const price = (
     <Price
       price={product.price}
@@ -37,12 +38,12 @@ export async function ProductView({
   return (
     <>
       <div className="s-wrap">
-        <Link href={pageHref(store.slug, base)} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted">
-          <span aria-hidden className="inline-block rtl:rotate-180">
-            ←
-          </span>
-          {t("back")}
-        </Link>
+        <Crumbs
+          store={store}
+          base={base}
+          above={category ? [{ label: category.name, path: categoryPath(category.slug) }] : []}
+          current={product.name}
+        />
         <article className="s-product">
           <Gallery
             photos={product.photos}

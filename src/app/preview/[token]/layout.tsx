@@ -44,11 +44,11 @@ export default async function PreviewLayout({
             <>
               {/* The Themes page says it itself, and the store in it works like the real one. */}
               {kind === "design" ? <p className="s-preview-bar">{t("bar")}</p> : null}
-              <StoreHeader store={store} products={products} base={`/preview/${token}`} />
+              <StoreHeader store={store} base={`/preview/${token}`} />
             </>
           ) : null}
           <main>{children}</main>
-          {store && kind !== "picture" ? <Footer store={store} products={products} base={`/preview/${token}`} /> : null}
+          {store && kind !== "picture" ? <Footer store={store} base={`/preview/${token}`} /> : null}
         </NextIntlClientProvider>
       </body>
     </html>

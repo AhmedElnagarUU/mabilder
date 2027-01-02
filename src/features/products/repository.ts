@@ -108,6 +108,20 @@ export async function updateProductRecord(
   return changed ?? updateWhere(filter, { $set: { ...fields, stock: 0 } });
 }
 
+export async function replaceCategory(storeId: string, from: string, to: string): Promise<void> {
+  await connectToDatabase();
+  await ProductModel.updateMany({ storeId, category: from }, { $set: { category: to } });
+}
+
+// Exactly these products have the category afterwards.
+export async function replaceCategoryProducts(storeId: string, category: string, ids: string[]): Promise<void> {
+  const chosen = ids.filter((id) => isValidObjectId(id));
+
+  await connectToDatabase();
+  await ProductModel.updateMany({ storeId, category, _id: { $nin: chosen } }, { $set: { category: "" } });
+  await ProductModel.updateMany({ storeId, _id: { $in: chosen } }, { $set: { category } });
+}
+
 export async function deleteProductRecord(storeId: string, productId: string): Promise<boolean> {
   if (!isValidObjectId(productId)) {
     return false;

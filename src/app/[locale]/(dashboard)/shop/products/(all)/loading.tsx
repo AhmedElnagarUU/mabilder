@@ -6,7 +6,7 @@ export default function Loading() {
 
   return (
     <LoadingPage title={t("title")}>
-      <ProductsShape />
+      <ProductsShape tabs />
     </LoadingPage>
   );
 }

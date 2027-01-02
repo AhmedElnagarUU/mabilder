@@ -504,7 +504,8 @@
       "pixels": "Pixels",
       "features": "Features",
       "customize": "Customize",
-      "shipping": "Shipping"
+      "shipping": "Shipping",
+      "categories": "Categories"
     },
     "overview": {
       "customizeTitle": "Customize your store",
@@ -545,7 +546,10 @@
       "goToPlan": "See plans",
       "draft_not_found": "This design is no longer there.",
       "design_rejected": "This design no longer fits your products or photos. Change it and try again.",
-      "store_closed": "BOCHKE closed your store. Write to us if you have a question."
+      "store_closed": "BOCHKE closed your store. Write to us if you have a question.",
+      "category_not_found": "This category no longer exists, or the list changed. Open the page again.",
+      "category_exists": "You already have a category with this name.",
+      "category_limit": "You have as many categories as a store can have."
     },
     "fieldErrors": {
       "name": "Write a name (at least 2 letters for a store).",
@@ -815,7 +819,10 @@
       "addFirst": "Add a product",
       "hidden": "Hidden",
       "soldOut": "Sold out",
-      "stock": "{count} in stock"
+      "stock": "{count} in stock",
+      "all": "All",
+      "show": "Show",
+      "noCategory": "No category"
     },
     "form": {
       "titleNew": "Add a product",
@@ -830,7 +837,6 @@
       "sizes": "Sizes",
       "otherSize": "Another size",
       "addSize": "Add",
-      "category": "Group",
       "categoryPlaceholder": "For example: Dresses",
       "description": "Description",
       "visible": "Show in my store",
@@ -846,7 +852,10 @@
       "seoTitle": "Search title",
       "seoTitleHint": "{count} of {max} characters. Empty uses the product name.",
       "seoDescription": "Search description",
-      "seoDescriptionHint": "{count} of {max} characters. Empty uses the product description."
+      "seoDescriptionHint": "{count} of {max} characters. Empty uses the product description.",
+      "category": "Category",
+      "newCategory": "New category",
+      "newCategoryHint": "You can add a photo and description later."
     },
     "photos": {
       "linkPlaceholder": "Or paste an image link",
@@ -1734,6 +1743,50 @@
       "changeAndSee": "Change and see {to} themes",
       "changeOnly": "Change only",
       "back": "You can change it back any time."
+    },
+    "categoriesPage": {
+      "subtitle": "Groups of products. Each has its own page in your store and in Google.",
+      "add": "Add a category",
+      "edit": "Edit category",
+      "empty": "Put your products in groups, such as Bags and Shoes, so customers find them faster.",
+      "count": "{count, plural, =0 {No products} one {# product} other {# products}}",
+      "noProducts": "No products yet, so customers do not see it",
+      "hidden": "Hidden",
+      "addDescription": "Add a description",
+      "changeOrder": "Change the order",
+      "orderHint": "Customers see the categories in this order.",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "saveOrder": "Save the order",
+      "photo": "Photo",
+      "photoHint": "Until you add one, customers see the photo of its newest product.",
+      "removePhoto": "Remove the photo",
+      "name": "Name",
+      "namePlaceholder": "For example: Bags",
+      "description": "Description",
+      "descriptionHint": "Customers read it on the category page. It also helps Google.",
+      "visible": "Show in my store",
+      "visibleHint": "When off, its products stay in All products.",
+      "seoTitle": "Title in Google (optional)",
+      "seoTitleHint": "{count} of {max} characters. Empty uses the name.",
+      "seoDescription": "Text in Google (optional)",
+      "seoDescriptionHint": "{count} of {max} characters. Empty uses the description.",
+      "googleShows": "How Google shows it",
+      "chooseProducts": "Choose products",
+      "closeProducts": "Close the list",
+      "searchProducts": "Search your products",
+      "nowIn": "Now in {name}",
+      "noneFound": "No product has this name.",
+      "delete": "Delete category",
+      "deleteTitle": "Delete {name}?",
+      "deleteBody": "Its products stay in your store, without a category. This cannot be undone.",
+      "errors": {
+        "name": "Write a name (40 letters at most).",
+        "photoUrl": "Use a correct image link.",
+        "description": "The description is too long.",
+        "seoTitle": "Use up to 70 characters.",
+        "seoDescription": "Use up to 170 characters."
+      }
     }
   },
   "storefront": {
@@ -1742,7 +1795,9 @@
       "whatsapp": "Message us on WhatsApp",
       "menu": "Menu",
       "close": "Close the menu",
-      "all": "All products"
+      "all": "All products",
+      "home": "Home",
+      "path": "Where you are"
     },
     "fallback": {
       "fashion": {
@@ -1959,7 +2014,6 @@
       "added": "Added to your cart",
       "viewCart": "View cart",
       "cartFull": "Your cart is full. Order these first.",
-      "back": "All products",
       "gallery": "Product photos",
       "photo": "{name}, photo {number} of {total}",
       "description": "Details",
@@ -2051,7 +2105,8 @@
     },
     "meta": {
       "description": "Shop {name} online. Cash on delivery.",
-      "cartTitle": "Cart · {name}"
+      "cartTitle": "Cart · {name}",
+      "category": "{category} from {name}. Cash on delivery."
     },
     "hero": {
       "view": "View product"

@@ -35,9 +35,11 @@ function Chips({ count }: { count: number }) {
 
 const nameWidths = ["w-2/5", "w-1/2", "w-3/5"];
 
-export function ProductsShape() {
+// tabs: the row above the list on a phone.
+export function ProductsShape({ tabs = false }: { tabs?: boolean }) {
   return (
     <div className="space-y-2">
+      {tabs ? <Bar className="mb-4 h-13 md:hidden" /> : null}
       {repeat(6, (index) => (
         <div key={index} className={`${panel} flex items-center gap-3 p-3`}>
           <Box className="h-20 w-20 shrink-0" />
@@ -87,9 +89,9 @@ export function RowsShape() {
   );
 }
 
-export function FormShape() {
+export function FormShape({ wide = false }: { wide?: boolean }) {
   return (
-    <div className="max-w-xl space-y-6">
+    <div className={`space-y-6 ${wide ? "" : "max-w-xl"}`}>
       {repeat(5, (index) => (
         <div key={index} className="space-y-2.5">
           <Bar className="h-3.5 w-32" />

@@ -13,6 +13,8 @@ import {
   findProducts,
   incrementStock,
   insertProduct,
+  replaceCategory,
+  replaceCategoryProducts,
   updateProductRecord,
   type ProductCounts,
   type ProductUpdate,
@@ -40,6 +42,35 @@ export type Showcase = { count: number; photo: string | null };
 export async function getShowcase(storeId: string): Promise<Showcase> {
   const products = await listPublicProducts(storeId);
   return { count: products.length, photo: products.find((product) => !product.soldOut)?.photos[0] ?? null };
+}
+
+export type ProductCategory = { name: string; count: number; photo: string };
+
+// The category names the products hold, newest product first, hidden products too.
+export async function listProductCategories(storeId: string): Promise<ProductCategory[]> {
+  const found = new Map<string, ProductCategory>();
+
+  for (const { category, photos } of await findProducts(storeId)) {
+    const known = found.get(category);
+
+    if (known) {
+      known.count += 1;
+    } else if (category) {
+      found.set(category, { name: category, count: 1, photo: photos[0] });
+    }
+  }
+
+  return [...found.values()];
+}
+
+// The caller clears the cached store.
+export function moveProductsToCategory(storeId: string, from: string, to: string): Promise<void> {
+  return replaceCategory(storeId, from, to);
+}
+
+// The caller clears the cached store.
+export function setCategoryProducts(storeId: string, category: string, ids: string[]): Promise<void> {
+  return replaceCategoryProducts(storeId, category, ids);
 }
 
 export async function getOwnerProduct(ownerId: string, productId: string): Promise<Product | null> {

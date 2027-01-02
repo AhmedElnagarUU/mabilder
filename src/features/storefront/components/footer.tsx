@@ -1,23 +1,20 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import type { PublicProduct } from "../../products/types";
 import { socialNames, socialUrl } from "../../stores/ending";
 import type { PublicStore } from "../../stores/types";
-import { categoriesOf } from "../categories";
 import { deliveryText } from "../delivery-text";
-import { pageHref, whatsappUrl } from "../links";
+import { categoryPath, pageHref, whatsappUrl } from "../links";
 
 const MAX_LINKS = 6;
 const socialLabels = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
 
-type Props = { store: PublicStore; products: PublicProduct[]; base?: string };
+type Props = { store: PublicStore; base?: string };
 
-export function Footer({ store, products, base }: Props) {
+export function Footer({ store, base }: Props) {
   const t = useTranslations("storefront");
   const info = useTranslations("storefront.info");
   const home = pageHref(store.slug, base);
-  const categories = categoriesOf(products).slice(0, MAX_LINKS);
   const { footer } = store.ending;
   const socials = socialNames.flatMap((name) => {
     const href = socialUrl(name, footer[name]);
@@ -41,9 +38,9 @@ export function Footer({ store, products, base }: Props) {
                 <li>
                   <Link href={`${home}#products`}>{t("nav.all")}</Link>
                 </li>
-                {categories.map((category, index) => (
-                  <li key={category}>
-                    <Link href={`${home}#cat-${index}`}>{category}</Link>
+                {store.categories.slice(0, MAX_LINKS).map(({ name, slug }) => (
+                  <li key={slug}>
+                    <Link href={pageHref(store.slug, base, categoryPath(slug))}>{name}</Link>
                   </li>
                 ))}
               </ul>

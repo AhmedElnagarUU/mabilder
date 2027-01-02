@@ -6,8 +6,9 @@ export function sitemapXml(urls: string[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries}</urlset>`;
 }
 
-export function storeSitemapUrls(storeAddress: string, productIds: string[]): string[] {
-  return [storeAddress, ...productIds.map((id) => `${storeAddress}/p/${id}`)];
+// paths: of every page under the home page.
+export function storeSitemapUrls(storeAddress: string, paths: string[]): string[] {
+  return [storeAddress, ...paths.map((path) => `${storeAddress}${path}`)];
 }
 
 export function storeRobotsText(storeAddress: string): string {

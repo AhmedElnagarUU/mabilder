@@ -28,11 +28,11 @@ export function LiveStore({ store, products, messages }: { store: PublicStore; p
       <body {...frame.body} lang={store.locale}>
         <NextIntlClientProvider locale={store.locale} messages={messages}>
           <PreviewSync content={content} onContent={setContent} />
-          <StoreHeader store={shown} products={products} base={base} />
+          <StoreHeader store={shown} base={base} />
           <main>
             <HomeView store={shown} products={products} base={base} />
           </main>
-          <Footer store={shown} products={products} base={base} />
+          <Footer store={shown} base={base} />
         </NextIntlClientProvider>
       </body>
     </html>

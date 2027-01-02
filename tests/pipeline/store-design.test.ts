@@ -71,6 +71,7 @@ test("every text colour of a design can be read on its background, whatever the 
 
 test("a preview lays the draft's look and words over the store and changes nothing else", () => {
   const store: PublicStore = {
+    categories: [],
     id: "s1",
     slug: "nour",
     name: "Nour",

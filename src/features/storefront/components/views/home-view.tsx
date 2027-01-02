@@ -19,7 +19,7 @@ function Section({ section, store, products, base, action }: Props & { section: 
     case "products":
       return <Catalog store={store} products={products} base={base} title={section.title} />;
     case "categories":
-      return <CategoriesSection store={store} products={products} title={section.title} />;
+      return <CategoriesSection store={store} base={base} title={section.title} />;
     case "featured": {
       const product = products.find((item) => item.id === section.productId);
       return product ? <FeaturedSection store={store} product={product} title={section.title} base={base} /> : null;

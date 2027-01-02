@@ -27,7 +27,7 @@ export default async function StoreLayout({
 }) {
   const { slug } = await params;
   const storefront = await loadStorefront(slug);
-  const { store, products = [] } = storefront ?? {};
+  const store = storefront?.store;
   // Not published yet: still a 404, but the page says so in the store's language.
   const closedLocale = store ? null : await loadClosedStoreLocale(slug);
   // An unknown store has no language or style; the not-found page uses these.
@@ -47,11 +47,11 @@ export default async function StoreLayout({
           {store && Object.values(store.pixels).some(Boolean) ? (
             <Pixels pixels={store.pixels} storeId={store.id} currency={store.currency} />
           ) : null}
-          {store ? <StoreHeader store={store} products={products} /> : null}
+          {store ? <StoreHeader store={store} /> : null}
           <main>{children}</main>
           {store ? (
             <>
-              <Footer store={store} products={products} />
+              <Footer store={store} />
               {store.showWhatsapp ? <WhatsappButton phone={store.whatsapp} label={t("whatsapp")} /> : null}
             </>
           ) : null}

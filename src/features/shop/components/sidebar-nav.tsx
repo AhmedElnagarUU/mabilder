@@ -6,7 +6,7 @@ import { AgentMenuLink } from "@/features/agents/components/agent-link";
 import { usePathname } from "@/shared/i18n/navigation";
 import { SidebarLink } from "@/shared/ui/sidebar-link";
 import { freshPaths } from "../page-names";
-import { generalPath, isInStore, storePath } from "../store-path";
+import { categoriesPath, generalPath, isInCategories, isInStore, storePath } from "../store-path";
 import { isCurrent, navItems, storeNavItems } from "./nav-items";
 import { useNewOrders } from "./new-orders";
 
@@ -47,9 +47,10 @@ export function SidebarNav({ agentConnected }: { agentConnected: boolean }) {
             />
             {item.key === "home" ? <AgentMenuLink connected={agentConnected} active={pathname === "/shop/agents"} /> : null}
             {open ? <StoreMenu pathname={pathname} /> : null}
-            {/* Not in the phone menu, which is full: phones open them from My store and from the home page. */}
+            {/* Not in the phone menu, which is full: phones open them from Products, My store and the home page. */}
             {item.key === "products" ? (
               <>
+                <SidebarLink href={categoriesPath} label={t("categories")} icon="folder" active={isInCategories(pathname)} />
                 <SidebarLink href="/shop/customize" label={t("customize")} icon="brush" />
                 <SidebarLink href="/shop/pages" label={pages("title")} icon="layers" active={pathname.startsWith("/shop/pages")} />
               </>

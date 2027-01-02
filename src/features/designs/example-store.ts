@@ -1,5 +1,6 @@
 // The example store of a theme: made here, never saved, and seen only in a preview. It has no customer data and no phone.
 import { getTranslations } from "next-intl/server";
+import { unsavedCategories } from "../categories/unsaved";
 import type { PublicProduct } from "../products/types";
 import { readyEnding, type StoreEnding } from "../stores/ending";
 import { emptySeo, noPixels } from "../stores/marketing";
@@ -46,6 +47,7 @@ export async function exampleStore(style: StoreStyle, locale: StoreLocale): Prom
   }
 
   const t = await getTranslations({ locale, namespace: "examples" });
+  const products = await exampleProducts(example.goods, locale);
   const store: PublicStore = {
     id: `example-${style}`,
     slug: `example-${style}`,
@@ -67,7 +69,11 @@ export async function exampleStore(style: StoreStyle, locale: StoreLocale): Prom
     design: null,
     logo: null,
     ending,
+    categories: unsavedCategories([], products.map(({ category }) => category)).map((category) => ({
+      ...category,
+      photoUrl: products.find((product) => product.category === category.name)!.photos[0],
+    })),
   };
 
-  return { store, products: await exampleProducts(example.goods, locale) };
+  return { store, products };
 }

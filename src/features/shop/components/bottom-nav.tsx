@@ -6,6 +6,7 @@ import { Link, usePathname } from "@/shared/i18n/navigation";
 import { WarmLink } from "@/shared/i18n/warm-link";
 import { Icon } from "@/shared/ui/icon";
 import { freshPaths } from "../page-names";
+import { isInCategories } from "../store-path";
 import { isCurrent, navItems } from "./nav-items";
 import { useNewOrders } from "./new-orders";
 
@@ -43,7 +44,7 @@ function MainItems({ pathname, newOrders }: { pathname: string; newOrders: numbe
   const t = useTranslations("shop.nav");
 
   return navItems.map((item) => (
-    <BottomItem key={item.key} href={item.href} label={t(item.key)} current={isCurrent(item.key, item.href, pathname)}>
+    <BottomItem key={item.key} href={item.href} label={t(item.key)} current={isCurrent(item.key, item.href, pathname) || (item.key === "products" && isInCategories(pathname))}>
       {item.key === "add" ? (
         <span className="-mt-7 grid h-14 w-14 place-items-center rounded-full bg-accent text-on-accent shadow-[0_10px_30px_-8px_rgba(227,201,160,0.6)]">
           <Icon name={item.icon} className="h-7 w-7" />
