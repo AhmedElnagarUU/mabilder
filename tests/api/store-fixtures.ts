@@ -4,13 +4,15 @@ import type { Order } from "../../src/features/orders/types";
 import type { Product } from "../../src/features/products/types";
 import type { Store } from "../../src/features/stores/types";
 import { connectToDatabase } from "../../src/shared/db/mongoose";
-import { request, signUp } from "./client";
+import { randomIp, request, signUp } from "./client";
 
 export type Owner = { cookie: string; id: string };
 
 export async function createOwner(name: string): Promise<Owner> {
   const cookie = await signUp(name);
-  const session = await request("/api/auth/get-session", { cookie });
+  const session = await request("/api/auth/get-session", { cookie, headers: { "x-forwarded-for": randomIp() } });
+  // Limited per address like the sign-up, so it has an address of its own too.
+  assert.equal(session.status, 200, await session.clone().text());
   const { user } = (await session.json()) as { user: { id: string } };
 
   return { cookie, id: user.id };

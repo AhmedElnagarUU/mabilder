@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { WhatsappIcon } from "@/features/storefront/components/icons";
+import { WhatsappIcon } from "@/shared/ui/whatsapp-icon";
 import type { Store } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import { Icon } from "@/shared/ui/icon";

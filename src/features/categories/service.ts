@@ -7,7 +7,7 @@ import type { PublicCategory, Store } from "../stores/types";
 import {
   deleteCategoryRecord, findCategories, findCategory, insertCategory, saveCategoryOrder, updateCategoryRecord,
 } from "./repository";
-import { freeSlug } from "./slug";
+import { freeSlug } from "../../shared/slug";
 import {
   categoryOrderSchema, createCategorySchema, MAX_CATEGORIES, updateCategorySchema, type Category, type ListedCategory,
 } from "./types";

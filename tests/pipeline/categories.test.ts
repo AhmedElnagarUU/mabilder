@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readCategoryDraft, toCategoryDraft } from "../../src/features/categories/category-draft";
-import { freeSlug, readSlug, slugOf } from "../../src/features/categories/slug";
+import { freeSlug, readSlug, slugOf } from "../../src/shared/slug";
 import { unsavedCategories } from "../../src/features/categories/unsaved";
 import { moveItem } from "../../src/shared/move-item";
 
 test("the address of a category keeps its own letters and is free", () => {
   assert.equal(slugOf("  Leather Bags & more! "), "leather-bags-more");
   assert.equal(slugOf("شنط جلد"), "شنط-جلد");
-  assert.equal(slugOf("../../?#"), "category");
+  assert.equal(slugOf("../../?#"), "page");
   assert.equal(freeSlug("Bags", new Set(["bags", "bags-2"])), "bags-3");
 });
 

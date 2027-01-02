@@ -4,7 +4,7 @@ import { disconnectFromDatabase } from "../../src/shared/db/mongoose";
 import { request } from "./client";
 import { addProduct, createOwner, createStore, patchStore, type Owner } from "./store-fixtures";
 
-const pages = ["general", "themes", "shipping", "features", "seo", "pixels"];
+const pages = ["general", "themes", "pages", "shipping", "features", "seo", "pixels"];
 let owner: Owner;
 
 before(async () => {

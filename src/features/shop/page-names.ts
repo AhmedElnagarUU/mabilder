@@ -15,6 +15,7 @@ const crumbs = {
   "/shop/settings/general": "shop.nav.general",
   "/shop/settings/business": "shop.business.title",
   "/shop/settings/themes": "shop.nav.themes",
+  "/shop/settings/pages": "shop.nav.pages",
   "/shop/settings/shipping": "shop.nav.shipping",
   "/shop/settings/features": "shop.nav.features",
   "/shop/settings/seo": "shop.nav.seo",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { readSlug } from "@/features/categories/slug";
+import { readSlug } from "@/shared/slug";
 import { CategoryView } from "@/features/storefront/components/views/category-view";
 import { loadStorefront } from "@/features/storefront/data";
 import { categoryPath } from "@/features/storefront/links";

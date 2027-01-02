@@ -10,7 +10,7 @@ import { nichePhoto } from "@/features/stores/niches";
 import { storeState } from "@/features/stores/state";
 import { checkOwnColors } from "../../check-colors";
 import type { CustomizeStart } from "../../customize";
-import { livePreviewPath } from "../../preview-message";
+import { livePreviewPath } from "@/features/store-pages/live-preview";
 import { sectionProblem } from "../../own-sections";
 import type { OwnContent } from "../../types";
 import { canKeepWork, readWork, shownContent, startWork, writeWork } from "./browser-work";

@@ -32,6 +32,23 @@
 
   .s-page-lead { max-width: 44rem; margin-bottom: 0.75rem; color: var(--s-muted); line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 
+  .s-page { max-width: 46rem; padding-block: 0.25rem 3.5rem; }
+  .s-page-photo { width: 100%; max-height: 26rem; margin-block: 0.25rem 1.5rem; border-radius: var(--s-radius); }
+  .s-page-heading { margin-block: 2rem 0.5rem; font-family: var(--s-display); font-weight: var(--s-weight); font-stretch: var(--s-stretch); text-transform: var(--s-case); font-size: calc(1.25rem * var(--s-scale)); }
+  .s-page-text { margin-top: 0.5rem; color: var(--s-muted); line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+  .s-page-button { margin-top: 1.75rem; }
+  .s-page-questions { display: block; margin-top: 1rem; }
+  .s-facts { margin-block: 1rem; }
+  .s-facts > div { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: 0.75rem; border-bottom: 1px solid var(--s-line); }
+  .s-facts dd { max-width: 65%; text-align: end; font-weight: 600; overflow-wrap: anywhere; }
+  .s-facts a { display: inline-flex; min-height: 2.75rem; align-items: center; }
+  .s-facts a:hover { text-decoration: underline; }
+  .s-page-table { margin-block: 1.25rem; overflow-x: auto; }
+  .s-page-table table { width: 100%; border-collapse: collapse; }
+  .s-page-table :is(th, td) { padding: 0.9rem 0.75rem 0.9rem 0; border-bottom: 1px solid var(--s-line); text-align: start; }
+  [dir="rtl"] .s-page-table :is(th, td) { padding-inline: 0 0.75rem; }
+  .s-page-table th { font-weight: 600; }
+
   .s-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; min-height: 2.75rem; font-size: 0.875rem; color: var(--s-muted); }
   .s-crumbs a { display: inline-flex; min-height: 2.75rem; align-items: center; }
   .s-crumbs a:hover { text-decoration: underline; }

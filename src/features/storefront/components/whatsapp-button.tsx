@@ -1,5 +1,5 @@
 import { whatsappUrl } from "../links";
-import { WhatsappIcon } from "./icons";
+import { WhatsappIcon } from "@/shared/ui/whatsapp-icon";
 
 export function WhatsappButton({ phone, label }: { phone: string; label: string }) {
   return (

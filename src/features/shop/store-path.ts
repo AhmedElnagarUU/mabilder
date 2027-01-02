@@ -5,6 +5,7 @@ export const storePath = "/shop/settings";
 export const generalPath = `${storePath}/general`;
 export const businessPath = `${storePath}/business`;
 export const shippingPath = `${storePath}/shipping`;
+export const storePagesPath = `${storePath}/pages`;
 export const themesPath = `${storePath}/themes`;
 
 export function isInCategories(pathname: string): boolean {

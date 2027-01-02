@@ -83,3 +83,20 @@ export function categoryJsonLd(store: PublicStore, category: PublicCategory): ob
     pathJsonLd(store, [{ name: category.name, path }]),
   ];
 }
+
+// A page with words, or the page with all products.
+export function wordPageJsonLd(store: PublicStore, name: string, path: string): object[] {
+  return [pathJsonLd(store, [{ name, path }])];
+}
+
+export function questionsJsonLd(questions: { question: string; answer: string }[]): object[] {
+  return questions.length > 0
+    ? [
+        {
+          "@context": context,
+          "@type": "FAQPage",
+          mainEntity: questions.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+        },
+      ]
+    : [];
+}

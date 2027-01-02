@@ -43,7 +43,7 @@ const RATE_LIMIT_ATTEMPTS = 6;
 
 // better-auth rate-limits sign-ups per IP and test files run in parallel, so every test user gets an
 // address of its own. The retry stays for an unlucky repeat.
-function randomIp(): string {
+export function randomIp(): string {
   const part = () => 1 + Math.floor(Math.random() * 250);
   return `10.${part()}.${part()}.${part()}`;
 }

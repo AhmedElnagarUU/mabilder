@@ -42,12 +42,13 @@ screens the same five items move to the side.
 - **Home:** what to do next, new orders, store link, publish.
 - **Orders:** newest first, filter by status, call or WhatsApp the customer, change status.
 - **Add / Products:** photos, name, price, old price, stock, sizes, category, description, show or hide.
+- **Pages:** About us, Contact us, Delivery and returns, Questions and the seller's own pages, each hidden until the seller turns it on.
 - **Categories:** name, photo, description, title and text for search engines, order, show or hide. A product has one or none.
 - **My store:** name, text, main photo, style, colour, WhatsApp, link, publish or unpublish.
 - **Shipping:** one delivery price, or a price for each governorate of Egypt (any can be off); free delivery from an amount; delivery time.
 
 ### 4.3 The store [v1]
-- Home (main banner, categories, products), a page for each category, product page, cart, checkout, thank-you message.
+- Home (main banner, categories, products), all products, a page for each category, pages with words, product page, cart, checkout, thank-you message.
 - 23 ready looks that differ in type, colour, shape, banner and product layout, not only in colour.
 - WhatsApp button. Arabic (right-to-left) or English, one language per store.
 - Address: `name.<stores domain>`, or `/store/name` when no stores domain is configured.

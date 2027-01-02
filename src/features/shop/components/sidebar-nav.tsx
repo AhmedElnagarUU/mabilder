@@ -16,7 +16,7 @@ function StoreMenu({ pathname }: { pathname: string }) {
   return (
     <div role="group" aria-label={t("store")} className="flex flex-col gap-0.5 min-[980px]:ms-[19px] min-[980px]:border-s min-[980px]:border-line-soft min-[980px]:ps-2">
       {storeNavItems.map((item) => (
-        <SidebarLink key={item.key} href={item.href} label={t(item.key)} icon={item.icon} active={pathname === item.href} />
+        <SidebarLink key={item.key} href={item.href} label={t(item.key)} icon={item.icon} active={pathname === item.href || pathname.startsWith(`${item.href}/`)} />
       ))}
     </div>
   );

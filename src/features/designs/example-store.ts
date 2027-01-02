@@ -73,6 +73,7 @@ export async function exampleStore(style: StoreStyle, locale: StoreLocale): Prom
       ...category,
       photoUrl: products.find((product) => product.category === category.name)!.photos[0],
     })),
+    pages: [],
   };
 
   return { store, products };

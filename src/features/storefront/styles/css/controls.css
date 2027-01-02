@@ -26,11 +26,13 @@
 
   .s-chips { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.375rem 1rem; margin: -0.375rem -1rem 1rem; scrollbar-width: none; }
   .s-chip {
-    flex: none; min-height: 2.75rem; min-width: 2.75rem; padding-inline: 1.125rem; border: 1px solid var(--s-line);
+    display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem; padding-inline: 1.125rem; border: 1px solid var(--s-line);
     border-radius: var(--s-button-radius); font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s;
   }
   .s-chip:hover { border-color: var(--s-ink); }
-  .s-chip[aria-pressed="true"] { border-color: var(--s-ink); background: var(--s-ink); color: var(--s-bg); }
+  .s-sort { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  .s-sort select { min-height: 2.75rem; padding-inline: 0.25rem; border: 0; background: var(--s-bg); color: var(--s-muted); font-size: 0.95rem; cursor: pointer; }
+  .s-chip:is([aria-pressed="true"], [aria-current]) { border-color: var(--s-ink); background: var(--s-ink); color: var(--s-bg); }
 
   .s-size span {
     display: flex; min-width: 3rem; min-height: 3rem; align-items: center; justify-content: center; padding-inline: 0.875rem;

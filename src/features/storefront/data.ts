@@ -4,14 +4,16 @@ import { cache } from "react";
 import { withCategories } from "../categories/service";
 import { listPublicProducts } from "../products/service";
 import type { PublicProduct } from "../products/types";
+import { getShownPage, listPageLinks } from "../store-pages/service";
+import type { StorePage } from "../store-pages/types";
 import { storeTag } from "../stores/cache";
 import { getClosedStoreLocale, getPublishedStore } from "../stores/service";
-import { slugSchema, type PublicCategory, type PublicStore, type Store, type StoreLocale } from "../stores/types";
+import { slugSchema, type PublicStore, type Store, type StoreLocale } from "../stores/types";
 
 export type Storefront = { store: PublicStore; products: PublicProduct[] };
 
 // An allow list, so a new private field never reaches customers by accident.
-function toPublicStore(store: Store, categories: PublicCategory[]): PublicStore {
+function toPublicStore(store: Store, { categories, pages }: Pick<PublicStore, "categories" | "pages">): PublicStore {
   return {
     id: store.id,
     slug: store.slug,
@@ -34,11 +36,13 @@ function toPublicStore(store: Store, categories: PublicCategory[]): PublicStore 
     logo: store.logo,
     ending: store.ending,
     categories,
+    pages,
   };
 }
 
 async function readGoods(storeId: string) {
-  return withCategories(storeId, await listPublicProducts(storeId));
+  const [goods, pages] = await Promise.all([listPublicProducts(storeId).then((products) => withCategories(storeId, products)), listPageLinks(storeId)]);
+  return { ...goods, pages };
 }
 
 async function readStorefront(slug: string): Promise<Storefront | null> {
@@ -48,18 +52,18 @@ async function readStorefront(slug: string): Promise<Storefront | null> {
     return null;
   }
 
-  const { categories, products } = await readGoods(store.id);
-  return { store: toPublicStore(store, categories), products };
+  const goods = await readGoods(store.id);
+  return { store: toPublicStore(store, goods), products: goods.products };
 }
 
 // For the signed-in seller's own views of their store, published or not.
 export async function loadOwnStorefront(store: Store): Promise<Storefront> {
-  const { categories, products } = await unstable_cache(() => readGoods(store.id), ["store-goods", "v1", store.id], {
+  const goods = await unstable_cache(() => readGoods(store.id), ["store-goods", "v1", store.id], {
     tags: [storeTag(store.slug)],
     revalidate: 300,
   })();
 
-  return { store: toPublicStore(store, categories), products };
+  return { store: toPublicStore(store, goods), products: goods.products };
 }
 
 function isSlug(slug: string): boolean {
@@ -88,4 +92,13 @@ export const loadStorefront = cache(async (slug: string): Promise<Storefront | n
     tags: [storeTag(slug)],
     revalidate: 300,
   })();
+});
+
+// The words of one page. null: there is none at this address, or it is hidden.
+export const loadStorePage = cache(async ({ id, slug, pages }: Pick<PublicStore, "id" | "slug" | "pages">, page: string): Promise<StorePage | null> => {
+  if (!pages.some((link) => link.slug === page)) {
+    return null;
+  }
+
+  return unstable_cache(() => getShownPage(id, page), ["store-page", "v1", id, page], { tags: [storeTag(slug)], revalidate: 300 })();
 });

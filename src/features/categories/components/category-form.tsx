@@ -13,7 +13,7 @@ import { useSave } from "@/features/shop/use-save";
 import { buttonClass } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { readCategoryDraft, toCategoryDraft, type CategoryDraft } from "../category-draft";
-import { slugOf } from "../slug";
+import { slugOf } from "@/shared/slug";
 import type { Category } from "../types";
 import { ProductChoice, type ChoosableProduct } from "./product-choice";
 

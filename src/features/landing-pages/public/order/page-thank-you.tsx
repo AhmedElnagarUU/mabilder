@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import type { PlacedOrder } from "../../../orders/types";
-import { WhatsappIcon } from "../../../storefront/components/icons";
+import { WhatsappIcon } from "@/shared/ui/whatsapp-icon";
 import { whatsappUrl } from "../../../storefront/links";
 import { formatMoney } from "../../../stores/money";
 import type { PublicPage } from "../../types";

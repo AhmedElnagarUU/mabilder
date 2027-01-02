@@ -1,8 +1,8 @@
 import type { IconName } from "@/shared/ui/icon";
-import { generalPath, isInStore, shippingPath, storePath, themesPath } from "../store-path";
+import { generalPath, isInStore, shippingPath, storePagesPath, storePath, themesPath } from "../store-path";
 
 export type NavKey = "home" | "orders" | "add" | "products" | "store";
-export type StoreNavKey = "general" | "themes" | "shipping" | "features" | "seo" | "pixels";
+export type StoreNavKey = "general" | "themes" | "pages" | "shipping" | "features" | "seo" | "pixels";
 
 export const navItems: { key: NavKey; href: string; icon: IconName }[] = [
   { key: "home", href: "/shop", icon: "home" },
@@ -16,6 +16,7 @@ export const navItems: { key: NavKey; href: string; icon: IconName }[] = [
 export const storeNavItems: { key: StoreNavKey; href: string; icon: IconName }[] = [
   { key: "general", href: generalPath, icon: "store" },
   { key: "themes", href: themesPath, icon: "grid" },
+  { key: "pages", href: storePagesPath, icon: "document" },
   { key: "shipping", href: shippingPath, icon: "truck" },
   { key: "features", href: `${storePath}/features`, icon: "puzzle" },
   { key: "seo", href: `${storePath}/seo`, icon: "globe" },

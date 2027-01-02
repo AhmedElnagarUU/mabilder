@@ -7,7 +7,7 @@ import { SidePanel } from "@/features/shop/components/side-panel";
 import { primaryButton, quietButton, secondaryButton } from "@/features/shop/components/styles";
 import type { ErrorCode } from "@/features/shop/request";
 import { Link } from "@/shared/i18n/navigation";
-import { livePreviewPath } from "../../preview-message";
+import { livePreviewPath } from "@/features/store-pages/live-preview";
 import { themePreviewPath } from "../../theme-choice";
 import type { OwnContent } from "../../types";
 import { usePreview } from "./use-preview";

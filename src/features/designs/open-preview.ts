@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { getSession } from "@/features/auth/session";
 import { exampleStore } from "./example-store";
-import { livePreviewToken } from "./preview-message";
+import { livePreviewToken } from "@/features/store-pages/live-preview";
 import { getPreview, type StorePreview } from "./service";
 import { readThemeToken, type ThemeChoice } from "./theme-choice";
 import { previewTheme } from "./themes";

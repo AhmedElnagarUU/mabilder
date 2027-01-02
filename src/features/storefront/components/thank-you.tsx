@@ -7,7 +7,7 @@ import type { PlacedOrder } from "../../orders/types";
 import { formatMoney } from "../../stores/money";
 import type { StoreLocale } from "../../stores/types";
 import { storeHref, whatsappUrl } from "../links";
-import { WhatsappIcon } from "./icons";
+import { WhatsappIcon } from "@/shared/ui/whatsapp-icon";
 
 export function ThankYou({
   order,

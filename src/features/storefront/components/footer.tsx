@@ -4,7 +4,8 @@ import type { CSSProperties } from "react";
 import { socialNames, socialUrl } from "../../stores/ending";
 import type { PublicStore } from "../../stores/types";
 import { deliveryText } from "../delivery-text";
-import { categoryPath, pageHref, whatsappUrl } from "../links";
+import { pageHref, whatsappUrl } from "../links";
+import { categoryLinks, pageLinks, productsPath } from "../page-links";
 
 const MAX_LINKS = 6;
 const socialLabels = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok" };
@@ -14,14 +15,15 @@ type Props = { store: PublicStore; base?: string };
 export function Footer({ store, base }: Props) {
   const t = useTranslations("storefront");
   const info = useTranslations("storefront.info");
-  const home = pageHref(store.slug, base);
+  const pages = pageLinks(store, "inFooter", base);
   const { footer } = store.ending;
   const socials = socialNames.flatMap((name) => {
     const href = socialUrl(name, footer[name]);
     return href ? [{ href, label: socialLabels[name] }] : [];
   });
   const hasContact = Boolean(footer.address || footer.hours || socials.length > 0);
-  const columns = [footer.groups, footer.help, hasContact].filter(Boolean).length;
+  const hasHelp = footer.help || pages.length > 0;
+  const columns = [footer.groups, hasHelp, hasContact].filter(Boolean).length;
 
   return (
     <div data-part="footer" style={{ display: "contents" }}>
@@ -36,29 +38,38 @@ export function Footer({ store, base }: Props) {
               <h2>{t("footer.shop")}</h2>
               <ul>
                 <li>
-                  <Link href={`${home}#products`}>{t("nav.all")}</Link>
+                  <Link href={pageHref(store.slug, base, productsPath)}>{t("nav.all")}</Link>
                 </li>
-                {store.categories.slice(0, MAX_LINKS).map(({ name, slug }) => (
-                  <li key={slug}>
-                    <Link href={pageHref(store.slug, base, categoryPath(slug))}>{name}</Link>
+                {categoryLinks(store, base).slice(0, MAX_LINKS).map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href}>{label}</Link>
                   </li>
                 ))}
               </ul>
             </nav>
           ) : null}
-          {footer.help ? (
+          {hasHelp ? (
             <div>
               <h2>{t("footer.help")}</h2>
               <ul>
-                {footer.whatsapp.hidden ? null : (
+                {!footer.help || footer.whatsapp.hidden ? null : (
                   <li>
                     <a href={whatsappUrl(store.whatsapp)} target="_blank" rel="noopener noreferrer">
                       {footer.whatsapp.text || t("footer.whatsapp")}
                     </a>
                   </li>
                 )}
-                <li>{deliveryText(store, info)}</li>
-                <li>{t("info.cod")}</li>
+                {footer.help ? (
+                  <>
+                    <li>{deliveryText(store, info)}</li>
+                    <li>{t("info.cod")}</li>
+                  </>
+                ) : null}
+                {pages.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href}>{label}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
           ) : null}

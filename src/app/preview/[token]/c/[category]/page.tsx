@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { readSlug } from "@/features/categories/slug";
+import { readSlug } from "@/shared/slug";
 import { openPreview } from "@/features/designs/open-preview";
 import { CategoryView } from "@/features/storefront/components/views/category-view";
 

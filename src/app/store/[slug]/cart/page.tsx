@@ -50,7 +50,8 @@ export default async function CartPage({ params }: Props) {
   return (
     <div className="s-checkout s-wrap s-section">
       <Checkout
-        store={store}
+        // The order form links to no category or page, so their words stay on the server.
+        store={{ ...store, categories: [], pages: [] }}
         products={products.map(({ id, name, price, photos, sizes, soldOut }) => ({
           id,
           name,

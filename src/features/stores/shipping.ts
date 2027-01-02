@@ -59,3 +59,33 @@ export function deliverySummary(terms: DeliveryTerms): { text: "freeDelivery" | 
 
   return lowest === 0 ? { text: "deliveryByPlace" } : { text: "deliveryFrom", fee: lowest };
 }
+
+// places: null for everywhere, "others" for every governorate that no other row names.
+export type DeliveryRow = { places: Governorate[] | "others" | null; fee: number };
+
+// The prices as a short list: governorates with the same price share a row, and the cheapest comes first.
+export function deliveryRows(terms: DeliveryTerms): DeliveryRow[] {
+  const places = placesOf(terms);
+
+  if (!places) {
+    return [{ places: null, fee: terms.deliveryFee }];
+  }
+
+  const byPrice = new Map<number, Governorate[]>();
+
+  for (const place of places) {
+    const fee = placePrice(terms, place);
+    byPrice.set(fee, [...(byPrice.get(fee) ?? []), place]);
+  }
+
+  const rows = [...byPrice].sort(([first], [second]) => first - second).map(([fee, named]) => ({ places: named, fee }));
+  const largest = Math.max(...rows.map((row) => row.places.length));
+  const common = rows.find((row) => row.places.length === largest);
+
+  // "Others" would promise delivery to a governorate the store leaves out.
+  if (places.length < governorates.length || rows.length < 2 || !common) {
+    return rows;
+  }
+
+  return [...rows.filter((row) => row !== common), { places: "others", fee: common.fee }];
+}

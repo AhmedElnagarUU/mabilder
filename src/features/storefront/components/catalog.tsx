@@ -2,11 +2,8 @@ import { useTranslations } from "next-intl";
 import type { PublicProduct } from "../../products/types";
 import type { StoreDesign } from "../../stores/design";
 import type { PublicStore } from "../../stores/types";
-import { whatsappUrl } from "../links";
 import { designOf } from "../look";
-import { cardSizes } from "../photo-sizes";
-import { CategoryFilter } from "./category-filter";
-import { ProductCard } from "./product-card";
+import { ProductGrid } from "./product-grid";
 
 const edgeToEdge: StoreDesign["grid"][] = ["tiles", "ruled", "rows"];
 
@@ -31,27 +28,7 @@ export function Catalog({
         {title ?? t("title")}
         {grid === "ruled" && products.length > 0 ? <span className="s-section-count">{t("count", { count: products.length })}</span> : null}
       </h2>
-      {products.length === 0 ? (
-        <div className="s-empty">
-          <p className="s-empty-title">{t("emptyTitle")}</p>
-          <p className="text-muted">{t("emptyText")}</p>
-          <a href={whatsappUrl(store.whatsapp)} target="_blank" rel="noopener noreferrer" className="s-button">
-            {t("emptyAction")}
-          </a>
-        </div>
-      ) : (
-        <CategoryFilter
-          allLabel={t("all")}
-          groupLabel={t("categories")}
-          categories={store.categories.map(({ name }) => name)}
-          gridClass={`s-grid s-grid-${grid}`}
-          items={products.map((product, index) => ({
-            id: product.id,
-            category: product.category,
-            card: <ProductCard store={store} product={product} grid={grid} eager={index < 2} sizes={cardSizes(grid, index, products.length)} base={base} />,
-          }))}
-        />
-      )}
+      <ProductGrid store={store} products={products} base={base} />
     </section>
   );
 }

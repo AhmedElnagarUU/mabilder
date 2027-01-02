@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { WhatsappIcon } from "../../../storefront/components/icons";
+import { WhatsappIcon } from "@/shared/ui/whatsapp-icon";
 import { whatsappUrl } from "../../../storefront/links";
 import type { PublicPage } from "../../types";
 

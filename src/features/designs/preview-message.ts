@@ -1,10 +1,6 @@
 // What the Customize page and the store inside it tell each other.
 import type { OwnContent } from "./types";
 
-// The signed-in seller's own store, drawn in the browser. Tokens of designs are random and never this word.
-export const livePreviewToken = "customize";
-export const livePreviewPath = `/preview/${livePreviewToken}`;
-
 // A button the preview draws on a part of the store.
 export type PreviewPencil = { part: string; label: string };
 // part: "top", "logo", "menu", "hero", "info", "footer" or the place of a section. covered: how much of the bottom the open settings hide.

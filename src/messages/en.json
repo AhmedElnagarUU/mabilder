@@ -505,7 +505,8 @@
       "features": "Features",
       "customize": "Customize",
       "shipping": "Shipping",
-      "categories": "Categories"
+      "categories": "Categories",
+      "pages": "Pages"
     },
     "overview": {
       "customizeTitle": "Customize your store",
@@ -516,7 +517,8 @@
         "features": "WhatsApp icon and top line",
         "seo": "How your store looks in Google",
         "pixels": "Facebook, TikTok and others",
-        "shipping": "{shipping}"
+        "shipping": "{shipping}",
+        "pages": "About us, Contact us, Delivery and your own"
       }
     },
     "common": {
@@ -549,7 +551,9 @@
       "store_closed": "BOCHKE closed your store. Write to us if you have a question.",
       "category_not_found": "This category no longer exists, or the list changed. Open the page again.",
       "category_exists": "You already have a category with this name.",
-      "category_limit": "You have as many categories as a store can have."
+      "category_limit": "You have as many categories as a store can have.",
+      "page_not_found": "This page no longer exists.",
+      "page_limit": "You have as many pages as a store can have."
     },
     "fieldErrors": {
       "name": "Write a name (at least 2 letters for a store).",
@@ -1787,6 +1791,115 @@
         "seoTitle": "Use up to 70 characters.",
         "seoDescription": "Use up to 170 characters."
       }
+    },
+    "storePages": {
+      "subtitle": "The pages customers can open in your store. Read the words, then turn a page on.",
+      "add": "Add a page",
+      "edit": "Edit page",
+      "chooseText": "Start from a ready page and change the words, or from an empty one.",
+      "always": "Always on",
+      "hiddenHint": "Hidden. Read the words, then turn it on.",
+      "showPage": "Show {title}",
+      "fixed": {
+        "home": {
+          "title": "Home",
+          "text": "Change it in Customize"
+        },
+        "products": {
+          "title": "All products",
+          "text": "Every product, with filters"
+        },
+        "categories": {
+          "title": "Category pages",
+          "text": "{count, plural, =0 {One for each category you add} one {# page} other {# pages, one for each category}}"
+        }
+      },
+      "about": {
+        "about": "Your story and photo",
+        "contact": "WhatsApp, address and hours",
+        "delivery": "Your prices are added for you",
+        "questions": "Answers customers ask for",
+        "own": "Your own page"
+      },
+      "templates": {
+        "empty": {
+          "title": "Empty page",
+          "text": "Write it yourself"
+        },
+        "sizes": {
+          "title": "Size guide",
+          "text": "With a table for your sizes"
+        },
+        "returns": {
+          "title": "Return rules",
+          "text": "How a customer sends something back"
+        },
+        "order": {
+          "title": "How to order",
+          "text": "The steps, ready to use"
+        },
+        "branches": {
+          "title": "Our branches",
+          "text": "Addresses and hours in a table"
+        }
+      },
+      "title": "Title",
+      "photo": "Photo (optional)",
+      "removePhoto": "Remove the photo",
+      "text": "Text",
+      "returns": "Returns",
+      "deliveryHint": "Your delivery prices are added to this page for you.",
+      "deliveryLink": "Change them in Shipping",
+      "contact": {
+        "address": "Address (optional)",
+        "hours": "Working hours (optional)",
+        "instagram": "Instagram (optional)",
+        "hint": "These also show at the bottom of every page."
+      },
+      "questions": "Questions",
+      "question": "Question",
+      "answer": "Answer",
+      "addQuestion": "Add a question",
+      "removeQuestion": "Remove this question",
+      "table": "Table",
+      "tableHint": "The first row names the columns. Customers do not see rows you leave empty.",
+      "addTable": "Add a table",
+      "addRow": "Add a row",
+      "addColumn": "Add a column",
+      "removeColumn": "Remove the last column",
+      "removeRow": "Remove row {row}",
+      "columnName": "Name of column {column}",
+      "cell": "Row {row}, column {column}",
+      "button": "Button (optional)",
+      "buttonHint": "The words on the button at the end of the page.",
+      "buttonOpens": "The button opens",
+      "opens": {
+        "nothing": "No button",
+        "products": "All products",
+        "whatsapp": "WhatsApp"
+      },
+      "shown": "Show this page",
+      "shownHint": "When off, customers cannot open it.",
+      "inMenu": "In the menu",
+      "inFooter": "At the bottom of every page",
+      "seoTitle": "Title in Google (optional)",
+      "seoTitleHint": "{count} of {max} characters. Empty uses the title.",
+      "seoDescription": "Text in Google (optional)",
+      "seoDescriptionHint": "{count} of {max} characters. Empty uses the text.",
+      "googleShows": "How Google shows it",
+      "preview": "How customers see it",
+      "delete": "Delete page",
+      "deleteTitle": "Delete {title}?",
+      "deleteBody": "Customers can no longer open it. This cannot be undone.",
+      "errors": {
+        "title": "Write a title (60 letters at most).",
+        "photoUrl": "Use a correct image link.",
+        "text": "The text is too long.",
+        "button": "Check the words on the button.",
+        "questions": "Every question needs an answer, and every answer a question.",
+        "table": "Check the table.",
+        "contact": "One of these is too long."
+      }
     }
   },
   "storefront": {
@@ -1797,7 +1910,9 @@
       "close": "Close the menu",
       "all": "All products",
       "home": "Home",
-      "path": "Where you are"
+      "path": "Where you are",
+      "shop": "Shop",
+      "help": "Help"
     },
     "fallback": {
       "fashion": {
@@ -1999,7 +2114,12 @@
       "emptyTitle": "Nothing here yet",
       "emptyText": "Message us to ask what is available.",
       "emptyAction": "Ask on WhatsApp",
-      "count": "{count, plural, one {# product} other {# products}}"
+      "count": "{count, plural, one {# product} other {# products}}",
+      "allText": "Everything in the store, in one place.",
+      "sort": "Order",
+      "newest": "Newest first",
+      "cheapest": "Lowest price first",
+      "dearest": "Highest price first"
     },
     "product": {
       "soldOut": "Sold out",
@@ -2176,6 +2296,16 @@
       "matrouh": "Matrouh",
       "north_sinai": "North Sinai",
       "south_sinai": "South Sinai"
+    },
+    "pages": {
+      "returns": "Returns",
+      "deliveryPrice": "Delivery price",
+      "everywhere": "Everywhere we deliver",
+      "others": "All other governorates",
+      "whatsapp": "WhatsApp",
+      "address": "Address",
+      "hours": "Working hours",
+      "instagram": "Instagram"
     }
   },
   "agents": {
@@ -2580,6 +2710,64 @@
       "travel": "Two-person tent",
       "tools": "Hammer and nails set",
       "cars": "Steering wheel cover"
+    }
+  },
+  "storePages": {
+    "about": {
+      "title": "About us",
+      "text": "We choose our products with care, and we are happy to help you choose. Ask us anything before you order.",
+      "button": "See all products"
+    },
+    "contact": {
+      "title": "Contact us",
+      "text": "Write to us before or after you order.",
+      "button": "Message us on WhatsApp"
+    },
+    "delivery": {
+      "title": "Delivery and returns",
+      "text": "How your order reaches you, and what to do if something is wrong.",
+      "returns": "If something is wrong with your order, write to us on WhatsApp and we will help you."
+    },
+    "questions": {
+      "title": "Questions",
+      "order": {
+        "question": "How do I order?",
+        "answer": "Choose a product, add it to your cart and send your order with your name, phone and address."
+      },
+      "pay": {
+        "question": "How do I pay?",
+        "answer": "You pay cash when your order arrives."
+      },
+      "delivery": {
+        "question": "How much is delivery?",
+        "answer": "You see the delivery price in your cart before you send the order."
+      },
+      "ask": {
+        "question": "How will I hear about my order?",
+        "answer": "We contact you on the phone number you write in your order."
+      }
+    },
+    "sizes": {
+      "title": "Size guide",
+      "text": "Measure yourself and choose your size.",
+      "size": "Size",
+      "chest": "Chest",
+      "waist": "Waist"
+    },
+    "returns": {
+      "title": "Return rules",
+      "text": "If something is wrong with your order, write to us on WhatsApp and we will help you."
+    },
+    "order": {
+      "title": "How to order",
+      "text": "1. Choose a product and add it to your cart.\n2. Write your name, phone and address.\n3. Send your order. We contact you to confirm it.\n4. Pay when it arrives."
+    },
+    "branches": {
+      "title": "Our branches",
+      "text": "Come and see our products.",
+      "branch": "Branch",
+      "address": "Address",
+      "hours": "Working hours"
     }
   }
 }

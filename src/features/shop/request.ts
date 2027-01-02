@@ -7,6 +7,8 @@ const errorCodes = [
   "store_closed",
   "product_not_found",
   "category_not_found",
+  "page_not_found",
+  "page_limit",
   "category_exists",
   "category_limit",
   "order_not_found",

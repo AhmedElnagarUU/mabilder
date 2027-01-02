@@ -1,21 +1,20 @@
 "use client";
 
-import Link from "next/link";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
+import type { StoreLink } from "../page-links";
 import { CloseIcon, MenuIcon } from "./icons";
 
-export type MenuLink = { href: string; label: string };
-
+// The menu of a phone. children: its links, drawn on the server.
 export function StoreMenu({
-  links,
   name,
   contact,
   labels,
+  children,
 }: {
-  links: MenuLink[];
   name: string;
-  contact?: MenuLink;
+  contact?: StoreLink;
   labels: { open: string; close: string };
+  children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
@@ -38,17 +37,7 @@ export function StoreMenu({
               <CloseIcon />
             </button>
           </div>
-          <nav>
-            <ul>
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} onClick={close}>
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <nav onClick={(event) => ((event.target as Element).closest("a") ? close() : undefined)}>{children}</nav>
           {contact ? (
             <a href={contact.href} target="_blank" rel="noopener noreferrer" className="s-menu-contact">
               {contact.label}

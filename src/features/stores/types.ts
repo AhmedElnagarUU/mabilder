@@ -135,8 +135,13 @@ export type PublicCategory = {
   seoDescription: string;
 };
 
+// inMenu and inFooter: where the store links to it.
+export type PublicPageLink = { slug: string; title: string; inMenu: boolean; inFooter: boolean };
+
 // What customers may see. Never add ownerId here.
 export type PublicStore = Omit<Store, "ownerId" | "createdAt" | "published" | "closedReason"> & {
   // In the seller's order. Only those with products to show.
   categories: PublicCategory[];
+  // The pages with words that are open to customers: About us, Contact us and the like.
+  pages: PublicPageLink[];
 };

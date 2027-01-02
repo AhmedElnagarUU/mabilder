@@ -1,6 +1,6 @@
 // A product holds the name of its category. A name that has no saved category yet is one too, with nothing but its name:
 // older products, and products an AI agent adds, need no extra step.
-import { freeSlug } from "./slug";
+import { freeSlug } from "../../shared/slug";
 import type { CategoryInput } from "./types";
 
 export type NewCategory = CategoryInput & { slug: string };

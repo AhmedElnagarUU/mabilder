@@ -1,3 +1,5 @@
+import { SwitchMark } from "@/shared/ui/switch-mark";
+
 export function Toggle({
   label,
   hint,
@@ -24,9 +26,7 @@ export function Toggle({
         <span className="block text-base font-medium text-ink">{label}</span>
         {hint ? <span className="block text-[15px] text-muted">{hint}</span> : null}
       </span>
-      <span aria-hidden className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${checked ? "justify-end bg-accent" : "justify-start bg-white/15"}`}>
-        <span className="h-6 w-6 rounded-full bg-white shadow" />
-      </span>
+      <SwitchMark on={checked} />
     </button>
   );
 }
