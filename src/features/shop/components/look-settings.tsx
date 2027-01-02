@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { StoreStyle } from "@/features/stores/types";
+import type { StoreCategory, StoreStyle } from "@/features/stores/types";
 import { Icon } from "@/shared/ui/icon";
 import type { SettingsDraft } from "../settings-draft";
 import { FormField } from "./form-field";
@@ -46,14 +46,14 @@ function AccentPicker({ draft, set, fieldError }: SectionProps) {
   );
 }
 
-export function LookSettings({ style, designName, ...props }: SectionProps & { style: StoreStyle; designName: string | null }) {
+export function LookSettings({ style, category, designName, ...props }: SectionProps & { style: StoreStyle; category: StoreCategory; designName: string | null }) {
   const { draft, set, fieldError } = props;
 
   return (
     <>
       <LookInUse style={style} designName={designName} />
       {designName ? null : <AccentPicker {...props} />}
-      <LookTextFields values={draft} category={draft.category} set={set} fieldError={fieldError} />
+      <LookTextFields values={draft} category={category} set={set} fieldError={fieldError} />
     </>
   );
 }

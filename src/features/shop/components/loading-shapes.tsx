@@ -131,6 +131,7 @@ export function HomeShape() {
 export function StoreShape() {
   return (
     <div className="max-w-xl space-y-4">
+      <Box className="h-24" />
       <Box className="h-72" />
       <div className={`${panel} space-y-6`}>
         {repeat(6, (index) => (
@@ -159,6 +160,19 @@ export function ThemesShape() {
             <Bar className="h-3.5 w-1/2" />
             <Bar className="h-3 w-5/6" />
           </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function PicturesShape() {
+  return (
+    <div className="space-y-4">
+      <Box className="h-12" />
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-2">
+        {repeat(24, (index) => (
+          <Box key={index} className="aspect-square rounded-2xl!" />
         ))}
       </div>
     </div>

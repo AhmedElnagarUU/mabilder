@@ -12,6 +12,7 @@ const crumbs = {
   "/shop/designs": "shop.designs.pageTitle",
   "/shop/settings": "shop.nav.store",
   "/shop/settings/general": "shop.nav.general",
+  "/shop/settings/business": "shop.business.title",
   "/shop/settings/themes": "shop.nav.themes",
   "/shop/settings/shipping": "shop.nav.shipping",
   "/shop/settings/features": "shop.nav.features",

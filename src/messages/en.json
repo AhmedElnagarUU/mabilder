@@ -915,7 +915,6 @@
       "removeCover": "Remove photo",
       "details": "Store details",
       "name": "Store name",
-      "category": "What do you sell?",
       "whatsapp": "WhatsApp number",
       "deliveryFee": "Delivery price ({currency})",
       "deliveryFeeHint": "Write 0 for free delivery.",
@@ -932,7 +931,6 @@
         "5": "Gold"
       },
       "sampleCover": "This is a sample photo. Add your own to make the store yours.",
-      "changeCategory": "Change",
       "changeTheme": "Change theme"
     },
     "marketing": {
@@ -1713,6 +1711,29 @@
       "days": "{days} days",
       "noTime": "Don't show",
       "summary": "{count, plural, one {# governorate} other {# governorates}}. {price}"
+    },
+    "business": {
+      "about": "Your store is about",
+      "change": "Change",
+      "title": "What your store is about",
+      "question": "What is your store about now?",
+      "search": "Search: fashion, perfume, toys…",
+      "nothing": "Nothing found. Try another word, or choose Other.",
+      "now": "Now",
+      "next": "Next",
+      "confirmTitle": "Change your store?",
+      "fromTo": "From {from} to {to}",
+      "changes": "What changes",
+      "changeThemes": "Themes that fit {to} come first",
+      "changeReady": "The ready photo and ready words, only where you did not add your own",
+      "stays": "What stays the same",
+      "stayProducts": "Your products, prices and orders",
+      "stayName": "Your store link, name and logo",
+      "stayOwn": "Your own photos and words",
+      "stayTheme": "Your theme, until you choose another",
+      "changeAndSee": "Change and see {to} themes",
+      "changeOnly": "Change only",
+      "back": "You can change it back any time."
     }
   },
   "storefront": {

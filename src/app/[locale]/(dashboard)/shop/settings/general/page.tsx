@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requirePageUser } from "@/features/auth/session";
 import { AccountSection } from "@/features/shop/components/account-section";
+import { BusinessCard } from "@/features/shop/components/business-card";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopPage } from "@/features/shop/components/shop-page";
 import { StoreSettingsForm } from "@/features/shop/components/store-settings-form";
@@ -35,7 +36,14 @@ export default async function ShopGeneralPage({ params }: PageProps<"/[locale]/s
   return (
     <ShopPage title={t("general")}>
       <div className="space-y-8">
-        {loaded?.data ? <StoreSettingsForm initialStore={loaded.data} /> : <LoadFailed />}
+        {loaded?.data ? (
+          <>
+            <BusinessCard category={loaded.data.category} />
+            <StoreSettingsForm initialStore={loaded.data} />
+          </>
+        ) : (
+          <LoadFailed />
+        )}
         {/* On phones it is on the page My store. */}
         <div className="max-md:hidden">
           <AccountSection />

@@ -44,6 +44,23 @@ flowchart TD
 
 - Code: `src/app/[locale]/(dashboard)/`, `src/app/[locale]/shop/`, `src/features/shop/`.
 
+## What the store is about
+
+```mermaid
+flowchart TD
+  C[BusinessCard, at the top of My store and of General: Change] --> P[/shop/settings/business: BusinessForm/]
+  P --> K[CategoryPicker: 47 pictures in groups, and a search]
+  K -- Next --> Q[What changes and what stays the same]
+  Q -- Back --> K
+  Q -- Change and see themes --> S[PATCH /api/store with category]
+  Q -- Change only --> S
+  S -- error --> Q
+  S -- saved --> T[Themes that fit come first, or My store]
+  S --> R[Ready photo and ready words change only where the seller has none of their own]
+```
+
+The theme, the seller's own photo and words, products, orders, name and link are not touched: `updateStore` saves only `category`.
+
 ## Going from page to page
 
 The menus and the header stay in place; only the page inside them changes.

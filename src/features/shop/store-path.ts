@@ -1,5 +1,6 @@
 export const storePath = "/shop/settings";
 export const generalPath = `${storePath}/general`;
+export const businessPath = `${storePath}/business`;
 export const shippingPath = `${storePath}/shipping`;
 export const themesPath = `${storePath}/themes`;
 

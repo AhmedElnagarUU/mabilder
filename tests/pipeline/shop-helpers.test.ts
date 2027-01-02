@@ -8,6 +8,7 @@ import { nextStep } from "../../src/features/shop/next-step";
 import { dropLeadingZeros, isZero } from "../../src/features/shop/number-text";
 import { hiddenProduct, readProductDraft, toProductDraft } from "../../src/features/shop/product-draft";
 import { toErrorCode, toFieldNames } from "../../src/features/shop/request";
+import { hasWords } from "../../src/features/shop/find-words";
 import { readSettingsDraft, toSettingsDraft } from "../../src/features/shop/settings-draft";
 import { countByStatus, filterOrders } from "../../src/features/shop/status-counts";
 import { usedCategories } from "../../src/features/shop/used-categories";
@@ -119,4 +120,12 @@ test("a number box drops the zeros in front and knows a 0", () => {
   assert.deepEqual(["05", "0", "007", "0.5", "٠٥", "10", ""].map(dropLeadingZeros), ["5", "0", "7", "0.5", "٥", "10", ""]);
   assert.deepEqual(["0", "0.00", "٠", " 0 "].map(isZero), [true, true, true, true]);
   assert.deepEqual(["", "10", "0.5", "x"].map(isZero), [false, false, false, false]);
+});
+
+test("a search finds a name whatever capitals, Arabic marks or letter forms are typed", () => {
+  assert.ok(hasWords("Candles and scents", "CANDLE"));
+  assert.ok(hasWords("أزياء", "ازياء"));
+  assert.ok(hasWords("حلويات وشوكولاتة", "شوكولاته"));
+  assert.ok(hasWords("Bags", ""));
+  assert.ok(!hasWords("Bags", "shoes"));
 });

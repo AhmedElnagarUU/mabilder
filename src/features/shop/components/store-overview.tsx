@@ -6,6 +6,7 @@ import type { Store } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
 import { WarmLink } from "@/shared/i18n/warm-link";
 import { Icon } from "@/shared/ui/icon";
+import { BusinessCard } from "./business-card";
 import { ClosedNotice } from "./closed-notice";
 import { storeNavItems } from "./nav-items";
 import { panel, primaryButton } from "./styles";
@@ -66,7 +67,7 @@ function StorePages({ themeName, shipping }: { themeName: string; shipping: stri
   );
 }
 
-// The first page of My store: Customize, then a list of the store's other pages.
+// The first page of My store: what the store is about, Customize, then a list of the store's other pages.
 export function StoreOverview({ store }: { store: Store }) {
   const styles = useTranslations("shop.styles");
   const shipping = useShippingWords(store);
@@ -74,6 +75,7 @@ export function StoreOverview({ store }: { store: Store }) {
   return (
     <div className="space-y-4">
       {store.closedReason ? <ClosedNotice reason={store.closedReason} /> : null}
+      <BusinessCard category={store.category} />
       <CustomizeCard photo={store.coverUrl ?? nichePhoto(store.category)} />
       {/* Isolated, so that a name in the other language does not move the words around it. */}
       <StorePages themeName={`\u2068${store.design?.name ?? styles(`${store.style}.name`)}\u2069`} shipping={shipping} />

@@ -115,7 +115,7 @@ export function StoreSettingsForm({ initialStore }: { initialStore: Store }) {
 
       <form onSubmit={(event) => void save(event)} noValidate className="space-y-6">
         <Section title={t("look")}>
-          <LookSettings draft={draft} set={set} fieldError={fieldError} style={store.style} designName={store.design?.name ?? null} />
+          <LookSettings draft={draft} set={set} fieldError={fieldError} style={store.style} category={store.category} designName={store.design?.name ?? null} />
         </Section>
         <Section title={t("details")}>
           <DetailSettings draft={draft} set={set} fieldError={fieldError} />

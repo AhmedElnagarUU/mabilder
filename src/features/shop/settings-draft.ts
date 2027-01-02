@@ -8,7 +8,6 @@ export type SettingsDraft = {
   tagline: string;
   coverUrl: string;
   name: string;
-  category: Store["category"];
   whatsapp: string;
   slug: string;
 };
@@ -20,7 +19,6 @@ export function toSettingsDraft(store: Store): SettingsDraft {
     tagline: store.tagline,
     coverUrl: store.coverUrl ?? "",
     name: store.name,
-    category: store.category,
     whatsapp: store.whatsapp,
     slug: store.slug,
   };
