@@ -10,6 +10,8 @@ const tools = [
   "addProduct",
   "updateProduct",
   "deleteProduct",
+  "categories",
+  "storePages",
   "listOrders",
   "sales",
   "updateOrder",

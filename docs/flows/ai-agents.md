@@ -99,14 +99,28 @@ The seller removes a connection in `/shop/agents`: `ConnectionList` → `DELETE 
 
 ## Tools
 
-- Store: `get_store`, `create_store`, `update_store`, `suggest_looks` ([designs.md](designs.md)), `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
+- Store: `get_store`, `create_store`, `update_store` (also what the store is about), `suggest_looks` ([designs.md](designs.md)), `update_seo`, `update_pixels`, `get_photo_upload_link`, `save_photos_from_links`, `set_logo`,
   `remove_logo`, `update_page_end` (the top line, WhatsApp links, the ordering help and the bottom of the page; `get_store` shows them as `page_end`)
 - Products: `list_products`, `add_product`, `add_products`, `update_product`, `update_products`, `delete_product`
   (needs the exact name)
+- Categories ([categories.md](categories.md)): `list_categories`, `add_category`, `update_category`, `order_categories`, `delete_category` (needs the exact name)
+- Store pages ([store-pages.md](store-pages.md)): `list_store_pages`, `add_store_page` (starts hidden), `update_store_page` (showing it needs the seller's yes),
+  `delete_store_page` (needs the exact title; the four ready pages can only be hidden)
 - Orders: `list_orders` (also finds one by number, name or phone), `get_sales_summary`, `update_order_status`
 - Designs ([designs.md](designs.md)): `get_design`, `change_design`, `get_design_guide`, `save_design_draft`, `list_design_drafts`, `apply_design`, `delete_design_draft` (needs the seller's yes)
 - Landing pages ([landing-pages.md](landing-pages.md)), also without a store: `list_page_templates`, `list_landing_pages`, `get_landing_page`, `create_landing_page` (a draft),
   `update_landing_page`, `link_landing_page`, `publish_landing_page` (needs the seller's yes), `undo_landing_page` (the last change), `delete_landing_page` (needs the exact name)
+
+## A store page through an agent
+
+```mermaid
+flowchart LR
+  A[add_store_page] --> B[(Hidden page)]
+  B --> C[The agent shows the seller the words]
+  C --> D{update_store_page, shown: true and seller_approved?}
+  D -- no --> E[Refused, customers get 404]
+  D -- yes --> F[Customers can open it]
+```
 
 ## A landing page through an agent
 

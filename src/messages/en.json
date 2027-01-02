@@ -2424,7 +2424,6 @@
         "title": "What the agent can do",
         "getStore": "See your store, your plan status and how many new orders you have.",
         "createStore": "Create your store, if you have none.",
-        "updateStore": "Change store settings and delivery fee, publish or unpublish.",
         "listProducts": "See your products, prices and stock.",
         "addProduct": "Add a product, or up to 50 in one step.",
         "updateProduct": "Change or hide a product, or up to 50 in one step.",
@@ -2441,7 +2440,10 @@
         "landingPages": "Make landing pages for single products, even without a store. They go online only after you say yes.",
         "pageEnd": "Change the ordering help and the bottom of every page: words, colour, address, hours and social links.",
         "undoPage": "Undo the last change of a landing page.",
-        "deleteDraft": "Delete a saved design you do not need, after you say yes."
+        "deleteDraft": "Delete a saved design you do not need, after you say yes.",
+        "updateStore": "Change store settings, delivery fee and what your store is about, publish or unpublish.",
+        "categories": "Add, change, hide and order your categories, and write their descriptions. It deletes one only after you say yes.",
+        "storePages": "Write About us, Contact us, Delivery, Questions and your own pages. Customers see a page only after you say yes."
       },
       "cannot": {
         "title": "What it cannot do",
@@ -2513,7 +2515,14 @@
         "delete_landing_page": "Delete a landing page",
         "update_page_end": "Change the top line, WhatsApp words, ordering help or the bottom of the page",
         "delete_design_draft": "Delete a saved design",
-        "undo_landing_page": "Undo a change of a landing page"
+        "undo_landing_page": "Undo a change of a landing page",
+        "add_category": "Add a category",
+        "update_category": "Change a category",
+        "order_categories": "Change the order of the categories",
+        "delete_category": "Delete a category",
+        "add_store_page": "Add a store page",
+        "update_store_page": "Change a store page",
+        "delete_store_page": "Delete a store page"
       }
     },
     "start": {

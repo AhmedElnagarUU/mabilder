@@ -22,7 +22,7 @@ const productFields = {
   old_price: z.number().nullable().describe("A real earlier price, higher than price; null for none"),
   stock: z.number().int().describe("How many are available"),
   sizes: z.array(z.string()).describe("Up to 15 sizes; empty when the product has none"),
-  category: z.string(),
+  category: z.string().describe("The name of a category in list_categories; a new name makes a new category, and empty means none"),
   photos: z
     .array(z.string())
     .min(1)

@@ -1,6 +1,7 @@
 import { SubscriptionRequiredError } from "../../billing/require-access";
 import { hasTooManyActions, recordAction } from "../actions/service";
 import { subscriptionSentence } from "./failures";
+import { addCategoryTool, deleteCategoryTool, listCategoriesTool, orderCategoriesTool, updateCategoryTool } from "./category-tools";
 import {
   applyDesignTool, changeDesignTool, deleteDesignDraftTool, getDesignGuideTool, getDesignTool, listDesignDraftsTool, saveDesignDraftTool,
 } from "./design-tools";
@@ -18,6 +19,7 @@ import {
 import { updatePageEndTool } from "./page-end-tools";
 import type { McpServer, ToolResult } from "./protocol";
 import { createStoreTool, getStoreTool, updateStoreTool } from "./store-tools";
+import { addStorePageTool, deleteStorePageTool, listStorePagesTool, updateStorePageTool } from "./store-page-tools";
 import { refusal, ToolRefusal, type Tool } from "./tool";
 import { photoUploadTool, savePhotosTool } from "./upload-tools";
 
@@ -32,6 +34,15 @@ export const tools: Tool[] = [
   updateProductTool,
   updateProductsTool,
   deleteProductTool,
+  listCategoriesTool,
+  addCategoryTool,
+  updateCategoryTool,
+  orderCategoriesTool,
+  deleteCategoryTool,
+  listStorePagesTool,
+  addStorePageTool,
+  updateStorePageTool,
+  deleteStorePageTool,
   listOrdersTool,
   salesSummaryTool,
   updateOrderStatusTool,
@@ -63,6 +74,7 @@ export const tools: Tool[] = [
 const instructions =
   "You manage a seller's online store on BOCHKE. Call get_store first. Never invent facts such as prices, " +
   "stock, discounts or reviews. Ask the seller before deleting, cancelling or publishing. " +
+  "Products are grouped with list_categories, and pages such as About us are changed with list_store_pages; category in update_store is what the whole store sells. " +
   "For a small change of the look use get_design and change_design. For a ready look, call suggest_looks and let the seller choose. For a look of their own, call get_design_guide first and follow it. " +
   "For a landing page that sells one product, with or without a store, start with list_page_templates and let the seller choose.";
 

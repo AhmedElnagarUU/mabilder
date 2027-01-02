@@ -3,6 +3,7 @@ import type { Json, ToolReply } from "../tests/api/agent-client";
 
 export const CHECK_STORE = "BOCHKE check";
 export const CHECK_PRODUCT = "Check product";
+export const CHECK_CATEGORY = "Check category";
 export const CHECK_PAGE = "Check page";
 
 export type Checker = {
@@ -65,6 +66,44 @@ export const agentChecks: Record<string, (check: Checker) => Promise<void>> = {
   async update_products(check) {
     const { changed } = await works(check, "update_products", { products: [{ product_id: check.ids.product, stock: 7 }] });
     assert.equal(changed[0].stock, 7);
+  },
+  async add_category(check) {
+    const { category } = await works(check, "add_category", { name: CHECK_CATEGORY, product_ids: [check.ids.product] });
+    check.ids.category = category.id;
+  },
+  async update_category(check) {
+    const { category } = await works(check, "update_category", { category_id: check.ids.category, description: "Only a check" });
+    assert.equal(category.description, "Only a check");
+  },
+  async list_categories(check) {
+    const { categories } = await works(check, "list_categories");
+    check.ids.categories = categories.map(({ id }: Json) => id).join(",");
+    assert.equal(categories.find(({ id }: Json) => id === check.ids.category).product_count, 1);
+  },
+  async order_categories(check) {
+    const ids = check.ids.categories.split(",");
+    assert.deepEqual((await works(check, "order_categories", { category_ids: ids })).categories.map(({ id }: Json) => id), ids);
+  },
+  async delete_category(check) {
+    await refuses(check, "delete_category", { category_id: check.ids.category, category_name: "Another" }, /nothing was deleted/);
+    await works(check, "delete_category", { category_id: check.ids.category, category_name: CHECK_CATEGORY });
+  },
+  async add_store_page(check) {
+    const { page } = await works(check, "add_store_page", { title: CHECK_PAGE, text: "Only a check" });
+    assert.equal(page.shown, false);
+    check.ids.storePage = page.path;
+  },
+  async list_store_pages(check) {
+    const { pages } = await works(check, "list_store_pages");
+    assert.ok(pages.some(({ path }: Json) => path === check.ids.storePage));
+  },
+  async update_store_page(check) {
+    await refuses(check, "update_store_page", { path: check.ids.storePage, shown: true }, /seller_approved/);
+    assert.equal((await works(check, "update_store_page", { path: check.ids.storePage, in_menu: false })).page.in_menu, false);
+  },
+  async delete_store_page(check) {
+    await refuses(check, "delete_store_page", { path: check.ids.storePage, page_title: "Another" }, /nothing was deleted/);
+    await works(check, "delete_store_page", { path: check.ids.storePage, page_title: CHECK_PAGE });
   },
   async suggest_looks(check) {
     assert.ok((await works(check, "suggest_looks", {})).suggestions.length > 0);

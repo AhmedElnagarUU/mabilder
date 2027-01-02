@@ -117,7 +117,7 @@ export const updateStoreTool = defineTool({
   schema: z
     .object({
       name: z.string(),
-      category: z.enum(storeCategories).describe("What the shop sells: the closest one, or other"),
+      category: z.enum(storeCategories).describe("What the whole store sells: the closest one, or other. A new one changes the ready words and the suited styles; the style, products and own words stay"),
       whatsapp: z.string(),
       style: z.enum(offeredStyles).describe("A ready style (suited_styles of get_store fit the category); it replaces a custom design if one is in use"),
       accent: z.string().nullable().describe("Color such as #aa3355, or null for the default"),

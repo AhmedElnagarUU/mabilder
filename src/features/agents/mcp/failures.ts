@@ -39,6 +39,14 @@ const failureSentence = {
     "update_product or update_store, or unlink the page with link_landing_page.",
   wrong_page_name:
     "The name is not the name of this page, so nothing was deleted. Call list_landing_pages and ask the seller again.",
+  category_not_found: "Category not found, or the list does not hold every category once. Call list_categories to get the right ids.",
+  category_exists: "The store already has a category with this name. Call list_categories and change that one.",
+  category_limit: "The store has as many categories as it can have. Ask the seller which one to delete or rename.",
+  wrong_category_name: "The name is not the name of this category, so nothing was deleted. Call list_categories and ask the seller again.",
+  store_page_not_found: "Page not found. Call list_store_pages to get the right path.",
+  store_page_limit: "The store has as many pages of its own as it can have. Ask the seller which one to delete with delete_store_page.",
+  ready_page: "Every store has this page, so nothing was deleted. Hide it with update_store_page and shown: false.",
+  wrong_page_title: "The title is not the title of this page, so nothing was deleted. Call list_store_pages and ask the seller again.",
   nothing_to_undo: "There is no earlier version of this page.",
 } as const;
 
