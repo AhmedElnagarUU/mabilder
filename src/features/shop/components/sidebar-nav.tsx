@@ -30,7 +30,7 @@ export function SidebarNav({ agentConnected }: { agentConnected: boolean }) {
   const inStore = isInStore(pathname);
 
   return (
-    <nav aria-label={t("label")} className="mt-2 flex flex-col items-center gap-0.5 min-[980px]:items-stretch">
+    <nav aria-label={t("label")} className="scroll-gold -mx-2.5 mt-1 flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto overscroll-contain py-1 ps-2.5 pe-1 *:shrink-0 min-[980px]:-mx-[17px] min-[980px]:items-stretch min-[980px]:ps-[17px] min-[980px]:pe-[11px]">
       {navItems.map((item) => {
         const open = item.key === "store" && inStore;
 

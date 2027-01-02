@@ -23,7 +23,8 @@ flowchart TD
 ## My store
 
 `/shop/settings` is the first page on phones: Customize, then the list. On wide screens the side menu holds the same
-list, so My store there opens General at once, and Customize is in the main menu, under Products.
+list, so My store there opens General at once, and Customize is in the main menu, under Products. On a low screen the side menu
+scrolls by itself: the logo and the account stay above it, and the page does not move.
 
 ```mermaid
 flowchart TD

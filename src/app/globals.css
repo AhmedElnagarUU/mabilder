@@ -218,6 +218,32 @@ optgroup {
   opacity: 0.42;
 }
 
+/* A thin gold scroll bar. Its room is always kept, so nothing moves when it appears. */
+.scroll-gold {
+  scrollbar-gutter: stable;
+}
+
+.scroll-gold::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-gold::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.scroll-gold::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* Firefox has only these two. In Chrome they would replace the bar above. */
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-gold {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-accent) 45%, transparent) transparent;
+  }
+}
+
 .studio-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
