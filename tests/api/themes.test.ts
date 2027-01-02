@@ -66,6 +66,33 @@ test("the example of a theme opens for everybody and shows nothing of a seller",
   assert.match(await open("theme.pearl.example-en/p/example-pinkRing"), /Pink stone ring/);
 });
 
+test("the review of a theme opens in both languages, and tells when the store already uses it", async () => {
+  const review = (path: string, cookie?: string) => request(`/${path}`, { cookie });
+  const night = await (await review("en/shop/settings/themes/night", owner.cookie)).text();
+  assert.match(night, /With my products/);
+  assert.match(night, /Use this theme/);
+  assert.match(await (await review("en/shop/settings/themes/atelier", owner.cookie)).text(), /In use now/);
+  assert.match(await (await review("ar/shop/settings/themes/night", owner.cookie)).text(), /بمنتجاتي/);
+  assert.equal((await review("en/shop/settings/themes/linen", owner.cookie)).status, 404);
+  const signedOut = await review("en/shop/settings/themes/night");
+  assert.equal(signedOut.status, 307);
+  assert.match(signedOut.headers.get("location") ?? "", /sign-in/);
+});
+
+test("the Themes page opens each review in a new tab, and tells of a theme only when it is used", async () => {
+  const page = async (query = "") => (await request(`/en/shop/settings/themes${query}`, { cookie: owner.cookie })).text();
+  const html = await page();
+
+  for (const style of offeredStyles) {
+    const links = html.match(new RegExp(`<a [^>]*href="/en/shop/settings/themes/${style}"[^>]*>`, "g")) ?? [];
+    assert.equal(links.length, 2, style);
+    assert.ok(links.every((link) => link.includes('target="_blank"')), style);
+  }
+
+  assert.match(await page("?used=atelier&before=x"), /Your store now uses Atelier/);
+  assert.doesNotMatch(await page("?used=night&before=x"), /Your store now uses Night/);
+});
+
 test("a new product is in the preview at once", async () => {
   await addProduct(owner, { name: "Green Hat" });
   assert.match(await open("theme.night", owner.cookie), /Green Hat/);

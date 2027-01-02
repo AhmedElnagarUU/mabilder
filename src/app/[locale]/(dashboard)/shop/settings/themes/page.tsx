@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requirePageUser } from "@/features/auth/session";
 import { ThemesView } from "@/features/designs/components/themes/themes-view";
+import { readThemeUsed } from "@/features/designs/theme-choice";
 import { LoadFailed } from "@/features/shop/components/load-failed";
 import { ShopPage } from "@/features/shop/components/shop-page";
 import { tryLoad } from "@/features/shop/load";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 // Opens again at once for a minute. Every save in the browser clears it.
 export const unstable_dynamicStaleTime = 60;
 
-export default async function ShopThemesPage({ params }: PageProps<"/[locale]/shop/settings/themes">) {
+export default async function ShopThemesPage({ params, searchParams }: PageProps<"/[locale]/shop/settings/themes">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
@@ -43,7 +44,7 @@ export default async function ShopThemesPage({ params }: PageProps<"/[locale]/sh
 
   return (
     <ShopPage title={t("pageTitle")} subtitle={t("subtitle")}>
-      <ThemesView store={{ style, category, coverUrl, designName: design?.name ?? null }} />
+      <ThemesView store={{ style, category, coverUrl, designName: design?.name ?? null }} used={readThemeUsed(await searchParams)} />
     </ShopPage>
   );
 }

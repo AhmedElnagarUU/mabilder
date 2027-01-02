@@ -1,4 +1,5 @@
 // The ready looks as the Themes page shows them: their group and the address of their preview.
+import { themesPath } from "../shop/store-path";
 import { readyDesigns } from "../stores/ready-designs";
 import { offeredStyles, storeLocales, type StoreLocale, type StoreStyle } from "../stores/types";
 import { toHsl } from "./color-traits";
@@ -9,6 +10,28 @@ export const themeFilters = ["all", ...themeTones] as const;
 export type ThemeFilter = (typeof themeFilters)[number];
 // now: what the store shows its customers.
 export type ThemeChoice = StoreStyle | "now";
+
+export function findTheme(value: string): StoreStyle | undefined {
+  return offeredStyles.find((style) => style === value);
+}
+
+// The page that shows one theme on the whole screen.
+export function themeReviewPath(style: StoreStyle): string {
+  return `${themesPath}/${style}`;
+}
+
+// The Themes page, telling that this theme is now used. beforeId: the earlier look to go back to.
+export function themeUsedPath(style: StoreStyle, beforeId: string | null): string {
+  return `${themesPath}?${new URLSearchParams({ used: style, ...(beforeId ? { before: beforeId } : {}) })}`;
+}
+
+// style is null after going back to an earlier look.
+export type Applied = { style: StoreStyle | null; beforeId: string | null };
+
+export function readThemeUsed({ used, before }: Record<string, string | string[] | undefined>): Applied | null {
+  const style = typeof used === "string" ? findTheme(used) : undefined;
+  return style ? { style, beforeId: typeof before === "string" ? before : null } : null;
+}
 
 const PREFIX = "theme.";
 const PICTURE = ".picture";
@@ -60,7 +83,7 @@ export function readThemeToken(token: string): OpenedTheme | null {
   }
 
   const [styleName, localeName, ...rest] = name.split(EXAMPLE);
-  const choice = offeredStyles.find((style) => style === styleName);
+  const choice = findTheme(styleName);
 
   if (!choice || rest.length > 0) {
     return null;

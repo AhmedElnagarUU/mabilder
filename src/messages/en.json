@@ -1032,17 +1032,13 @@
         "colourful": "Colourful"
       },
       "preview": "Preview",
-      "previewOf": "Preview {name}",
+      "previewOf": "Preview {name}, opens in a new tab",
       "use": "Use",
       "useNamed": "Use {name}",
       "useTheme": "Use this theme",
       "useShort": "Use theme",
-      "back": "All themes",
-      "onlyYou": "Your own store in this theme. Customers still see the old one.",
-      "onlyYouShort": "Only you see this",
-      "previous": "Previous theme",
-      "next": "Next theme",
-      "place": "{place} of {count}",
+      "withMine": "With my products",
+      "withMineShort": "My products",
       "askTitle": "Use {name} in your store?",
       "askBody": "Customers will see it right away. Your products, prices, words, photos and logo stay the same. The theme brings its own colours. Your old look is saved, so you can go back.",
       "cancel": "Cancel",
@@ -1052,14 +1048,7 @@
       "goodFor": "Good for {name}",
       "others": "All other themes",
       "fitting": "{count, plural, one {# theme that fits your store} other {# themes that fit your store}}",
-      "othersHint": "{count, plural, one {# theme. You can use any of them.} other {# themes. You can use any of them.}}",
-      "view": {
-        "label": "What to show",
-        "example": "Example",
-        "mine": "With my products"
-      },
-      "exampleShort": "Example store",
-      "exampleLong": "An example store. Your store takes your own photos and products."
+      "othersHint": "{count, plural, one {# theme. You can use any of them.} other {# themes. You can use any of them.}}"
     },
     "categoryGroups": {
       "wear": "Wear",

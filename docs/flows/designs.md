@@ -55,7 +55,8 @@ flowchart TD
   B --> C[ThemesView: groupStyles, filters by themeTone]
   C --> D[Cards: ready pictures in public/looks]
   C --> E[In use now: /preview/theme.now.picture]
-  C -->|Preview| F[ThemePreview: whole store, computer or phone, next and previous]
+  C -->|Preview, in a new tab| F[/shop/settings/themes/STYLE: ThemeReview, the theme on the whole screen with ReviewBar/]
+  F -->|Computer or Phone| F1[ThemeFrame: only the size changes, the page stays]
   F -->|Example, shown first| X[/preview/theme.STYLE.example-LOCALE: exampleStore, no sign-in and no seller data/]
   F -->|With my products| G[/preview/theme.STYLE: openPreview/]
   E --> H{Signed in?}
@@ -69,10 +70,11 @@ flowchart TD
   K -->|not an offered look| K2[400 invalid_request]
   K -->|already in use| K3[Nothing changes]
   K --> L[keepCurrentLook, setStoreDesign, clearStoreCache]
-  L --> M[Your store now uses it, with Go back]
+  L --> M[Themes page: Your store now uses it, with Go back]
   M -->|Go back| N[POST /api/designs/beforeId/apply: applyDraft]
 ```
 
+- After a theme is used from its review, that tab goes to the Themes page (`themeUsedPath`). The first tab reads the store again when the seller comes back to it (`useFreshOnReturn`).
 - A theme comes with its own colours: the main colour and a design of the seller are replaced, and come back with Go back or from `/shop/designs`.
 - Words, photos, logo, page end, products and prices never change.
 - Example photos and products never reach the store: a theme that is used takes the seller's own.

@@ -10,7 +10,6 @@ import { nichePhoto } from "@/features/stores/niches";
 import { storeState } from "@/features/stores/state";
 import { checkOwnColors } from "../../check-colors";
 import type { CustomizeStart } from "../../customize";
-import { livePreviewPath } from "@/features/store-pages/live-preview";
 import { sectionProblem } from "../../own-sections";
 import type { OwnContent } from "../../types";
 import { canKeepWork, readWork, shownContent, startWork, writeWork } from "./browser-work";
@@ -213,7 +212,7 @@ function Editor({ store, storeUrl, products, current, startedFrom, ended, unfini
         <TopBar note={changed ? t(kept ? "keptHere" : "notKept") : ""} device={device} onDevice={setDevice} canUndo={canUndo} onUndo={stepBack} canPublish={changed && !ended} onPublish={openPublish} />
       </div>
       <main className="relative bg-black/40 lg:col-start-2 lg:row-start-2 lg:border-s lg:border-line">
-        <StoreFrame frame={frame} path={livePreviewPath} device={device} wide={wide} />
+        <StoreFrame frame={frame} device={device} wide={wide} />
         {failure && !publishing ? (
           <div className="absolute inset-x-3 top-3 z-10 rounded-xl bg-surface">
             <ErrorMessage code={failure} />

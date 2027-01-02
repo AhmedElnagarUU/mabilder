@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nowPicturePath, readThemeToken, themeExamplePath, themePreviewPath, themeTone, themeTones } from "../../src/features/designs/theme-choice";
+import { nowPicturePath, readThemeToken, readThemeUsed, themeExamplePath, themePreviewPath, themeTone, themeTones, themeUsedPath } from "../../src/features/designs/theme-choice";
 import { groupStyles } from "../../src/features/stores/best-styles";
 import { offeredStyles, storeCategories } from "../../src/features/stores/types";
 
@@ -18,6 +18,16 @@ test("the address of a theme is read back, and the token of a design is not a th
   ]) {
     assert.equal(readThemeToken(other), null, other);
   }
+});
+
+test("the Themes page reads back which theme was just used, and ignores anything else", () => {
+  const read = (path: string) => readThemeUsed(Object.fromEntries(new URL(path, "http://localhost").searchParams));
+
+  assert.deepEqual(read(themeUsedPath("night", "abc")), { style: "night", beforeId: "abc" });
+  assert.deepEqual(read(themeUsedPath("night", null)), { style: "night", beforeId: null });
+  assert.equal(read("/?used=linen&before=abc"), null);
+  assert.equal(readThemeUsed({ used: ["night", "pop"] }), null);
+  assert.equal(readThemeUsed({}), null);
 });
 
 test("every theme has one group and no group is empty", () => {

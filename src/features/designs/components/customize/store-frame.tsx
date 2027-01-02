@@ -2,15 +2,16 @@
 
 import { useRef, type RefObject } from "react";
 import { useTranslations } from "next-intl";
+import { livePreviewPath } from "@/features/store-pages/live-preview";
 import { useBox } from "./use-box";
 
 export type Device = "phone" | "computer";
 
-const PHONE = { width: 390, height: 844 };
-const COMPUTER_WIDTH = 1280;
+export const PHONE = { width: 390, height: 844 };
+export const COMPUTER_WIDTH = 1280;
 
 // The store itself. On a phone it fills the space; on a computer it is drawn as a phone or as a wide page.
-export function StoreFrame({ frame, path, device, wide }: { frame: RefObject<HTMLIFrameElement | null>; path: string; device: Device; wide: boolean }) {
+export function StoreFrame({ frame, device, wide }: { frame: RefObject<HTMLIFrameElement | null>; device: Device; wide: boolean }) {
   const t = useTranslations("shop.customize");
   const area = useRef<HTMLDivElement>(null);
   const { width, height } = useBox(area);
@@ -22,7 +23,7 @@ export function StoreFrame({ frame, path, device, wide }: { frame: RefObject<HTM
       {height > 0 ? (
         <iframe
           ref={frame}
-          src={path}
+          src={livePreviewPath}
           title={t("preview")}
           className={`absolute top-1/2 left-1/2 border-0 bg-white ${wide ? (device === "phone" ? "rounded-[2.25rem] ring-8 ring-black" : "rounded-xl") : ""}`}
           style={{ ...size, transform: `translate(-50%, -50%) scale(${scale})` }}
