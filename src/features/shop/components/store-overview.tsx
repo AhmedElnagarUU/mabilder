@@ -4,6 +4,7 @@ import { formatMoney } from "@/features/stores/money";
 import { deliverySummary, placesOf } from "@/features/stores/shipping";
 import type { Store } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
+import { WarmLink } from "@/shared/i18n/warm-link";
 import { Icon } from "@/shared/ui/icon";
 import { ClosedNotice } from "./closed-notice";
 import { storeNavItems } from "./nav-items";
@@ -50,14 +51,14 @@ function StorePages({ themeName, shipping }: { themeName: string; shipping: stri
       <ul className="divide-y divide-line-soft">
         {storeNavItems.map((item) => (
           <li key={item.key}>
-            <Link href={item.href} className="flex min-h-[4.25rem] items-center gap-4 rounded-lg py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
+            <WarmLink href={item.href} className="flex min-h-[4.25rem] items-center gap-4 rounded-lg py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-accent/40">
               <Icon name={item.icon} className="h-5 w-5 shrink-0 text-accent" />
               <span className="min-w-0 flex-1">
                 <span className="block text-base text-ink">{nav(item.key)}</span>
                 <span className="block text-[14px] break-words text-muted">{t(`about.${item.key}`, { theme: themeName, shipping })}</span>
               </span>
               <Icon name="chevron" className="h-4 w-4 shrink-0 -rotate-90 text-muted rtl:rotate-90" />
-            </Link>
+            </WarmLink>
           </li>
         ))}
       </ul>

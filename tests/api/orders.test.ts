@@ -246,3 +246,14 @@ test("OR-7: a notification that fails does not fail the order; AC-1: status chan
   const [order] = await listOrders(merchant);
   assert.equal((await patchOrder(merchant, order.id, "confirmed")).status, 200);
 });
+
+test("the menu reads only the number of its owner's new orders", async () => {
+  const read = async (cookie?: string) => request("/api/orders/new", { headers: cookie ? { cookie } : {} });
+  assert.equal((await read()).status, 401);
+
+  const count = async (who: Owner) => ((await (await read(who.cookie)).json()) as { count: number }).count;
+  const before = await count(owner);
+  await placeOne(await addProduct(owner));
+  assert.equal(await count(owner), before + 1);
+  assert.equal(await count(other), 0);
+});

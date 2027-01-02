@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { touchLastActive } from "@/features/activity/service";
 import { redirect } from "@/shared/i18n/navigation";
@@ -7,10 +8,11 @@ import { ACCOUNT_INACTIVE_CODE } from "./inactive";
 export type Session = Auth["$Infer"]["Session"];
 export type SessionUser = Session["user"];
 
-async function findSession(requestHeaders: Headers): Promise<Session | null> {
+// The frame and the page in it both ask: it is read once for one page.
+const findSession = cache(async (requestHeaders: Headers): Promise<Session | null> => {
   const auth = await getAuth();
   return auth.api.getSession({ headers: requestHeaders });
-}
+});
 
 // A deactivated account is treated as signed out.
 export async function getSession(

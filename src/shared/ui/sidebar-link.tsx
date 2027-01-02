@@ -1,4 +1,5 @@
 import { Link } from "@/shared/i18n/navigation";
+import { WarmLink } from "@/shared/i18n/warm-link";
 import { Icon, type IconName } from "@/shared/ui/icon";
 
 export function SidebarLink({
@@ -7,6 +8,7 @@ export function SidebarLink({
   icon,
   active = false,
   external = false,
+  warm = true,
   badge = 0,
 }: {
   href: string;
@@ -14,6 +16,8 @@ export function SidebarLink({
   icon: IconName;
   active?: boolean;
   external?: boolean;
+  // Loads the whole page when it is pointed at.
+  warm?: boolean;
   badge?: number;
 }) {
   const className = `flex h-[38px] w-[42px] items-center justify-center rounded-[9px] border transition-colors min-[980px]:w-full min-[980px]:justify-start min-[980px]:gap-2.5 min-[980px]:px-3 ${
@@ -37,8 +41,10 @@ export function SidebarLink({
     );
   }
 
+  const PageLink = warm ? WarmLink : Link;
+
   return (
-    <Link href={href} className={`${className} relative`} aria-current={active ? "page" : undefined}>
+    <PageLink href={href} className={`${className} relative`} aria-current={active ? "page" : undefined}>
       {iconElement}
       <span className="hidden truncate text-sm min-[980px]:inline">{label}</span>
       {badge > 0 ? (
@@ -46,6 +52,6 @@ export function SidebarLink({
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}
-    </Link>
+    </PageLink>
   );
 }

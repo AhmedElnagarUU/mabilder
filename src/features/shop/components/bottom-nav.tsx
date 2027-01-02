@@ -3,13 +3,18 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/shared/i18n/navigation";
+import { WarmLink } from "@/shared/i18n/warm-link";
 import { Icon } from "@/shared/ui/icon";
+import { freshPaths } from "../page-names";
 import { isCurrent, navItems } from "./nav-items";
+import { useNewOrders } from "./new-orders";
 
 function BottomItem({ href, label, current, children }: { href: string; label: string; current: boolean; children: ReactNode }) {
+  const PageLink = freshPaths.includes(href) ? Link : WarmLink;
+
   return (
     <li className="min-w-0">
-      <Link
+      <PageLink
         href={href}
         aria-current={current ? "page" : undefined}
         className={`flex h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
@@ -18,7 +23,7 @@ function BottomItem({ href, label, current, children }: { href: string; label: s
       >
         {children}
         <span className="max-w-full truncate">{label}</span>
-      </Link>
+      </PageLink>
     </li>
   );
 }
@@ -53,9 +58,10 @@ function MainItems({ pathname, newOrders }: { pathname: string; newOrders: numbe
   ));
 }
 
-export function BottomNav({ newOrders }: { newOrders: number }) {
+export function BottomNav() {
   const t = useTranslations("shop.nav");
   const pathname = usePathname();
+  const newOrders = useNewOrders();
 
   return (
     <nav aria-label={t("label")} className="glass-strong fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">

@@ -3,6 +3,7 @@ import type { Product } from "@/features/products/types";
 import { formatMoney } from "@/features/stores/money";
 import type { StoreCurrency, StoreLocale } from "@/features/stores/types";
 import { Link } from "@/shared/i18n/navigation";
+import { WarmLink } from "@/shared/i18n/warm-link";
 import { Badge } from "@/shared/ui/badge";
 import { Icon } from "@/shared/ui/icon";
 import { panel, primaryButton } from "./styles";
@@ -52,7 +53,7 @@ export function ProductList({
     <ul className="space-y-2">
       {products.map((product) => (
         <li key={product.id}>
-          <Link href={`/shop/products/${product.id}`} className={`${panel} flex items-center gap-3 p-3`}>
+          <WarmLink href={`/shop/products/${product.id}`} className={`${panel} flex items-center gap-3 p-3`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={product.photos[0]} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
             <span className="min-w-0 flex-1 space-y-1">
@@ -63,7 +64,7 @@ export function ProductList({
               <ProductState product={product} />
             </span>
             <Icon name="chevron" className="h-5 w-5 shrink-0 -rotate-90 text-muted rtl:rotate-90" />
-          </Link>
+          </WarmLink>
         </li>
       ))}
     </ul>

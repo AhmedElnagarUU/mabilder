@@ -42,4 +42,27 @@ flowchart TD
   G & T & F & S & X -- phone: StoreBackLink --> O
 ```
 
-- Code: `src/app/[locale]/shop/`, `src/features/shop/`.
+- Code: `src/app/[locale]/(dashboard)/`, `src/app/[locale]/shop/`, `src/features/shop/`.
+
+## Going from page to page
+
+The menus and the header stay in place; only the page inside them changes.
+
+```mermaid
+flowchart TD
+  P[Seller points at a menu link or touches it] --> WL[WarmLink: the whole page is loaded ahead]
+  P -- Home or Orders --> SH[Only its loading shape is ready]
+  WL --> CL[Click]
+  SH --> CL
+  CL --> L[DashboardLayout: ShopFrame stays]
+  L --> K{Opened in the last minute? unstable_dynamicStaleTime}
+  K -- yes --> AT[Opens at once]
+  K -- no, or Home and Orders --> LS[loading.tsx: title and shape of that page]
+  LS --> SV[page.tsx checks the session and reads the data]
+  L --> NO[NewOrdersProvider: GET /api/orders/new for the number on Orders]
+  SA[A save: router.refresh] --> CC[All opened pages are forgotten, so the new data shows]
+```
+
+- Frame: `src/app/[locale]/(dashboard)/layout.tsx`. `/shop/new` and `/shop/customize` are outside it.
+- Shapes: `src/features/shop/components/loading-shapes.tsx`.
+- On a store page, a product opens sooner in the same way: `StoreLink`.

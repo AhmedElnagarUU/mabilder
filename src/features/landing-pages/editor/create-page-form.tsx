@@ -60,6 +60,7 @@ function DetailsStep({ template, store, onBack }: { template: PageTemplate; stor
 
     if (result.ok) {
       router.push(`/shop/pages/${result.data.page.id}`);
+      router.refresh();
       return;
     }
 

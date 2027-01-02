@@ -53,6 +53,7 @@ function LimitPanel({ pages, onDelete, onClose }: { pages: LandingPage[]; onDele
 export function PageList({ initialPages, messages }: { initialPages: LandingPage[]; messages: MessagesByLocale }) {
   const t = useTranslations("shop.pages");
   const common = useTranslations("shop.common");
+  const router = useRouter();
   const [pages, setPages] = useState(initialPages);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<(CardProblem & { id: string }) | null>(null);
@@ -75,6 +76,7 @@ export function PageList({ initialPages, messages }: { initialPages: LandingPage
 
     if (result.ok) {
       setPages((current) => current.map((item) => (item.id === page.id ? result.data.page : item)));
+      router.refresh();
     } else {
       setProblem({ id: page.id, code: result.code, missing: result.missing });
 
@@ -96,6 +98,7 @@ export function PageList({ initialPages, messages }: { initialPages: LandingPage
     // A page that is already gone is what the seller wanted.
     if (result.ok || result.code === "page_not_found") {
       setPages((current) => current.filter((item) => item.id !== page.id));
+      router.refresh();
     } else {
       setProblem({ id: page.id, code: result.code, missing: [] });
     }

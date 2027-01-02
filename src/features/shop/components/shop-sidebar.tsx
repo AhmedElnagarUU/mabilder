@@ -9,7 +9,7 @@ function initialOf(name: string): string {
   return (name.trim()[0] ?? "B").toUpperCase();
 }
 
-export function ShopSidebar({ user, newOrders, agentConnected }: { user: ShopUser; newOrders: number; agentConnected: boolean }) {
+export function ShopSidebar({ user, agentConnected }: { user: ShopUser; agentConnected: boolean }) {
   const t = useTranslations("shop");
   const common = useTranslations("common");
 
@@ -41,7 +41,7 @@ export function ShopSidebar({ user, newOrders, agentConnected }: { user: ShopUse
       <p className="mono-label mt-6 hidden px-2 text-[11px] tracking-[0.14em] text-faint min-[980px]:block">
         {t("nav.navigation")}
       </p>
-      <SidebarNav newOrders={newOrders} agentConnected={agentConnected} />
+      <SidebarNav agentConnected={agentConnected} />
     </aside>
   );
 }

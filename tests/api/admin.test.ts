@@ -252,13 +252,12 @@ test("a session that still exists for an inactive user gets 403 account_inactive
   assert.equal(answer.status, 403);
   assert.equal(((await answer.json()) as { code: string }).code, "account_inactive");
 
-  const billing = await request("/en/billing", { cookie: user.cookie });
-  assert.ok(billing.headers.get("location")?.includes("/en/sign-in"));
-
-  // Shop pages stream a loading screen first, so their redirect is in the body and nothing else may be.
-  const shop = await (await request("/en/shop", { cookie: user.cookie })).text();
-  assert.ok(shop.includes("url=/en/sign-in"));
-  assert.ok(!shop.includes("X3 Inactive Session"));
+  // These pages stream a loading screen first, so their redirect is in the body and nothing else may be.
+  for (const path of ["/en/billing", "/en/shop"]) {
+    const page = await (await request(path, { cookie: user.cookie })).text();
+    assert.ok(page.includes("url=/en/sign-in"), path);
+    assert.ok(!page.includes("X3 Inactive Session"), path);
+  }
 
   await mongo.connection.collection("user").updateOne(filter, { $set: { inactive: false } });
   assert.equal((await request("/api/notifications", { cookie: user.cookie })).status, 200);

@@ -1,6 +1,5 @@
 // One product in a list. The design's card style only changes how these parts are laid out.
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import type { PublicProduct } from "../../products/types";
 import type { StoreDesign } from "../../stores/design";
 import type { PublicStore } from "../../stores/types";
@@ -11,6 +10,7 @@ import { CartTick } from "./cart-tick";
 import { PlusIcon } from "./icons";
 import { Photo } from "./photo";
 import { Price } from "./price";
+import { StoreLink } from "./store-link";
 
 type Props = { store: PublicStore; product: PublicProduct; grid?: StoreDesign["grid"]; eager?: boolean; sizes?: string; base?: string };
 
@@ -26,7 +26,7 @@ export function ProductCard({ store, product, grid = "even", eager, sizes = card
 
   return (
     <li className={`s-card c-${cards}`}>
-      <Link href={pageHref(store.slug, base, `/p/${product.id}`)} className="s-card-link">
+      <StoreLink href={pageHref(store.slug, base, `/p/${product.id}`)} className="s-card-link">
           {grid === "list" ? <CartTick slug={store.slug} productId={product.id} label={t("inCart")} /> : null}
         <span className="s-card-media">
           <Photo src={photo} alt={product.name} eager={eager} sizes={sizes} className="s-card-photo" />
@@ -49,7 +49,7 @@ export function ProductCard({ store, product, grid = "even", eager, sizes = card
             </span>
           ) : null}
         </span>
-      </Link>
+      </StoreLink>
     </li>
   );
 }

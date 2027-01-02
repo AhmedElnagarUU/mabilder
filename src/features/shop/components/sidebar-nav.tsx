@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import { AgentMenuLink } from "@/features/agents/components/agent-link";
 import { usePathname } from "@/shared/i18n/navigation";
 import { SidebarLink } from "@/shared/ui/sidebar-link";
+import { freshPaths } from "../page-names";
 import { generalPath, isInStore, storePath } from "../store-path";
 import { isCurrent, navItems, storeNavItems } from "./nav-items";
+import { useNewOrders } from "./new-orders";
 
 function StoreMenu({ pathname }: { pathname: string }) {
   const t = useTranslations("shop.nav");
@@ -20,10 +22,11 @@ function StoreMenu({ pathname }: { pathname: string }) {
   );
 }
 
-export function SidebarNav({ newOrders, agentConnected }: { newOrders: number; agentConnected: boolean }) {
+export function SidebarNav({ agentConnected }: { agentConnected: boolean }) {
   const t = useTranslations("shop.nav");
   const pages = useTranslations("shop.pages");
   const pathname = usePathname();
+  const newOrders = useNewOrders();
   const inStore = isInStore(pathname);
 
   return (
@@ -39,6 +42,7 @@ export function SidebarNav({ newOrders, agentConnected }: { newOrders: number; a
               label={item.key === "add" ? t("addProduct") : t(item.key)}
               icon={item.icon}
               active={open ? pathname === storePath : isCurrent(item.key, item.href, pathname)}
+              warm={!freshPaths.includes(item.href)}
               badge={item.key === "orders" ? newOrders : 0}
             />
             {item.key === "home" ? <AgentMenuLink connected={agentConnected} active={pathname === "/shop/agents"} /> : null}
