@@ -20,7 +20,7 @@ export const storeNavItems: { key: StoreNavKey; href: string; icon: IconName }[]
   { key: "shipping", href: shippingPath, icon: "truck" },
   { key: "features", href: `${storePath}/features`, icon: "puzzle" },
   { key: "seo", href: `${storePath}/seo`, icon: "globe" },
-  { key: "pixels", href: `${storePath}/pixels`, icon: "chart" },
+  { key: "pixels", href: `${storePath}/pixels`, icon: "target" },
 ];
 
 export function isCurrent(key: NavKey, href: string, pathname: string): boolean {
